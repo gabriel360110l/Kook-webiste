@@ -16,7 +16,7 @@ export function CookieNotice() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}
           transition={{ type: "spring", stiffness: 260, damping: 26 }}
-          className="no-print fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-border bg-card p-5 shadow-xl shadow-primary/10 sm:bottom-5"
+          className="no-print fixed inset-x-3 bottom-3 z-50 max-w-md rounded-2xl sm:bottom-5 sm:left-auto sm:right-5 border border-border bg-card p-5 shadow-xl shadow-primary/10"
         >
           <h2 id="cookie-title" className="font-serif text-lg font-semibold">Even over cookies</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
