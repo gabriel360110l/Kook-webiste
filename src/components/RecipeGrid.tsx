@@ -55,15 +55,15 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
             </button>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-2xl border border-border bg-card p-1" role="tablist" aria-label="Soort recept">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 overflow-x-auto rounded-2xl border border-border bg-card p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Soort recept">
             {(["alles", "koken", "bakken", "favorieten"] as Filter[]).map((f) => (
               <button
                 key={f}
                 role="tab"
                 aria-selected={filter === f}
                 onClick={() => setFilter(f)}
-                className={`relative rounded-xl px-3.5 py-2 text-sm font-semibold capitalize transition-colors ${filter === f ? "text-on-primary" : "text-muted-foreground hover:text-foreground"}`}
+                className={`relative shrink-0 rounded-xl px-3 py-2 text-sm font-semibold capitalize transition-colors sm:px-3.5 ${filter === f ? "text-on-primary" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {filter === f && <motion.span layoutId="filter-pill" className="absolute inset-0 rounded-xl bg-primary" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
                 <span className="relative flex items-center gap-1.5">
@@ -78,9 +78,9 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
             value={maxTime}
             onChange={(e) => setMaxTime(Number(e.target.value) as TimeFilter)}
             aria-label="Maximale tijd"
-            className="rounded-2xl border border-border bg-card px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-primary"
+            className="shrink-0 rounded-2xl border border-border bg-card px-3 py-2.5 text-sm font-semibold outline-none focus:border-primary"
           >
-            <option value={0}>Elke tijd</option>
+            <option value={0}>Tijd</option>
             <option value={30}>Tot 30 min</option>
             <option value={60}>Tot 1 uur</option>
           </select>
