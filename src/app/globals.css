@@ -40,6 +40,7 @@ body {
   font-size: 16.5px;
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {

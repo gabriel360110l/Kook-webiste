@@ -3,12 +3,29 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CalendarDays, ChevronDown, Plus, Share2, ShoppingBasket, Trash2, X } from "lucide-react";
+import { CalendarDays, Carrot, ChevronDown, Croissant, CupSoda, Drumstick, Leaf, Milk, Package, Plus, Share2, ShoppingBasket, Snowflake, Trash2, X, type LucideIcon } from "lucide-react";
 import { ConfirmDialog } from "@/components/RecipeView";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { formatQuantity } from "@/lib/recipe-parser";
 import { AISLES, type ShoppingItem } from "@/lib/shopping";
 import { addTypedItem, clearShopping, removeItem, setChecked } from "./actions";
+
+const AISLE_ICONS: Record<string, LucideIcon> = {
+  groente: Carrot,
+  vlees: Drumstick,
+  zuivel: Milk,
+  brood: Croissant,
+  voorraad: Package,
+  kruiden: Leaf,
+  diepvries: Snowflake,
+  drinken: CupSoda,
+  overig: ShoppingBasket,
+};
+
+function AisleIcon({ id }: { id: string }) {
+  const Icon = AISLE_ICONS[id] ?? ShoppingBasket;
+  return <Icon className="h-4 w-4 text-primary" aria-hidden="true" />;
+}
 
 const spring = { type: "spring" as const, stiffness: 500, damping: 38 };
 
@@ -71,10 +88,10 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
     <main className="mx-auto max-w-2xl px-5 pb-36 pt-10">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-secondary">
-            {open.length ? `Nog ${open.length} ${open.length === 1 ? "ding" : "dingen"}` : "Alles in huis"}
+          <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Boodschappen</h1>
+          <p className="mt-2 text-muted-foreground tabular-nums">
+            {open.length ? `Nog ${open.length} ${open.length === 1 ? "ding" : "dingen"} te halen` : "Je hebt alles in huis"}
           </p>
-          <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Boodschappen</h1>
         </div>
         {open.length > 0 && (
           <button onClick={share} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-semibold transition hover:border-primary/40 hover:text-primary">
@@ -96,7 +113,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
                 aria-label="Iets toevoegen aan je lijst"
                 className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-[16px] outline-none placeholder:text-muted-foreground/70"
               />
-              <button type="submit" aria-label="Toevoegen" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-on-primary transition hover:bg-primary-hover active:scale-90 disabled:opacity-40" disabled={!text.trim()}>
+              <button type="submit" aria-label="Toevoegen" className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-primary text-on-primary transition hover:bg-primary-hover active:scale-90 disabled:opacity-40" disabled={!text.trim()}>
                 <Plus className="h-5 w-5" />
               </button>
             </div>
@@ -111,7 +128,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
                 {groups.map((g) => (
                   <motion.section key={g.id} layout transition={spring} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className="overflow-hidden rounded-3xl border border-border bg-card">
                     <h2 className="flex items-center gap-2 border-b border-border/70 bg-muted/40 px-5 py-3 text-sm font-semibold">
-                      <span aria-hidden="true">{g.emoji}</span> {g.label}
+                      <AisleIcon id={g.id} /> {g.label}
                       <span className="ml-auto rounded-full bg-card px-2 py-0.5 text-xs text-muted-foreground">{g.items.length}</span>
                     </h2>
                     <ul>
@@ -203,11 +220,16 @@ function Row({ item, onToggle, onRemove }: { item: ShoppingItem; onToggle: () =>
     >
       <div className="flex items-center gap-1 pr-2">
         <button onClick={onToggle} aria-pressed={item.checked} className="flex min-w-0 flex-1 items-center gap-3.5 px-5 py-3.5 text-left">
-          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors duration-200 ${item.checked ? "border-accent bg-accent" : "border-border bg-card group-hover:border-primary/40"}`}>
+          <motion.span
+            initial={false}
+            animate={{ scale: item.checked ? [1, 1.2, 1] : 1 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors duration-200 ${item.checked ? "border-accent bg-accent" : "border-border bg-card group-hover:border-primary/40"}`}
+          >
             <motion.svg viewBox="0 0 12 12" className="h-3.5 w-3.5 text-white">
               <motion.path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ pathLength: item.checked ? 1 : 0 }} transition={{ duration: 0.2 }} />
             </motion.svg>
-          </span>
+          </motion.span>
           <span className="min-w-0">
             <span className={`block text-[16px] leading-snug transition-colors ${item.checked ? "text-muted-foreground line-through decoration-accent/50" : ""}`}>
               {(q || item.unit) && <b className="font-semibold tabular-nums">{[q, item.unit].filter(Boolean).join(" ")} </b>}

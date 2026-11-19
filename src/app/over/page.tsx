@@ -23,8 +23,7 @@ export default async function AboutPage() {
       <main>
         <section className="mx-auto max-w-3xl px-5 pb-16 pt-16 text-center">
           <Reveal>
-            <p className="text-sm font-semibold uppercase tracking-wider text-secondary">Over Kookboek</p>
-            <h1 className="mt-3 font-serif text-5xl font-semibold leading-tight tracking-tight">Koken moet rustig zijn. Je receptensite ook.</h1>
+            <h1 className="font-serif text-5xl font-semibold leading-tight tracking-tight">Koken moet rustig zijn. Je receptensite ook.</h1>
             <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
               Kookboek is gemaakt omdat recepten online vaak verstopt zitten tussen advertenties, pop-ups en lange verhalen.
               Hier staat alleen wat je nodig hebt om te koken.

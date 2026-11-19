@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, ChefHat, Link2, Search, Sun, Timer, Users, Video, X } from "lucide-react";
+import { ArrowRight, Check, ChefHat, Link2, Search, Sun, Timer, Users, Video, X } from "lucide-react";
 import { HeroCard } from "@/components/HeroCard";
 import { HeroTitle } from "@/components/HeroTitle";
 import { PublicHeader } from "@/components/PublicHeader";
@@ -19,22 +19,17 @@ export default async function WelcomePage() {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-40 right-[-10%] h-[520px] w-[520px] rounded-full bg-secondary/10 blur-3xl" />
-          <div className="pointer-events-none absolute bottom-[-30%] left-[-10%] h-[420px] w-[420px] rounded-full bg-accent/10 blur-3xl" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-12 md:grid-cols-[1.1fr_1fr] md:pb-28 md:pt-20">
             <Reveal>
-              <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-sm font-medium text-primary">
-                <BookOpen className="h-4 w-4" /> Jouw digitale kookboek
-              </p>
               <HeroTitle />
               <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
-                Bewaar al je kook- en bakrecepten op één rustige plek. Plak een link van een andere site of een TikTok-video,
-                en je recept staat er netjes in. Zonder reclame en zonder lange verhalen.
+                Plak een link van een receptensite of TikTok. Wij halen de ingrediënten en stappen eruit, zonder pop-ups
+                en zonder lang verhaal ervoor.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href={user ? "/recepten" : "/registreren"}
-                  className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-base font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-xl active:translate-y-0"
+                  className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-7 py-4 text-base font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-xl active:translate-y-0"
                 >
                   {user ? "Naar mijn recepten" : "Maak gratis een account"}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -58,7 +53,7 @@ export default async function WelcomePage() {
         <section className="border-y border-border bg-card/70">
           <div className="mx-auto max-w-6xl px-5 py-20">
             <Reveal className="max-w-2xl">
-              <h2 className="font-serif text-4xl font-semibold tracking-tight">Je kent het wel.</h2>
+              <h2 className="font-serif text-4xl font-semibold tracking-tight">Receptensites zitten vol ruis. Hier niet.</h2>
               <p className="mt-3 text-lg text-muted-foreground">
                 Je wilt alleen weten hoeveel bloem erin moet. Maar eerst moet je door een heel levensverhaal scrollen.
               </p>
@@ -96,13 +91,13 @@ export default async function WelcomePage() {
           </Reveal>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {[
-              { icon: ChefHat, title: "Zelf schrijven", text: "Typ je eigen recept of dat van je oma. Eén ingrediënt per regel, klaar.", tone: "bg-primary/10 text-primary" },
-              { icon: Link2, title: "Plak een link", text: "Van Allerhande, Leukerecepten of een andere site. Wij vullen alles voor je in.", tone: "bg-secondary/10 text-secondary" },
-              { icon: Video, title: "TikTok-video", text: "Bewaar de video bij je recept, zodat je hem terugvindt als je gaat koken.", tone: "bg-accent/10 text-accent" },
+              { icon: ChefHat, title: "Zelf schrijven", text: "Typ je eigen recept of dat van je oma. Eén ingrediënt per regel, klaar." },
+              { icon: Link2, title: "Plak een link", text: "Van Allerhande, Leukerecepten of een andere site. Wij vullen alles voor je in." },
+              { icon: Video, title: "TikTok-video", text: "Bewaar de video bij je recept, zodat je hem terugvindt als je gaat koken." },
             ].map((f, i) => (
               <Reveal key={f.title} delay={i * 0.08}>
-                <div className="group h-full rounded-3xl border border-border bg-card p-7 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
-                  <span className={`grid h-12 w-12 place-items-center rounded-2xl ${f.tone} transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6`}>
+                <div className="h-full rounded-3xl border border-border bg-card p-7">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary">
                     <f.icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-5 text-xl font-semibold">{f.title}</h3>
@@ -126,7 +121,7 @@ export default async function WelcomePage() {
               { src: "/images/bananenbrood.jpg", t: "Bananenbrood", m: "Bakken · 1 u 10 min" },
               { src: "/images/pasta.jpg", t: "Romige tomatenpasta", m: "Koken · 25 min" },
             ].map((p, i) => (
-              <Reveal key={p.t} delay={i * 0.08} className={i % 2 === 1 ? "md:translate-y-8" : ""}>
+              <Reveal key={p.t} delay={i * 0.08} >
                 <figure className="group overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-primary/10">
                   <div className="aspect-[4/5] overflow-hidden">
                     <img src={p.src} alt={p.t} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
@@ -158,7 +153,7 @@ export default async function WelcomePage() {
                 { icon: Sun, t: "Scherm blijft aan", d: "Ook met deeg aan je handen" },
               ].map((x, i) => (
                 <Reveal key={x.t} delay={i * 0.06} className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#f97316]/15 text-[#fb923c]"><x.icon className="h-5 w-5" /></span>
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.08] text-[#fbbf8c]"><x.icon className="h-5 w-5" /></span>
                   <p className="mt-3 font-semibold">{x.t}</p>
                   <p className="mt-1 text-sm text-[#fbf3e8]/60">{x.d}</p>
                 </Reveal>
@@ -170,9 +165,8 @@ export default async function WelcomePage() {
         {/* CTA */}
         <section className="mx-auto max-w-6xl px-5 py-24">
           <Reveal className="relative overflow-hidden rounded-[32px] bg-primary px-8 py-14 text-center text-on-primary sm:px-16">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-secondary/50 blur-3xl" />
-            <h2 className="relative font-serif text-4xl font-semibold tracking-tight">Klaar om te beginnen?</h2>
-            <p className="relative mx-auto mt-3 max-w-md text-lg text-on-primary/80">Je eerste recept staat er binnen een minuut in.</p>
+            <h2 className="relative font-serif text-4xl font-semibold tracking-tight">Zet je eerste recept erin.</h2>
+            <p className="relative mx-auto mt-3 max-w-md text-lg text-on-primary/80">Plak een link en je bent binnen een minuut klaar. Gratis, zonder reclame.</p>
             <Link
               href={user ? "/recepten" : "/registreren"}
               className="relative mt-8 inline-flex items-center gap-2 rounded-2xl bg-card px-7 py-3.5 font-semibold text-primary shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"

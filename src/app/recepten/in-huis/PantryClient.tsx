@@ -103,13 +103,13 @@ export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
       <h1 className="mt-4 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Wat kan ik maken?</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">Typ wat je in huis hebt. Wij laten zien welke recepten je (bijna) kunt maken.</p>
 
-      <section className="mt-8 rounded-3xl border border-border bg-card p-4 sm:p-5">
+      <section className="mt-8 rounded-3xl border border-border bg-card p-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             addWords(text);
           }}
-          className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-background p-2 focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-background p-2 focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10"
         >
           <AnimatePresence initial={false}>
             {have.map((h) => (
