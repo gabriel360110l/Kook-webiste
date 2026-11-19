@@ -20,10 +20,10 @@ export function RecipesSkeleton() {
     <main className="mx-auto max-w-6xl px-5 pb-32 pt-10" aria-busy="true" aria-label="Recepten laden">
       <Header wide />
       <Bar className="mt-8 h-12 w-full max-w-sm rounded-2xl" />
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="overflow-hidden rounded-3xl border border-border bg-card">
-            <div className="aspect-[16/11] animate-pulse bg-foreground/[0.06]" />
+            <div className="aspect-[4/3] animate-pulse bg-foreground/[0.06]" />
             <div className="space-y-3 p-5">
               <Bar className="h-6 w-3/4" />
               <Bar className="h-4 w-full" />
@@ -61,9 +61,9 @@ export function WeekSkeleton() {
     <main className="mx-auto max-w-6xl px-5 pb-36 pt-10" aria-busy="true" aria-label="Weekmenu laden">
       <Header />
       <Bar className="mt-8 h-20 w-full rounded-3xl" />
-      <div className="mt-6 grid gap-3 lg:grid-cols-7">
+      <div className="mt-6 grid gap-3">
         {Array.from({ length: 7 }, (_, i) => (
-          <div key={i} className="h-40 rounded-3xl border border-border bg-card p-4 lg:h-80">
+          <div key={i} className="h-28 rounded-3xl border border-border bg-card p-4">
             <Bar className="h-4 w-16" />
           </div>
         ))}

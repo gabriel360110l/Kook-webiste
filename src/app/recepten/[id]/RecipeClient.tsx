@@ -11,6 +11,7 @@ export function RecipeClient({ recipe }: { recipe: ViewRecipe }) {
   const router = useRouter();
   return (
     <RecipeView
+      hasTabBar
       recipe={recipe}
       onFavorite={(fav) => setFavorite(recipe.id, fav)}
       onDelete={async () => {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, ChefHat, Link2, Search, Sun, Timer, Users, Video, X } from "lucide-react";
+import { ArrowRight, Check, ChefHat, Link2, Search, Sun, Timer, Users, Video } from "lucide-react";
 import { HeroCard } from "@/components/HeroCard";
 import { HeroTitle } from "@/components/HeroTitle";
 import { PublicHeader } from "@/components/PublicHeader";
@@ -46,40 +46,6 @@ export default async function WelcomePage() {
               </p>
             </Reveal>
             <HeroCard />
-          </div>
-        </section>
-
-        {/* Probleem vs oplossing */}
-        <section className="border-y border-border bg-card/70">
-          <div className="mx-auto max-w-6xl px-5 py-20">
-            <Reveal className="max-w-2xl">
-              <h2 className="font-serif text-4xl font-semibold tracking-tight">Receptensites zitten vol ruis. Hier niet.</h2>
-              <p className="mt-3 text-lg text-muted-foreground">
-                Je wilt alleen weten hoeveel bloem erin moet. Maar eerst moet je door een heel levensverhaal scrollen.
-              </p>
-            </Reveal>
-            <div className="mt-10 grid gap-5 md:grid-cols-2">
-              <Reveal delay={0.05} className="rounded-3xl border border-border bg-background p-7">
-                <p className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Andere receptensites</p>
-                <ul className="mt-5 space-y-3.5">
-                  {["Pop-ups en advertenties over het recept heen", "Eerst 2000 woorden over oma's keuken", "Scherm gaat uit met deeg aan je handen", "Hoeveelheden zelf omrekenen", "Recepten kwijt in 40 open tabbladen"].map((t) => (
-                    <li key={t} className="flex gap-3 text-muted-foreground">
-                      <X className="mt-0.5 h-5 w-5 shrink-0 text-destructive/70" /> <span>{t}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-              <Reveal delay={0.12} className="rounded-3xl border-2 border-accent/30 bg-accent/5 p-7">
-                <p className="text-sm font-semibold uppercase tracking-wider text-accent">Kookboek</p>
-                <ul className="mt-5 space-y-3.5">
-                  {["Geen enkele advertentie, nooit", "Ingrediënten en stappen meteen bovenaan", "Kookmodus houdt je scherm aan", "Porties aanpassen met één tik", "Alles op één plek, doorzoekbaar"].map((t) => (
-                    <li key={t} className="flex gap-3 font-medium">
-                      <Check className="mt-0.5 h-5 w-5 shrink-0 text-accent" /> <span>{t}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            </div>
           </div>
         </section>
 
@@ -140,9 +106,9 @@ export default async function WelcomePage() {
         <section className="bg-[#22150f] text-[#fbf3e8]">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-2 md:items-center">
             <Reveal>
-              <h2 className="font-serif text-4xl font-semibold tracking-tight">Gemaakt om mee te koken, niet om te scrollen.</h2>
+              <h2 className="font-serif text-4xl font-semibold tracking-tight">Geen reclame. Geen levensverhaal. Alleen het recept.</h2>
               <p className="mt-4 text-lg leading-relaxed text-[#fbf3e8]/70">
-                Grote letters, stappen die je afvinkt, en timers die je met één tik start. Zet je telefoon tegen de broodtrommel en ga.
+                Ingrediënten en stappen staan meteen bovenaan. Grote letters, stappen die je afvinkt en timers met één tik. Zet je telefoon tegen de broodtrommel en ga.
               </p>
             </Reveal>
             <div className="grid grid-cols-2 gap-4">
