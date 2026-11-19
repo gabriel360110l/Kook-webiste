@@ -1,0 +1,49 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+// Wij gebruiken alleen noodzakelijke cookies (inloggen). Video's van TikTok plaatsen wel cookies,
+// daarom laden die pas na toestemming ("externe media").
+const KEY = "kookboek-consent-v1";
+export type Consent = { externalMedia: boolean; decided: boolean };
+const DEFAULT: Consent = { externalMedia: false, decided: false };
+
+const listeners = new Set<() => void>();
+let cache: Consent | null = null;
+
+function read(): Consent {
+  if (cache) return cache;
+  try {
+    const raw = localStorage.getItem(KEY);
+    cache = raw ? { ...DEFAULT, ...JSON.parse(raw), decided: true } : DEFAULT;
+  } catch {
+    cache = DEFAULT;
+  }
+  return cache!;
+}
+
+export function setConsent(next: Omit<Consent, "decided">) {
+  cache = { ...next, decided: true };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    /* privémodus: alleen voor deze sessie */
+  }
+  listeners.forEach((l) => l());
+}
+
+export function reopenConsent() {
+  cache = { ...read(), decided: false };
+  listeners.forEach((l) => l());
+}
+
+export function useConsent(): Consent {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    read,
+    () => ({ externalMedia: false, decided: true }),
+  );
+}

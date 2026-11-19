@@ -1,0 +1,249 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowLeft, Check, Clock, Plus, ShoppingBasket, Sparkles, X } from "lucide-react";
+import { RecipeImage } from "@/components/RecipeImage";
+import { useToast } from "@/components/Toast";
+import { formatMinutes, totalMinutes } from "@/lib/format";
+import { matchesPantry, normalizeName, STAPLES } from "@/lib/shopping";
+import { addToShopping } from "../../boodschappen/actions";
+
+type PantryRecipe = {
+  id: string;
+  title: string;
+  image_url: string;
+  category: string;
+  prep_minutes: number | null;
+  cook_minutes: number | null;
+  ingredients: string[];
+};
+
+const KEY = "kookboek-in-huis-v1";
+
+export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
+  const [have, setHave] = useState<string[]>([]);
+  const [text, setText] = useState("");
+  const [staples, setStaples] = useState(true);
+  const [added, setAdded] = useState<Set<string>>(new Set());
+  const toast = useToast();
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+      if (Array.isArray(saved)) setHave(saved.filter((s) => typeof s === "string").slice(0, 40));
+    } catch {
+      /* geen opslag */
+    }
+  }, []);
+  const save = (next: string[]) => {
+    setHave(next);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next));
+    } catch {
+      /* geen opslag */
+    }
+  };
+  const addWords = (raw: string) => {
+    const words = raw
+      .split(/[,;\n]+/)
+      .map((w) => w.trim().toLowerCase())
+      .filter((w) => w.length > 1 && !have.includes(w));
+    if (words.length) save([...have, ...words]);
+    setText("");
+  };
+
+  // Snelle keuzes: wat het vaakst in je eigen recepten voorkomt.
+  const suggestions = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const r of recipes)
+      for (const i of new Set(r.ingredients.map(normalizeName))) {
+        if (!i || i.length > 18 || STAPLES.test(i)) continue;
+        count.set(i, (count.get(i) ?? 0) + 1);
+      }
+    return [...count]
+      .sort((a, b) => b[1] - a[1])
+      .map(([n]) => n)
+      .filter((n) => !have.some((h) => matchesPantry(n, h)))
+      .slice(0, 12);
+  }, [recipes, have]);
+
+  const results = useMemo(() => {
+    if (!have.length) return [];
+    return recipes
+      .map((r) => {
+        const needed = r.ingredients.filter((i) => i.trim() && !(staples && STAPLES.test(normalizeName(i))));
+        const got = needed.filter((i) => have.some((h) => matchesPantry(i, h)));
+        const missing = needed.filter((i) => !got.includes(i));
+        return { ...r, needed, got, missing };
+      })
+      .filter((r) => r.got.length > 0)
+      .sort((a, b) => a.missing.length - b.missing.length || b.got.length - a.got.length);
+  }, [recipes, have, staples]);
+
+  const shopMissing = async (r: (typeof results)[number]) => {
+    setAdded((s) => new Set(s).add(r.id));
+    const res = await addToShopping(r.missing.map((name) => ({ name, quantity: null, unit: "", recipe_id: r.id, recipe_title: r.title })));
+    if (res.error) {
+      toast({ text: res.error });
+      setAdded((s) => {
+        const n = new Set(s);
+        n.delete(r.id);
+        return n;
+      });
+    } else toast({ text: `${r.missing.length} ${r.missing.length === 1 ? "ding" : "dingen"} op je lijst`, href: "/boodschappen", action: "Naar lijst" });
+  };
+
+  return (
+    <main className="mx-auto max-w-4xl px-5 pb-36 pt-8">
+      <Link href="/recepten" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-primary">
+        <ArrowLeft className="h-4 w-4" /> Alle recepten
+      </Link>
+      <h1 className="mt-4 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Wat kan ik maken?</h1>
+      <p className="mt-3 max-w-xl text-lg text-muted-foreground">Typ wat je in huis hebt. Wij laten zien welke recepten je (bijna) kunt maken.</p>
+
+      <section className="mt-8 rounded-3xl border border-border bg-card p-4 sm:p-5">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            addWords(text);
+          }}
+          className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-background p-2 focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10"
+        >
+          <AnimatePresence initial={false}>
+            {have.map((h) => (
+              <motion.span
+                key={h}
+                layout
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                className="inline-flex items-center gap-1 rounded-full bg-accent/10 py-1.5 pl-3 pr-1.5 text-sm font-semibold text-accent"
+              >
+                {h}
+                <button type="button" onClick={() => save(have.filter((x) => x !== h))} aria-label={`${h} weghalen`} className="grid h-5 w-5 place-items-center rounded-full transition hover:bg-accent/20">
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </motion.span>
+            ))}
+          </AnimatePresence>
+          <input
+            value={text}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (/[,;]$/.test(v)) addWords(v);
+              else setText(v);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Backspace" && !text && have.length) save(have.slice(0, -1));
+            }}
+            placeholder={have.length ? "Nog iets?" : "Bijv. kip, rijst, paprika"}
+            aria-label="Wat heb je in huis?"
+            className="min-w-[160px] flex-1 bg-transparent px-2 py-2 text-[16px] outline-none"
+          />
+          <button type="submit" disabled={!text.trim()} aria-label="Toevoegen" className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-on-primary transition hover:bg-primary-hover active:scale-90 disabled:opacity-30">
+            <Plus className="h-5 w-5" />
+          </button>
+        </form>
+
+        {suggestions.length > 0 && (
+          <div className="mt-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Snel kiezen</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {suggestions.map((s) => (
+                <button key={s} onClick={() => save([...have, s])} className="rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium transition hover:border-accent/50 hover:bg-accent/5 hover:text-accent active:scale-95">
+                  + {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <label className="mt-4 flex cursor-pointer items-center gap-3 text-sm">
+          <input type="checkbox" checked={staples} onChange={(e) => setStaples(e.target.checked)} className="h-5 w-5 accent-[var(--primary)]" />
+          Zout, peper, olie, boter, suiker en bloem heb ik altijd
+        </label>
+      </section>
+
+      {have.length === 0 ? (
+        <div className="mt-12 text-center text-muted-foreground">
+          <Sparkles className="mx-auto h-8 w-8 text-secondary" />
+          <p className="mt-3">Begin met een paar dingen uit je koelkast.</p>
+        </div>
+      ) : results.length === 0 ? (
+        <div className="mt-12 text-center">
+          <p className="font-serif text-2xl">Nog geen recept dat past</p>
+          <p className="mt-2 text-muted-foreground">Voeg meer dingen toe, of probeer een ander woord (bijv. &ldquo;kip&rdquo; in plaats van &ldquo;kipfilet&rdquo;).</p>
+        </div>
+      ) : (
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+          <AnimatePresence initial={false}>
+            {results.map((r, idx) => {
+              const pct = r.needed.length ? r.got.length / r.needed.length : 1;
+              const total = totalMinutes(r.prep_minutes, r.cook_minutes);
+              const all = r.missing.length === 0;
+              return (
+                <motion.li
+                  key={r.id}
+                  layout
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ delay: Math.min(idx * 0.04, 0.3), type: "spring", stiffness: 380, damping: 32 }}
+                  className={`overflow-hidden rounded-3xl border bg-card ${all ? "border-accent/40 ring-1 ring-accent/20" : "border-border"}`}
+                >
+                  <Link href={`/recepten/${r.id}`} className="flex gap-4 p-4">
+                    <span className="h-20 w-24 shrink-0 overflow-hidden rounded-2xl">
+                      <RecipeImage src={r.image_url} title={r.title} category={r.category} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 font-serif text-lg font-semibold leading-snug">{r.title}</span>
+                      {total && (
+                        <span className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+                          <Clock className="h-3.5 w-3.5" /> {formatMinutes(total)}
+                        </span>
+                      )}
+                    </span>
+                  </Link>
+                  <div className="px-4 pb-4">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className={`font-semibold ${all ? "text-accent" : ""}`}>
+                        {all ? (
+                          <span className="inline-flex items-center gap-1">
+                            <Check className="h-4 w-4" /> Je hebt alles!
+                          </span>
+                        ) : (
+                          `${r.got.length} van ${r.needed.length} in huis`
+                        )}
+                      </span>
+                    </div>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                      <motion.div className="h-full rounded-full bg-accent" initial={{ width: 0 }} animate={{ width: `${pct * 100}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
+                    </div>
+                    {!all && (
+                      <div className="mt-3 flex items-end justify-between gap-3">
+                        <p className="min-w-0 text-sm text-muted-foreground">
+                          Nog nodig: <span className="text-foreground">{r.missing.slice(0, 4).join(", ")}{r.missing.length > 4 ? ` en ${r.missing.length - 4} meer` : ""}</span>
+                        </p>
+                        <button
+                          onClick={() => shopMissing(r)}
+                          disabled={added.has(r.id)}
+                          aria-label={`Ontbrekende ingrediënten van ${r.title} op je lijst`}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm font-semibold transition hover:border-primary/40 hover:text-primary disabled:border-accent/30 disabled:text-accent"
+                        >
+                          {added.has(r.id) ? <Check className="h-4 w-4" /> : <ShoppingBasket className="h-4 w-4" />}
+                          {added.has(r.id) ? "Staat erop" : "Op lijst"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </motion.li>
+              );
+            })}
+          </AnimatePresence>
+        </ul>
+      )}
+    </main>
+  );
+}

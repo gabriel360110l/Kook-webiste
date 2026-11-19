@@ -1,0 +1,35 @@
+import type { ViewRecipe } from "@/components/RecipeView";
+
+export const demoRecipe: ViewRecipe = {
+  id: "voorbeeld",
+  title: "Romige tomatenpasta met spinazie",
+  description: "Snel doordeweeks recept: in 25 minuten op tafel, met dingen die je meestal al in huis hebt.",
+  category: "koken",
+  servings: 4,
+  prep_minutes: 10,
+  cook_minutes: 15,
+  image_url: "/images/pasta.jpg",
+  source_type: "zelf",
+  source_url: "",
+  tiktok_author: "",
+  notes: "Lekker met geraspte Parmezaanse kaas en wat verse basilicum erover.",
+  favorite: false,
+  ingredients: [
+    { quantity: 400, unit: "g", name: "spaghetti" },
+    { quantity: 2, unit: "el", name: "olijfolie" },
+    { quantity: 1, unit: "", name: "ui, fijngesneden" },
+    { quantity: 2, unit: "teentjes", name: "knoflook, geperst" },
+    { quantity: 1, unit: "blik", name: "tomatenblokjes (400 g)" },
+    { quantity: 250, unit: "ml", name: "kookroom" },
+    { quantity: 150, unit: "g", name: "verse spinazie" },
+    { quantity: null, unit: "", name: "zout en peper" },
+  ],
+  steps: [
+    "Breng een grote pan water met een flinke snuf zout aan de kook. Kook de spaghetti in 10 minuten beetgaar.",
+    "Verhit ondertussen de olijfolie in een hapjespan. Fruit de ui 3 minuten op middelhoog vuur tot hij zacht is.",
+    "Voeg de knoflook toe en bak 1 minuut mee. Pas op dat hij niet bruin wordt.",
+    "Doe de tomatenblokjes en de kookroom erbij. Laat de saus 5 minuten zachtjes pruttelen en breng op smaak met zout en peper.",
+    "Roer de spinazie door de saus tot hij net geslonken is.",
+    "Giet de pasta af, schep hem door de saus en serveer meteen.",
+  ],
+};
