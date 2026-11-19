@@ -99,8 +99,8 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
               <motion.li
                 key={r.id}
                 layout
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i * 0.04, 0.3), duration: 0.35 } }}
+                initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1, transition: { delay: Math.min(i * 0.05, 0.35), duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
                 exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
               >
                 <RecipeCard recipe={r} />
@@ -118,10 +118,10 @@ function RecipeCard({ recipe: r }: { recipe: Item }) {
   return (
     <Link
       href={`/recepten/${r.id}`}
-      className="group block h-full overflow-hidden rounded-3xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10"
+      className="group block h-full overflow-hidden rounded-3xl border border-border bg-card transition duration-300 ease-out-soft hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-2xl hover:shadow-primary/15"
     >
       <div className="relative aspect-[16/11] overflow-hidden">
-        <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105">
+        <div className="h-full w-full transition-transform duration-700 ease-out-soft group-hover:scale-[1.06]">
           <RecipeImage src={r.image_url} title={r.title} category={r.category} />
         </div>
         <div className="absolute left-3 top-3 flex gap-2">

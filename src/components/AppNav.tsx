@@ -22,9 +22,14 @@ function activeHref(path: string) {
 function Badge({ count }: { count: number }) {
   if (!count) return null;
   return (
-    <span className="absolute -right-1.5 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-on-primary tabular-nums">
+    <motion.span
+      key={count}
+      initial={{ scale: 0.4 }}
+      animate={{ scale: 1 }}
+      transition={{ type: "spring", stiffness: 500, damping: 15 }}
+      className="absolute -right-1.5 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-on-primary tabular-nums">
       {count > 99 ? "99+" : count}
-    </span>
+    </motion.span>
   );
 }
 
@@ -40,7 +45,7 @@ export function DesktopNav({ shoppingCount }: { shoppingCount: number }) {
             {on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-lg bg-primary/10" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
             <span className="relative">
               {i.label}
-              {i.href === "/boodschappen" && shoppingCount > 0 && <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-bold text-on-primary tabular-nums">{shoppingCount}</span>}
+              {i.href === "/boodschappen" && shoppingCount > 0 && <motion.span key={shoppingCount} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }} className="ml-1.5 inline-block rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-bold text-on-primary tabular-nums">{shoppingCount}</motion.span>}
             </span>
           </Link>
         );

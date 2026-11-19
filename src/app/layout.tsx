@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Figtree, Fraunces } from "next/font/google";
 import "./globals.css";
 import { CookieNotice } from "@/components/CookieNotice";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"] });
+// Fraunces: warme, zachte serif voor koppen (as SOFT maakt de letters ronder). Figtree: vriendelijk en goed leesbaar.
+const body = Figtree({ variable: "--font-body", subsets: ["latin"], display: "swap" });
+const display = Fraunces({ variable: "--font-display", subsets: ["latin"], axes: ["SOFT", "opsz"], style: ["normal", "italic"], display: "swap" });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="nl">
-      <body className={`${inter.variable} ${playfair.variable} antialiased min-h-screen`}>
+      <body className={`${body.variable} ${display.variable} antialiased min-h-screen`}>
         {children}
         <CookieNotice />
       </body>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, ChefHat, Link2, Search, Sun, Timer, Users, Video, X } from "lucide-react";
 import { HeroCard } from "@/components/HeroCard";
+import { HeroTitle } from "@/components/HeroTitle";
 import { PublicHeader } from "@/components/PublicHeader";
 import { Reveal } from "@/components/Reveal";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -25,9 +26,7 @@ export default async function WelcomePage() {
               <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-sm font-medium text-primary">
                 <BookOpen className="h-4 w-4" /> Jouw digitale kookboek
               </p>
-              <h1 className="mt-5 font-serif text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-                Recepten zonder <span className="relative whitespace-nowrap italic text-primary">gedoe<Squiggle /></span>.
-              </h1>
+              <HeroTitle />
               <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
                 Bewaar al je kook- en bakrecepten op één rustige plek. Plak een link van een andere site of een TikTok-video,
                 en je recept staat er netjes in. Zonder reclame en zonder lange verhalen.
@@ -185,13 +184,5 @@ export default async function WelcomePage() {
       </main>
       <SiteFooter />
     </>
-  );
-}
-
-function Squiggle() {
-  return (
-    <svg viewBox="0 0 200 20" className="absolute -bottom-2 left-0 h-3 w-full text-secondary/60" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M2 14c30-10 60-10 90-2s70 6 106-6" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-    </svg>
   );
 }

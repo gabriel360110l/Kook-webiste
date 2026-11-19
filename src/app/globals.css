@@ -3,7 +3,7 @@
 /* Kleuren uit de UI/UX Pro Max skill: "Recipe & Cooking App" (terracotta + fris groen + crème) */
 :root {
   --background: #fffbeb;
-  --foreground: #0f172a;
+  --foreground: #1f1a17;
   --card: #ffffff;
   --primary: #9a3412;
   --primary-hover: #7c2d12;
@@ -11,7 +11,7 @@
   --secondary: #c2410c;
   --accent: #059669;
   --muted: #f8f2f0;
-  --muted-foreground: #475569;
+  --muted-foreground: #6b5b51;
   --border: #f2e6e2;
   --destructive: #dc2626;
 }
@@ -29,14 +29,51 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16.5px;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--secondary) 22%, transparent);
+}
+
+@theme {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@layer base {
+  /* Koppen: zachte Fraunces, nette regelverdeling */
+  .font-serif {
+    font-variation-settings: "SOFT" 100;
+    letter-spacing: -0.015em;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Elke knop geeft een klein "indruk"-gevoel bij tikken */
+  button:not(:disabled):not(.inset-0),
+  a[class*="rounded"] {
+    transition-timing-function: var(--ease-out-soft);
+  }
+  button:not(:disabled):not(.inset-0):active,
+  a[class*="rounded-2xl"]:active,
+  a[class*="rounded-xl"]:active,
+  a[class*="rounded-full"]:active {
+    transform: scale(0.97);
+  }
 }
 
 :focus-visible {
