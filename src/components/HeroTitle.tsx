@@ -28,9 +28,9 @@ export function HeroTitle() {
         </span>
       ))}
       <span className="relative inline-block whitespace-nowrap align-bottom">
-        <span className="inline-block overflow-hidden pb-[0.12em] pr-[0.08em] align-bottom">
+        <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
           <motion.span className="inline-block italic text-primary" {...rise(2)}>
-            gedoe
+            gedoe<span className="not-italic text-foreground">.</span>
           </motion.span>
         </span>
         <svg viewBox="0 0 200 20" className="pointer-events-none absolute -bottom-1 left-0 h-3 w-[calc(100%-0.3em)] text-secondary/60" preserveAspectRatio="none" aria-hidden="true">
@@ -45,7 +45,6 @@ export function HeroTitle() {
             transition={{ duration: 0.9, delay: 0.55, ease }}
           />
         </svg>
-        .
       </span>
     </h1>
   );

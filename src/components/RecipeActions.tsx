@@ -32,15 +32,15 @@ export function RecipeActions({ title, ingredientCount, handlers }: { title: str
     toast({ text: `${ingredientCount} ${ingredientCount === 1 ? "ingrediënt" : "ingrediënten"} op je lijst`, href: "/boodschappen", action: "Naar lijst" });
   };
 
-  const pill = "inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-semibold transition hover:border-primary/40 hover:text-primary active:scale-[0.97] disabled:opacity-60";
+  const pill = "inline-flex flex-col items-center justify-center gap-1.5 text-center sm:flex-row sm:gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-semibold transition hover:border-primary/40 hover:text-primary active:scale-[0.97] disabled:opacity-60";
 
   return (
     <>
-      <div className="no-print mt-4 flex flex-wrap gap-2">
+      <div className="no-print mt-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
         {ingredientCount > 0 && (
           <button onClick={addToList} disabled={listBusy} className={`${pill} ${listDone ? "border-accent/40 text-accent" : ""}`}>
             {listDone ? <Check className="h-4 w-4" /> : <ShoppingBasket className="h-4 w-4" />}
-            {listBusy ? "Bezig…" : listDone ? "Op je lijst" : "Op boodschappenlijst"}
+            {listBusy ? "Bezig…" : listDone ? "Op je lijst" : <><span className="sm:hidden">Op de lijst</span><span className="hidden sm:inline">Op boodschappenlijst</span></>}
           </button>
         )}
         <button onClick={() => setDialog("plan")} className={pill}>
