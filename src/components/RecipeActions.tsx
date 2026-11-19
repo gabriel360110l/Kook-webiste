@@ -44,7 +44,7 @@ export function RecipeActions({ title, ingredientCount, handlers }: { title: str
           </button>
         )}
         <button onClick={() => setDialog("plan")} className={pill}>
-          <CalendarPlus className="h-4 w-4" /> In weekmenu
+          <CalendarPlus className="h-4 w-4" /> <span className="sm:hidden">Weekmenu</span><span className="hidden sm:inline">In weekmenu</span>
         </button>
         <button onClick={() => setDialog("share")} className={pill}>
           <Share2 className="h-4 w-4" /> Delen
