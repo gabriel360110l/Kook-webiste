@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ChefHat, Clock, ExternalLink, Heart, Minus, Pencil, Plus, Printer, RotateCcw, Timer, Trash2, Users } from "lucide-react";
+import { ArrowLeft, ChefHat, Clock, ExternalLink, Heart, Minus, Pencil, PlayCircle, Plus, Printer, RotateCcw, Timer, Trash2, Users } from "lucide-react";
 import { formatQuantity } from "@/lib/recipe-parser";
 import { formatMinutes, totalMinutes } from "@/lib/format";
 import { findDurations } from "@/lib/timers";
@@ -130,7 +130,7 @@ export function RecipeView({
             )}
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className="aspect-[4/3] overflow-hidden rounded-[28px] border border-border shadow-xl shadow-primary/10 print:hidden">
-            <RecipeImage src={recipe.image_url} title={recipe.title} />
+            <RecipeImage src={recipe.image_url} title={recipe.title} category={recipe.category} />
           </motion.div>
         </div>
 
@@ -142,7 +142,13 @@ export function RecipeView({
             >
               <ChefHat className="h-5 w-5 transition-transform group-hover:-rotate-12" /> Start kookmodus
             </button>
-            <p className="text-sm text-muted-foreground">Eén stap tegelijk, grote letters, en je scherm blijft aan.</p>
+            {recipe.source_type === "tiktok" && recipe.source_url ? (
+              <a href="#video" className="inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-card px-6 py-3.5 font-semibold transition hover:border-primary/40 hover:bg-muted">
+                <PlayCircle className="h-5 w-5 text-accent" /> Bekijk de video
+              </a>
+            ) : (
+              <p className="text-sm text-muted-foreground">Eén stap tegelijk, grote letters, en je scherm blijft aan.</p>
+            )}
           </div>
         )}
       </header>
@@ -276,7 +282,7 @@ export function RecipeView({
           </section>
 
           {recipe.source_type === "tiktok" && recipe.source_url && (
-            <section className="no-print">
+            <section id="video" className="no-print scroll-mt-24">
               <h2 className="font-serif text-3xl font-semibold">Video</h2>
               <div className="mt-5">
                 <TikTokEmbed url={recipe.source_url} author={recipe.tiktok_author} thumbnail={recipe.image_url} />
@@ -293,7 +299,7 @@ export function RecipeView({
         </div>
       </div>
 
-      <TimerTray timers={timers} now={now} onRemove={remove} className={cooking ? "z-[80]" : ""} />
+      <TimerTray timers={timers} now={now} onRemove={remove} className={cooking ? "!bottom-auto top-24 z-[80]" : ""} />
 
       <AnimatePresence>
         {cooking && (

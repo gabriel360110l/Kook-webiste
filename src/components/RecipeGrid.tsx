@@ -120,9 +120,9 @@ function RecipeCard({ recipe: r }: { recipe: Item }) {
       href={`/recepten/${r.id}`}
       className="group block h-full overflow-hidden rounded-3xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10"
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="relative aspect-[16/11] overflow-hidden">
         <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105">
-          <RecipeImage src={r.image_url} title={r.title} />
+          <RecipeImage src={r.image_url} title={r.title} category={r.category} />
         </div>
         <div className="absolute left-3 top-3 flex gap-2">
           <span className={`rounded-full px-3 py-1 text-xs font-semibold backdrop-blur ${r.category === "bakken" ? "bg-[#fdf0c8]/95 text-[#92400e]" : "bg-card/95 text-primary"}`}>

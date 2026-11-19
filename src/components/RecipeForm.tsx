@@ -126,6 +126,7 @@ export function RecipeForm({ initial, id, mode }: { initial?: Partial<RecipeInpu
                   rows={Math.max(6, draft.ingredientsText.split("\n").length + 1)}
                   placeholder={"400 g spaghetti\n2 teentjes knoflook\n250 ml kookroom\nsnufje zout"}
                 />
+                <IngredientPreview text={draft.ingredientsText} />
               </Section>
 
               <Section title="Bereiding" hint="Zet een lege regel tussen elke stap">
@@ -352,5 +353,25 @@ function NumberInput({ label, suffix, value, onChange }: { label: string; suffix
         {suffix && <span className="pointer-events-none absolute bottom-3 right-4 text-sm text-muted-foreground">{suffix}</span>}
       </div>
     </label>
+  );
+}
+
+function IngredientPreview({ text }: { text: string }) {
+  const items = text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 40).map(parseIngredientLine);
+  if (!items.length) return null;
+  return (
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Zo lezen wij het</p>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        <AnimatePresence initial={false}>
+          {items.map((i, n) => (
+            <motion.li key={`${n}-${i.name}`} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="rounded-full bg-muted px-3 py-1 text-sm">
+              {i.quantity !== null && <b className="font-semibold text-primary">{formatQuantity(i.quantity)}{i.unit ? ` ${i.unit}` : ""} </b>}
+              {i.name}
+            </motion.li>
+          ))}
+        </AnimatePresence>
+      </ul>
+    </div>
   );
 }
