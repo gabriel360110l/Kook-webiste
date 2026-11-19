@@ -8,7 +8,7 @@ export const demoRecipe: ViewRecipe = {
   servings: 4,
   prep_minutes: 10,
   cook_minutes: 15,
-  image_url: "",
+  image_url: "/images/pasta.jpg",
   source_type: "zelf",
   source_url: "",
   tiktok_author: "",

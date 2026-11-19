@@ -114,6 +114,34 @@ export default async function WelcomePage() {
           </div>
         </section>
 
+        {/* Fotostrook */}
+        <section className="mx-auto max-w-6xl px-5 pb-24">
+          <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="max-w-lg font-serif text-4xl font-semibold tracking-tight">Van oma&apos;s appeltaart tot dat ene TikTok-recept.</h2>
+            <p className="max-w-sm text-muted-foreground">Koken en bakken, netjes bij elkaar. Met je eigen foto&apos;s, of die van de site waar je het vond.</p>
+          </Reveal>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {[
+              { src: "/images/appeltaart.jpg", t: "Oma's appeltaart", m: "Bakken · 1 u 40 min" },
+              { src: "/images/shakshuka.jpg", t: "Shakshuka", m: "Koken · 30 min" },
+              { src: "/images/bananenbrood.jpg", t: "Bananenbrood", m: "Bakken · 1 u 10 min" },
+              { src: "/images/pasta.jpg", t: "Romige tomatenpasta", m: "Koken · 25 min" },
+            ].map((p, i) => (
+              <Reveal key={p.t} delay={i * 0.08} className={i % 2 === 1 ? "md:translate-y-8" : ""}>
+                <figure className="group overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-primary/10">
+                  <div className="aspect-[4/5] overflow-hidden">
+                    <img src={p.src} alt={p.t} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                  </div>
+                  <figcaption className="p-4">
+                    <p className="font-serif text-lg font-semibold leading-tight">{p.t}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{p.m}</p>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
         {/* Koken */}
         <section className="bg-[#22150f] text-[#fbf3e8]">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-2 md:items-center">

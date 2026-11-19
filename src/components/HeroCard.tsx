@@ -48,8 +48,16 @@ export function HeroCard() {
         transition={{ delay: 0.15, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="relative overflow-hidden rounded-[28px] border border-border bg-card shadow-2xl shadow-primary/15"
       >
-        <div className="relative h-40 overflow-hidden bg-gradient-to-br from-[#f5d0b5] via-[#e8a37c] to-[#c2410c]">
-          <PlateIllustration />
+        <div className="relative h-48 overflow-hidden bg-[#e8a37c]">
+          <motion.img
+            src="/images/pasta.jpg"
+            alt=""
+            initial={{ scale: 1.12 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
           <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold text-primary backdrop-blur">Koken</span>
         </div>
         <div className="p-6">
@@ -103,27 +111,5 @@ export function HeroCard() {
         <span className="block text-xs text-muted-foreground">scherm blijft aan</span>
       </motion.div>
     </div>
-  );
-}
-
-function PlateIllustration() {
-  return (
-    <svg viewBox="0 0 400 160" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
-      <circle cx="270" cy="95" r="88" fill="#fffbeb" opacity="0.95" />
-      <circle cx="270" cy="95" r="66" fill="#fde7d4" />
-      <g stroke="#f59e0b" strokeWidth="5" fill="none" strokeLinecap="round" opacity="0.9">
-        <path d="M225 85c20-18 50 18 72-2s30 10 20 25" />
-        <path d="M228 102c22-12 40 14 64 0s34 4 30 18" />
-        <path d="M236 70c18-8 34 10 52 0s28 2 30 10" />
-      </g>
-      <circle cx="252" cy="88" r="9" fill="#dc2626" />
-      <circle cx="292" cy="104" r="8" fill="#dc2626" />
-      <circle cx="276" cy="74" r="6" fill="#b91c1c" />
-      <path d="M300 70c8-6 16-2 18 4-8 2-14 0-18-4Z" fill="#059669" />
-      <path d="M240 112c6-6 14-4 16 2-6 3-12 2-16-2Z" fill="#059669" />
-      <g fill="#fff" opacity="0.35">
-        <circle cx="60" cy="40" r="3" /><circle cx="110" cy="120" r="2" /><circle cx="150" cy="30" r="2.5" /><circle cx="40" cy="110" r="2" />
-      </g>
-    </svg>
   );
 }

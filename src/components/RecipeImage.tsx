@@ -7,8 +7,8 @@ const PALETTES = [
   { bg: "#e3f1e8", plate: "#fffdf8", rim: "#c9e2d2", a: "#d98c3a", b: "#e9c46a", leaf: "#2f7d55" },
   { bg: "#f8e1dc", plate: "#fffaf6", rim: "#ecc9c1", a: "#c8553d", b: "#e79a7f", leaf: "#5b8c4a" },
   { bg: "#f7ecd0", plate: "#fffdf6", rim: "#e9d7a8", a: "#b8742c", b: "#dcae6a", leaf: "#6a8f3a" },
-  { bg: "#ece6f6", plate: "#fffdfb", rim: "#d9cfee", a: "#c0563f", b: "#e8a36c", leaf: "#4b8b63" },
-  { bg: "#e2eef4", plate: "#fffdf9", rim: "#c8dce7", a: "#d0703a", b: "#f0bb73", leaf: "#3d8a5f" },
+  { bg: "#efe2d3", plate: "#fffdfb", rim: "#dfc9b2", a: "#c0563f", b: "#e8a36c", leaf: "#4b8b63" },
+  { bg: "#e9ead9", plate: "#fffdf9", rim: "#d3d5ba", a: "#d0703a", b: "#f0bb73", leaf: "#3d8a5f" },
 ];
 
 function hash(s: string) {
