@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Clock, Heart, Link2, Search, Video, X } from "lucide-react";
+import { Clock, Heart, Search, Video, X } from "lucide-react";
 import { RecipeImage } from "./RecipeImage";
 import { formatMinutes, totalMinutes } from "@/lib/format";
 import type { Recipe } from "@/lib/types";
@@ -93,7 +93,7 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
           <p className="mt-2">Probeer een ander woord of een ander filter.</p>
         </motion.div>
       ) : (
-        <motion.ul layout className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.ul layout className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           <AnimatePresence mode="popLayout">
             {shown.map((r, i) => (
               <motion.li
@@ -115,40 +115,30 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
 
 function RecipeCard({ recipe: r }: { recipe: Item }) {
   const total = totalMinutes(r.prep_minutes, r.cook_minutes);
+  const bakken = r.category === "bakken";
   return (
     <Link
       href={`/recepten/${r.id}`}
-      className="group block h-full overflow-hidden rounded-3xl border border-border bg-card transition duration-300 ease-out-soft hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-2xl hover:shadow-primary/15"
+      className="group flex h-full items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-2 pr-4 transition duration-300 ease-out-soft hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 sm:block sm:rounded-3xl sm:p-0 sm:hover:-translate-y-1"
     >
-      <div className="relative aspect-[16/11] overflow-hidden">
-        <div className="h-full w-full transition-transform duration-700 ease-out-soft group-hover:scale-[1.06]">
+      <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl sm:aspect-[4/3] sm:w-auto sm:rounded-none">
+        <div className="h-full w-full transition-transform duration-700 ease-out-soft group-hover:scale-[1.05]">
           <RecipeImage src={r.image_url} title={r.title} category={r.category} />
         </div>
-        <div className="absolute left-3 top-3 flex gap-2">
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold backdrop-blur ${r.category === "bakken" ? "bg-[#fdf0c8]/95 text-[#92400e]" : "bg-card/95 text-primary"}`}>
-            {r.category === "bakken" ? "Bakken" : "Koken"}
-          </span>
-          {r.source_type === "tiktok" && (
-            <span className="flex items-center gap-1 rounded-full bg-foreground/85 px-2.5 py-1 text-xs font-semibold text-background"><Video className="h-3 w-3" /> TikTok</span>
-          )}
-          {r.source_type === "link" && (
-            <span className="flex items-center gap-1 rounded-full bg-card/95 px-2.5 py-1 text-xs font-semibold text-muted-foreground"><Link2 className="h-3 w-3" /> Link</span>
-          )}
-        </div>
         {r.favorite && (
-          <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-card/95 text-destructive" aria-label="Favoriet">
-            <Heart className="h-4 w-4 fill-current" />
+          <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-card/95 text-destructive sm:right-3 sm:top-3 sm:h-8 sm:w-8" aria-label="Favoriet">
+            <Heart className="h-3 w-3 fill-current sm:h-4 sm:w-4" />
           </span>
         )}
       </div>
-      <div className="p-5">
-        <h3 className="line-clamp-2 font-serif text-xl font-semibold leading-snug transition-colors group-hover:text-primary">{r.title}</h3>
-        {r.description && <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{r.description}</p>}
-        <div className="mt-4 flex items-center gap-4 text-sm text-muted-foreground">
+      <div className="min-w-0 py-1 sm:p-4">
+        <h3 className="line-clamp-2 font-serif text-lg font-semibold leading-snug transition-colors group-hover:text-primary">{r.title}</h3>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          <span className={bakken ? "text-[#92400e]" : "text-primary"}>{bakken ? "Bakken" : "Koken"}</span>
           {total && (
-            <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" /> {formatMinutes(total)}</span>
+            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {formatMinutes(total)}</span>
           )}
-          {r.servings && <span>{r.servings} pers.</span>}
+          {r.source_type === "tiktok" && <span className="flex items-center gap-1"><Video className="h-3.5 w-3.5" /> TikTok</span>}
         </div>
       </div>
     </Link>

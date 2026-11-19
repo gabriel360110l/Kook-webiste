@@ -46,6 +46,7 @@ function useStoredSet(key: string) {
 export function RecipeView({
   recipe,
   demo = false,
+  hasTabBar = false,
   onFavorite,
   onDelete,
   actions,
@@ -53,6 +54,8 @@ export function RecipeView({
 }: {
   recipe: ViewRecipe;
   demo?: boolean;
+  /** Pagina heeft de menubalk onderin (telefoon): de kookknop komt daarboven. */
+  hasTabBar?: boolean;
   onFavorite?: (fav: boolean) => Promise<void>;
   onDelete?: () => Promise<void>;
   actions?: OwnActions;
@@ -82,7 +85,7 @@ export function RecipeView({
   const progress = recipe.steps.length ? doneSteps.size / recipe.steps.length : 0;
 
   return (
-    <article className="pb-24">
+    <article className={recipe.steps.length > 0 ? "pb-40 md:pb-24" : "pb-24"}>
       {/* Kop */}
       <header className="mx-auto max-w-6xl px-5 pt-8">
         <div className="no-print flex items-center justify-between gap-3">
@@ -126,14 +129,21 @@ export function RecipeView({
           </div>
         </div>
 
-        <div className="mt-6 grid gap-8 md:grid-cols-[1.1fr_1fr] md:items-end">
+        <div className="mt-4 grid gap-5 md:mt-6 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-8">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${recipe.category === "bakken" ? "bg-[#fdf0c8] text-[#92400e]" : "bg-primary/10 text-primary"}`}>
               {recipe.category === "bakken" ? "Bakken" : "Koken"}
             </span>
-            <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{recipe.title}</h1>
-            {recipe.description && <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">{recipe.description}</p>}
-            <dl className="mt-6 flex flex-wrap gap-3">
+            <h1 className="mt-3 font-serif text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-5xl">{recipe.title}</h1>
+            {recipe.description && <p className="mt-3 line-clamp-2 max-w-xl leading-relaxed text-muted-foreground md:mt-4 md:line-clamp-none md:text-lg">{recipe.description}</p>}
+            {total ? (
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground md:hidden">
+                <span className="flex items-center gap-1.5 font-semibold text-foreground"><Clock className="h-4 w-4 text-primary" /> {formatMinutes(total)}</span>
+                {recipe.prep_minutes ? <span>{formatMinutes(recipe.prep_minutes)} voorbereiden</span> : null}
+                {recipe.cook_minutes ? <span>{formatMinutes(recipe.cook_minutes)} {recipe.category === "bakken" ? "bakken" : "koken"}</span> : null}
+              </p>
+            ) : null}
+            <dl className="mt-6 hidden flex-wrap gap-3 md:flex">
               {recipe.prep_minutes ? <Meta label="Voorbereiden" value={formatMinutes(recipe.prep_minutes)} /> : null}
               {recipe.cook_minutes ? <Meta label={recipe.category === "bakken" ? "Baktijd" : "Kooktijd"} value={formatMinutes(recipe.cook_minutes)} /> : null}
               {total ? <Meta label="Totaal" value={formatMinutes(total)} strong /> : null}
@@ -157,13 +167,13 @@ export function RecipeView({
             )}
             {shared?.banner}
           </motion.div>
-          <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className="aspect-[4/3] overflow-hidden rounded-[28px] border border-border shadow-xl shadow-primary/10 print:hidden">
+          <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className={`order-first aspect-[5/2] overflow-hidden rounded-3xl border border-border shadow-xl shadow-primary/10 print:hidden md:order-none md:block md:aspect-[4/3] md:rounded-[28px] ${recipe.image_url ? "" : "hidden"}`}>
             <RecipeImage src={recipe.image_url} title={recipe.title} category={recipe.category} />
           </motion.div>
         </div>
 
         {recipe.steps.length > 0 && (
-          <div className="no-print mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="no-print mt-8 hidden items-center gap-3 md:flex">
             <button
               onClick={() => setCooking(true)}
               className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0"
@@ -182,7 +192,7 @@ export function RecipeView({
       </header>
 
       {/* Inhoud */}
-      <div className="mx-auto mt-12 grid max-w-6xl gap-10 px-5 lg:grid-cols-[360px_1fr]">
+      <div className="mx-auto mt-8 grid max-w-6xl gap-10 px-5 md:mt-12 lg:grid-cols-[360px_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <section className="rounded-3xl border border-border bg-card p-6">
             <div className="flex items-center justify-between gap-3">
@@ -327,7 +337,27 @@ export function RecipeView({
         </div>
       </div>
 
-      <TimerTray timers={timers} now={now} onRemove={remove} className={cooking ? "!bottom-auto top-24 z-[80]" : ""} />
+      {recipe.steps.length > 0 && !cooking && (
+        <div className={`no-print fixed inset-x-0 z-30 px-4 pb-3 md:hidden ${hasTabBar ? "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]" : "bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"}`}>
+          <button
+            onClick={() => setCooking(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/30"
+          >
+            <ChefHat className="h-5 w-5" /> Start met koken
+          </button>
+        </div>
+      )}
+      <TimerTray
+        timers={timers}
+        now={now}
+        onRemove={remove}
+        className={cooking ? "!bottom-auto top-24 z-[80]" : ""}
+        position={
+          recipe.steps.length > 0
+            ? `${hasTabBar ? "bottom-[calc(9.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]"} md:bottom-5`
+            : undefined
+        }
+      />
 
       <AnimatePresence>
         {cooking && (

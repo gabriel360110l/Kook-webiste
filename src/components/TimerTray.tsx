@@ -5,9 +5,9 @@ import { BellRing, X } from "lucide-react";
 import { formatClock } from "@/lib/timers";
 import type { Timer } from "./useTimers";
 
-export function TimerTray({ timers, now, onRemove, className = "" }: { timers: Timer[]; now: number; onRemove: (id: number) => void; className?: string }) {
+export function TimerTray({ timers, now, onRemove, className = "", position = "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-5" }: { timers: Timer[]; now: number; onRemove: (id: number) => void; className?: string; position?: string }) {
   return (
-    <div className={`no-print pointer-events-none fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-5 z-[60] md:bottom-5 flex flex-col gap-2 ${className}`} aria-live="polite">
+    <div className={`no-print pointer-events-none fixed ${position} left-5 z-[60] flex flex-col gap-2 ${className}`} aria-live="polite">
       <AnimatePresence>
         {timers.map((t) => {
           const left = Math.max(0, (t.endsAt - now) / 1000);

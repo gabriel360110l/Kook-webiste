@@ -104,7 +104,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
             </button>
           </div>
 
-          <div className="mt-6 grid gap-3 lg:grid-cols-7">
+          <div className="mt-6 grid gap-3">
             {days.map((day, di) => {
               const list = entries.filter((e) => e.day === day);
               const isToday = day === today;
@@ -115,19 +115,18 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: di * 0.035, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className={`flex flex-col rounded-3xl border p-3 transition-colors lg:min-h-[260px] ${isToday ? "border-primary/40 bg-primary/[0.04] ring-1 ring-primary/20" : "border-border bg-card"} ${past ? "opacity-75" : ""}`}
+                  className={`flex flex-col rounded-3xl border p-3 transition-colors lg:grid lg:grid-cols-[132px_1fr_auto] lg:items-center lg:gap-4 lg:p-4 ${isToday ? "border-primary/40 bg-primary/[0.04] ring-1 ring-primary/20" : "border-border bg-card"} ${past ? "opacity-75" : ""}`}
                 >
-                  <header className="flex items-baseline justify-between gap-2 px-1.5 pb-2 pt-1">
+                  <header className="flex items-baseline justify-between gap-2 px-1.5 pb-2 pt-1 lg:flex-col lg:items-start lg:gap-1 lg:p-0 lg:pl-1">
                     <h2 className="font-semibold capitalize">
-                      <span className="lg:hidden">{dayName(day)}</span>
-                      <span className="hidden lg:inline">{dayName(day, "short")}</span>
+                      {dayName(day)}
                     </h2>
                     <span className={`text-sm tabular-nums ${isToday ? "rounded-full bg-primary px-2 py-0.5 font-semibold text-on-primary" : "text-muted-foreground"}`}>{isToday ? "Vandaag" : dayNumber(day)}</span>
                   </header>
-                  <ul className="flex flex-1 flex-col gap-2">
+                  <ul className="flex flex-1 flex-col gap-2 lg:flex-row lg:flex-wrap">
                     <AnimatePresence initial={false}>
                       {list.map((e) => (
-                        <motion.li key={e.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={spring}>
+                        <motion.li key={e.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={spring} className="lg:w-[290px]">
                           <PlannedCard entry={e} onRemove={() => remove(e)} onServings={(d) => changeServings(e, d)} />
                         </motion.li>
                       ))}
@@ -135,7 +134,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
                   </ul>
                   <button
                     onClick={() => setPicking(day)}
-                    className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border py-2.5 text-sm font-semibold text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                    className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border-2 border-dashed lg:mt-0 lg:px-5 border-border py-2.5 text-sm font-semibold text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                   >
                     <Plus className="h-4 w-4" /> {list.length ? "Nog een" : "Recept"}
                   </button>
@@ -157,12 +156,12 @@ function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemo
   const servings = entry.servings ?? r.servings;
   return (
     <div className="group relative overflow-hidden rounded-xl border border-border/80 bg-background">
-      <Link href={`/recepten/${r.id}`} className="flex gap-3 p-2 lg:block lg:p-0">
-        <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl lg:h-20 lg:w-full lg:rounded-none">
+      <Link href={`/recepten/${r.id}`} className="flex gap-3 p-2">
+        <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl">
           <RecipeImage src={r.image_url} title={r.title} category={r.category} />
         </div>
-        <div className="min-w-0 py-1 lg:px-2.5 lg:pb-1 lg:pt-2">
-          <p className="line-clamp-2 pr-7 font-semibold leading-snug lg:pr-0 lg:text-sm">{r.title}</p>
+        <div className="min-w-0 py-1">
+          <p className="line-clamp-2 pr-7 font-semibold leading-snug">{r.title}</p>
           {total && (
             <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
               <Clock className="h-3 w-3" /> {formatMinutes(total)}
@@ -171,16 +170,16 @@ function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemo
         </div>
       </Link>
       {servings ? (
-        <div className="flex items-center justify-between gap-1 px-2 pb-2 lg:px-2.5">
+        <div className="flex items-center justify-between gap-1 px-2 pb-2">
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Users className="h-3.5 w-3.5" aria-hidden="true" /> <span className="lg:sr-only">Personen</span>
+            <Users className="h-3.5 w-3.5" aria-hidden="true" /> <span>Personen</span>
           </span>
           <span className="flex items-center gap-0.5">
-            <button onClick={() => onServings(-1)} aria-label="Minder personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90 lg:h-6 lg:w-6">
+            <button onClick={() => onServings(-1)} aria-label="Minder personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90">
               <Minus className="h-3.5 w-3.5" />
             </button>
             <span className="w-6 text-center text-sm font-semibold tabular-nums">{servings}</span>
-            <button onClick={() => onServings(1)} aria-label="Meer personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90 lg:h-6 lg:w-6">
+            <button onClick={() => onServings(1)} aria-label="Meer personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90">
               <Plus className="h-3.5 w-3.5" />
             </button>
           </span>
