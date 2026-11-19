@@ -67,9 +67,9 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
               >
                 {filter === f && <motion.span layoutId="filter-pill" className="absolute inset-0 rounded-xl bg-primary" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
                 <span className="relative flex items-center gap-1.5">
-                  {f === "favorieten" && <Heart className="h-3.5 w-3.5" />}
-                  {f}
-                  <span className={`text-xs ${filter === f ? "text-on-primary/70" : "text-muted-foreground/70"}`}>{counts[f]}</span>
+                  {f === "favorieten" && <Heart className="h-3.5 w-3.5" aria-hidden="true" />}
+                  <span className={f === "favorieten" ? "sr-only sm:not-sr-only" : ""}>{f}</span>
+                  <span className={`hidden text-xs sm:inline ${filter === f ? "text-on-primary/70" : "text-muted-foreground/70"}`}>{counts[f]}</span>
                 </span>
               </button>
             ))}

@@ -91,3 +91,31 @@ export async function setFavorite(id: string, favorite: boolean): Promise<void> 
   revalidatePath("/recepten");
   revalidatePath(`/recepten/${id}`);
 }
+
+/** Maakt (of hergebruikt) een geheime deellink voor een recept. */
+export async function createShareLink(id: string): Promise<{ token?: string; error?: string }> {
+  const supabase = await createClient();
+  const { data: current } = await supabase.from("recipes").select("share_token").eq("id", id).maybeSingle();
+  if (current?.share_token) return { token: current.share_token };
+  const bytes = crypto.getRandomValues(new Uint8Array(18));
+  const token = Buffer.from(bytes).toString("base64url");
+  const { error } = await supabase.from("recipes").update({ share_token: token }).eq("id", id);
+  if (error) return { error: "Delen lukte niet. Is de database-update al gedaan?" };
+  revalidatePath(`/recepten/${id}`);
+  return { token };
+}
+
+export async function stopSharing(id: string): Promise<void> {
+  const supabase = await createClient();
+  await supabase.from("recipes").update({ share_token: null }).eq("id", id);
+  revalidatePath(`/recepten/${id}`);
+}
+
+/** Zet een gedeeld recept van iemand anders in je eigen kookboek. */
+export async function copySharedRecipe(token: string): Promise<{ id?: string; error?: string }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_shared_recipe", { token });
+  if (error || !data) return { error: "Dit recept is niet meer gedeeld." };
+  const r = data as RecipeInput & { image_url: string };
+  return saveRecipe({ ...r, notes: "", source_type: r.source_type === "tiktok" ? "tiktok" : "link", source_url: r.source_url || "" });
+}

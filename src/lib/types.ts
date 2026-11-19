@@ -28,4 +28,5 @@ export interface Recipe extends Omit<RecipeInput, "ingredients" | "steps"> {
   user_id: string;
   favorite: boolean;
   created_at: string;
+  share_token?: string | null;
 }

@@ -26,7 +26,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const needsLogin = ["/recepten", "/account", "/api/import", "/api/tiktok", "/api/export"].some((p) => path.startsWith(p));
+  const needsLogin = ["/recepten", "/weekmenu", "/boodschappen", "/account", "/api/import", "/api/tiktok", "/api/export"].some((p) => path.startsWith(p));
   const isAuthPage = path === "/inloggen" || path === "/registreren";
 
   if (!user && needsLogin) {

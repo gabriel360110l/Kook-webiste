@@ -36,7 +36,7 @@ export function AddRecipeButton() {
           />
         )}
       </AnimatePresence>
-      <div className="fixed bottom-6 right-5 z-50 flex flex-col items-end gap-3 sm:bottom-8 sm:right-8">
+      <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-5 z-50 flex flex-col items-end gap-3 md:bottom-8 md:right-8">
         <AnimatePresence>
           {open &&
             options.map((o, i) => (

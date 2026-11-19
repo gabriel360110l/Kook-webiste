@@ -11,7 +11,7 @@ export async function getUserOrNull() {
   return user;
 }
 
-export async function listRecipes(): Promise<(Recipe & { ingredient_names: string })[]> {
+export async function listRecipes(): Promise<(Recipe & { ingredient_names: string; ingredient_list: string[] })[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("recipes")
@@ -20,7 +20,7 @@ export async function listRecipes(): Promise<(Recipe & { ingredient_names: strin
   if (error) throw error;
   return (data ?? []).map((r) => {
     const { ingredients, ...rest } = r as Recipe & { ingredients: { name: string }[] };
-    return { ...rest, ingredient_names: ingredients.map((i) => i.name).join(" ") };
+    return { ...rest, ingredient_names: ingredients.map((i) => i.name).join(" "), ingredient_list: ingredients.map((i) => i.name) };
   });
 }
 

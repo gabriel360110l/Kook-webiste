@@ -1,0 +1,243 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState, useTransition } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { CalendarDays, ChevronDown, Plus, Share2, ShoppingBasket, Trash2, X } from "lucide-react";
+import { ConfirmDialog } from "@/components/RecipeView";
+import { DatabaseNotice } from "@/components/DatabaseNotice";
+import { formatQuantity } from "@/lib/recipe-parser";
+import { AISLES, type ShoppingItem } from "@/lib/shopping";
+import { addTypedItem, clearShopping, removeItem, setChecked } from "./actions";
+
+const spring = { type: "spring" as const, stiffness: 500, damping: 38 };
+
+export function ShoppingClient({ initial, missingTable }: { initial: ShoppingItem[]; missingTable: boolean }) {
+  const [items, setItems] = useState(initial);
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const [showDone, setShowDone] = useState(true);
+  const [confirmAll, setConfirmAll] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [, startTransition] = useTransition();
+
+  const open = items.filter((i) => !i.checked);
+  const done = items.filter((i) => i.checked);
+  const groups = useMemo(
+    () => AISLES.map((a) => ({ ...a, items: open.filter((i) => (AISLES.some((x) => x.id === i.aisle) ? i.aisle : "overig") === a.id) })).filter((g) => g.items.length),
+    [open],
+  );
+
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = text.trim();
+    if (!value) return;
+    setText("");
+    setError("");
+    const res = await addTypedItem(value);
+    if (res.item) setItems((list) => [...list, res.item!]);
+    else {
+      setError(res.error ?? "Toevoegen lukte niet.");
+      setText(value);
+    }
+  };
+
+  const toggle = (item: ShoppingItem) => {
+    setItems((list) => list.map((i) => (i.id === item.id ? { ...i, checked: !i.checked } : i)));
+    startTransition(() => setChecked(item.id, !item.checked));
+  };
+
+  const remove = (item: ShoppingItem) => {
+    setItems((list) => list.filter((i) => i.id !== item.id));
+    startTransition(() => removeItem(item.id));
+  };
+
+  const share = async () => {
+    const lines = groups.flatMap((g) => [`${g.emoji} ${g.label}`, ...g.items.map((i) => `- ${label(i)}`), ""]);
+    const body = `Boodschappen\n\n${lines.join("\n")}`.trim();
+    try {
+      if (navigator.share) await navigator.share({ title: "Boodschappen", text: body });
+      else {
+        await navigator.clipboard.writeText(body);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    } catch {
+      /* gebruiker brak delen af */
+    }
+  };
+
+  return (
+    <main className="mx-auto max-w-2xl px-5 pb-36 pt-10">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-secondary">
+            {open.length ? `Nog ${open.length} ${open.length === 1 ? "ding" : "dingen"}` : "Alles in huis"}
+          </p>
+          <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Boodschappen</h1>
+        </div>
+        {open.length > 0 && (
+          <button onClick={share} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-semibold transition hover:border-primary/40 hover:text-primary">
+            <Share2 className="h-4 w-4" /> {copied ? "Gekopieerd!" : "Delen"}
+          </button>
+        )}
+      </div>
+
+      {missingTable ? (
+        <DatabaseNotice />
+      ) : (
+        <>
+          <form onSubmit={add} className="sticky top-[72px] z-20 mt-6">
+            <div className="flex items-center gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-lg shadow-primary/5 focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10">
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Voeg iets toe, bijv. 2 pakken melk"
+                aria-label="Iets toevoegen aan je lijst"
+                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-[16px] outline-none placeholder:text-muted-foreground/70"
+              />
+              <button type="submit" aria-label="Toevoegen" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-on-primary transition hover:bg-primary-hover active:scale-90 disabled:opacity-40" disabled={!text.trim()}>
+                <Plus className="h-5 w-5" />
+              </button>
+            </div>
+            {error && <p className="mt-2 text-sm font-medium text-destructive">{error}</p>}
+          </form>
+
+          {items.length === 0 ? (
+            <Empty />
+          ) : (
+            <div className="mt-8 space-y-5">
+              <AnimatePresence initial={false}>
+                {groups.map((g) => (
+                  <motion.section key={g.id} layout transition={spring} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className="overflow-hidden rounded-3xl border border-border bg-card">
+                    <h2 className="flex items-center gap-2 border-b border-border/70 bg-muted/40 px-5 py-3 text-sm font-semibold">
+                      <span aria-hidden="true">{g.emoji}</span> {g.label}
+                      <span className="ml-auto rounded-full bg-card px-2 py-0.5 text-xs text-muted-foreground">{g.items.length}</span>
+                    </h2>
+                    <ul>
+                      <AnimatePresence initial={false}>
+                        {g.items.map((i) => (
+                          <Row key={i.id} item={i} onToggle={() => toggle(i)} onRemove={() => remove(i)} />
+                        ))}
+                      </AnimatePresence>
+                    </ul>
+                  </motion.section>
+                ))}
+              </AnimatePresence>
+
+              {done.length > 0 && (
+                <motion.section layout transition={spring} className="rounded-3xl border border-dashed border-border bg-card/50">
+                  <div className="flex items-center justify-between gap-3 px-5 py-3">
+                    <button onClick={() => setShowDone((s) => !s)} className="flex items-center gap-2 text-sm font-semibold text-muted-foreground" aria-expanded={showDone}>
+                      <ShoppingBasket className="h-4 w-4" /> In je mandje ({done.length})
+                      <ChevronDown className={`h-4 w-4 transition-transform ${showDone ? "rotate-180" : ""}`} />
+                    </button>
+                    <button
+                      onClick={() => {
+                        setItems((list) => list.filter((i) => !i.checked));
+                        startTransition(() => clearShopping(true));
+                      }}
+                      className="text-sm font-semibold text-primary hover:underline"
+                    >
+                      Wis afgevinkt
+                    </button>
+                  </div>
+                  <AnimatePresence initial={false}>
+                    {showDone && (
+                      <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                        <AnimatePresence initial={false}>
+                          {done.map((i) => (
+                            <Row key={i.id} item={i} onToggle={() => toggle(i)} onRemove={() => remove(i)} />
+                          ))}
+                        </AnimatePresence>
+                      </motion.ul>
+                    )}
+                  </AnimatePresence>
+                </motion.section>
+              )}
+
+              <div className="flex justify-center pt-2">
+                <button onClick={() => setConfirmAll(true)} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+                  <Trash2 className="h-4 w-4" /> Hele lijst leegmaken
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      <AnimatePresence>
+        {confirmAll && (
+          <ConfirmDialog
+            title="Lijst leegmaken?"
+            text="Alles op je boodschappenlijst wordt verwijderd."
+            confirm="Leegmaken"
+            onCancel={() => setConfirmAll(false)}
+            onConfirm={async () => {
+              setItems([]);
+              setConfirmAll(false);
+              await clearShopping(false);
+            }}
+          />
+        )}
+      </AnimatePresence>
+    </main>
+  );
+}
+
+function label(i: ShoppingItem) {
+  const q = formatQuantity(i.quantity);
+  return [q, i.unit, i.name].filter(Boolean).join(" ");
+}
+
+function Row({ item, onToggle, onRemove }: { item: ShoppingItem; onToggle: () => void; onRemove: () => void }) {
+  const q = formatQuantity(item.quantity);
+  return (
+    <motion.li
+      layout
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: "auto" }}
+      exit={{ opacity: 0, height: 0 }}
+      transition={spring}
+      className="group border-b border-border/60 last:border-0"
+    >
+      <div className="flex items-center gap-1 pr-2">
+        <button onClick={onToggle} aria-pressed={item.checked} className="flex min-w-0 flex-1 items-center gap-3.5 px-5 py-3.5 text-left">
+          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors duration-200 ${item.checked ? "border-accent bg-accent" : "border-border bg-card group-hover:border-primary/40"}`}>
+            <motion.svg viewBox="0 0 12 12" className="h-3.5 w-3.5 text-white">
+              <motion.path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ pathLength: item.checked ? 1 : 0 }} transition={{ duration: 0.2 }} />
+            </motion.svg>
+          </span>
+          <span className="min-w-0">
+            <span className={`block text-[16px] leading-snug transition-colors ${item.checked ? "text-muted-foreground line-through decoration-accent/50" : ""}`}>
+              {(q || item.unit) && <b className="font-semibold tabular-nums">{[q, item.unit].filter(Boolean).join(" ")} </b>}
+              {item.name}
+            </span>
+            {item.recipe_title && <span className="mt-0.5 block truncate text-xs text-muted-foreground">voor {item.recipe_title}</span>}
+          </span>
+        </button>
+        <button onClick={onRemove} aria-label={`${item.name} verwijderen`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground/60 transition hover:bg-muted hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+    </motion.li>
+  );
+}
+
+function Empty() {
+  return (
+    <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-8 rounded-[32px] border-2 border-dashed border-border bg-card/60 px-6 py-12 text-center">
+      <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-secondary/10 text-secondary">
+        <ShoppingBasket className="h-8 w-8" />
+      </span>
+      <h2 className="mt-4 font-serif text-3xl font-semibold">Je lijst is leeg</h2>
+      <p className="mx-auto mt-2 max-w-sm text-muted-foreground">Typ hierboven wat je nodig hebt, of zet met één tik alle ingrediënten van een recept op je lijst.</p>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <Link href="/recepten" className="rounded-xl bg-primary px-5 py-3 font-semibold text-on-primary transition hover:bg-primary-hover">Naar mijn recepten</Link>
+        <Link href="/weekmenu" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 font-semibold transition hover:bg-muted">
+          <CalendarDays className="h-4 w-4" /> Weekmenu
+        </Link>
+      </div>
+    </motion.section>
+  );
+}

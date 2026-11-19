@@ -1,0 +1,280 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ChevronLeft, ChevronRight, Clock, Heart, Minus, Plus, Search, ShoppingBasket, X } from "lucide-react";
+import { DatabaseNotice } from "@/components/DatabaseNotice";
+import { RecipeImage } from "@/components/RecipeImage";
+import { useToast } from "@/components/Toast";
+import { formatMinutes, totalMinutes } from "@/lib/format";
+import { addDays, dayName, dayNumber, mondayOf, weekDays, weekLabel } from "@/lib/week";
+import { planRecipe, setPlanServings, shopWeek, unplan } from "./actions";
+
+export type PickRecipe = {
+  id: string;
+  title: string;
+  image_url: string;
+  category: string;
+  servings: number | null;
+  prep_minutes: number | null;
+  cook_minutes: number | null;
+  favorite?: boolean;
+};
+export type PlanEntry = { id: string; day: string; servings: number | null; recipe: PickRecipe };
+
+const spring = { type: "spring" as const, stiffness: 420, damping: 34 };
+
+export function WeekClient({ monday, today, initial, recipes, missingTable }: { monday: string; today: string; initial: PlanEntry[]; recipes: PickRecipe[]; missingTable: boolean }) {
+  const [entries, setEntries] = useState(initial);
+  const [picking, setPicking] = useState<string | null>(null);
+  const [shopping, setShopping] = useState(false);
+  const [, startTransition] = useTransition();
+  const toast = useToast();
+  const days = weekDays(monday);
+  const thisWeek = mondayOf(today) === monday;
+
+  const add = async (day: string, recipe: PickRecipe) => {
+    setPicking(null);
+    const temp: PlanEntry = { id: `tmp-${Date.now()}`, day, servings: recipe.servings, recipe };
+    setEntries((e) => [...e, temp]);
+    const res = await planRecipe(day, recipe.id, recipe.servings);
+    if (res.id) setEntries((e) => e.map((x) => (x.id === temp.id ? { ...x, id: res.id! } : x)));
+    else {
+      setEntries((e) => e.filter((x) => x.id !== temp.id));
+      toast({ text: res.error ?? "Dat lukte niet." });
+    }
+  };
+
+  const remove = (entry: PlanEntry) => {
+    setEntries((e) => e.filter((x) => x.id !== entry.id));
+    if (!entry.id.startsWith("tmp-")) startTransition(() => unplan(entry.id));
+  };
+
+  const changeServings = (entry: PlanEntry, delta: number) => {
+    const next = Math.max(1, Math.min(99, (entry.servings ?? entry.recipe.servings ?? 2) + delta));
+    setEntries((e) => e.map((x) => (x.id === entry.id ? { ...x, servings: next } : x)));
+    if (!entry.id.startsWith("tmp-")) startTransition(() => setPlanServings(entry.id, next));
+  };
+
+  const shop = async () => {
+    setShopping(true);
+    const res = await shopWeek(monday);
+    setShopping(false);
+    if (res.error) toast({ text: res.error });
+    else if (!res.added && !res.merged) toast({ text: "Deze recepten hebben nog geen ingrediënten." });
+    else toast({ text: `Ingrediënten van ${res.recipes} ${res.recipes === 1 ? "recept" : "recepten"} staan op je lijst`, href: "/boodschappen", action: "Naar lijst" });
+  };
+
+  return (
+    <main className="mx-auto max-w-6xl px-5 pb-36 pt-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-secondary">{thisWeek ? "Deze week" : weekLabel(monday)}</p>
+          <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Weekmenu</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link href={`/weekmenu?week=${addDays(monday, -7)}`} aria-label="Vorige week" className="grid h-11 w-11 place-items-center rounded-xl border border-border bg-card transition hover:border-primary/40 hover:text-primary">
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+          <Link href={thisWeek ? "#" : "/weekmenu"} className={`rounded-xl border px-4 py-2.5 text-sm font-semibold tabular-nums transition ${thisWeek ? "pointer-events-none border-transparent bg-muted" : "border-border bg-card hover:border-primary/40"}`}>
+            {weekLabel(monday)}
+          </Link>
+          <Link href={`/weekmenu?week=${addDays(monday, 7)}`} aria-label="Volgende week" className="grid h-11 w-11 place-items-center rounded-xl border border-border bg-card transition hover:border-primary/40 hover:text-primary">
+            <ChevronRight className="h-5 w-5" />
+          </Link>
+        </div>
+      </div>
+
+      {missingTable ? (
+        <DatabaseNotice />
+      ) : (
+        <>
+          <div className="mt-6 flex flex-col gap-3 rounded-3xl bg-primary px-5 py-4 text-on-primary sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-on-primary/90">
+              {entries.length === 0
+                ? "Kies per dag wat je gaat eten. Daarna zet je alles in één keer op je boodschappenlijst."
+                : `${entries.length} ${entries.length === 1 ? "recept" : "recepten"} gepland. Alles nodig voor deze week in één tik op je lijst.`}
+            </p>
+            <button
+              onClick={shop}
+              disabled={!entries.length || shopping}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-card px-4 py-2.5 font-semibold text-primary shadow-sm transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0"
+            >
+              <ShoppingBasket className="h-5 w-5" /> {shopping ? "Bezig…" : "Zet op boodschappenlijst"}
+            </button>
+          </div>
+
+          <div className="mt-6 grid gap-3 lg:grid-cols-7">
+            {days.map((day, di) => {
+              const list = entries.filter((e) => e.day === day);
+              const isToday = day === today;
+              const past = day < today;
+              return (
+                <motion.section
+                  key={day}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: di * 0.035, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className={`flex flex-col rounded-3xl border p-3 transition-colors lg:min-h-[260px] ${isToday ? "border-primary/40 bg-primary/[0.04] ring-1 ring-primary/20" : "border-border bg-card"} ${past ? "opacity-75" : ""}`}
+                >
+                  <header className="flex items-baseline justify-between gap-2 px-1.5 pb-2 pt-1">
+                    <h2 className="font-semibold capitalize">
+                      <span className="lg:hidden">{dayName(day)}</span>
+                      <span className="hidden lg:inline">{dayName(day, "short")}</span>
+                    </h2>
+                    <span className={`text-sm tabular-nums ${isToday ? "rounded-full bg-primary px-2 py-0.5 font-semibold text-on-primary" : "text-muted-foreground"}`}>{isToday ? "Vandaag" : dayNumber(day)}</span>
+                  </header>
+                  <ul className="flex flex-1 flex-col gap-2">
+                    <AnimatePresence initial={false}>
+                      {list.map((e) => (
+                        <motion.li key={e.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={spring}>
+                          <PlannedCard entry={e} onRemove={() => remove(e)} onServings={(d) => changeServings(e, d)} />
+                        </motion.li>
+                      ))}
+                    </AnimatePresence>
+                  </ul>
+                  <button
+                    onClick={() => setPicking(day)}
+                    className="mt-2 flex items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-border py-2.5 text-sm font-semibold text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                  >
+                    <Plus className="h-4 w-4" /> {list.length ? "Nog een" : "Recept"}
+                  </button>
+                </motion.section>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      <AnimatePresence>{picking && <Picker day={picking} recipes={recipes} onPick={(r) => add(picking, r)} onClose={() => setPicking(null)} />}</AnimatePresence>
+    </main>
+  );
+}
+
+function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemove: () => void; onServings: (delta: number) => void }) {
+  const r = entry.recipe;
+  const total = totalMinutes(r.prep_minutes, r.cook_minutes);
+  const servings = entry.servings ?? r.servings;
+  return (
+    <div className="group relative overflow-hidden rounded-2xl border border-border/80 bg-background">
+      <Link href={`/recepten/${r.id}`} className="flex gap-3 p-2 lg:block lg:p-0">
+        <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl lg:h-20 lg:w-full lg:rounded-none">
+          <RecipeImage src={r.image_url} title={r.title} category={r.category} />
+        </div>
+        <div className="min-w-0 py-1 lg:px-2.5 lg:pb-1 lg:pt-2">
+          <p className="line-clamp-2 font-semibold leading-snug lg:text-sm">{r.title}</p>
+          {total && (
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+              <Clock className="h-3 w-3" /> {formatMinutes(total)}
+            </p>
+          )}
+        </div>
+      </Link>
+      {servings ? (
+        <div className="flex items-center justify-between gap-1 px-2 pb-2 lg:px-2.5">
+          <span className="text-xs text-muted-foreground">Personen</span>
+          <span className="flex items-center gap-1">
+            <button onClick={() => onServings(-1)} aria-label="Minder personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90">
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <span className="w-5 text-center text-sm font-semibold tabular-nums">{servings}</span>
+            <button onClick={() => onServings(1)} aria-label="Meer personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90">
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </span>
+        </div>
+      ) : null}
+      <button
+        onClick={onRemove}
+        aria-label={`${r.title} uit weekmenu halen`}
+        className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-card/90 text-muted-foreground shadow-sm backdrop-blur transition hover:text-destructive lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
+}
+
+function Picker({ day, recipes, onPick, onClose }: { day: string; recipes: PickRecipe[]; onPick: (r: PickRecipe) => void; onClose: () => void }) {
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", k);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", k);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+  const list = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return recipes
+      .filter((r) => !term || r.title.toLowerCase().includes(term))
+      .sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite));
+  }, [q, recipes]);
+
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-foreground/40 backdrop-blur-sm sm:items-center sm:p-5" onClick={onClose}>
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="picker-title"
+        initial={{ y: 40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 30, opacity: 0 }}
+        transition={spring}
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-t-[28px] bg-card shadow-2xl sm:rounded-[28px]"
+      >
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-border sm:hidden" />
+        <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
+          <h2 id="picker-title" className="font-serif text-2xl font-semibold">
+            Wat eten we op <span className="capitalize">{dayName(day)}</span>?
+          </h2>
+          <button onClick={onClose} aria-label="Sluiten" className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="px-5">
+          <label className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10">
+            <Search className="h-4 w-4 text-muted-foreground" />
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Zoek een recept" className="w-full bg-transparent py-3 text-[16px] outline-none" />
+          </label>
+        </div>
+        <ul className="mt-3 flex-1 overflow-y-auto px-3 pb-5">
+          {recipes.length === 0 ? (
+            <li className="px-2 py-8 text-center text-muted-foreground">
+              Je hebt nog geen recepten. <Link href="/recepten/nieuw" className="font-semibold text-primary hover:underline">Voeg er een toe</Link>.
+            </li>
+          ) : list.length === 0 ? (
+            <li className="px-2 py-8 text-center text-muted-foreground">Niets gevonden voor &ldquo;{q}&rdquo;.</li>
+          ) : (
+            list.map((r) => {
+              const total = totalMinutes(r.prep_minutes, r.cook_minutes);
+              return (
+                <li key={r.id}>
+                  <button onClick={() => onPick(r)} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition hover:bg-muted active:scale-[0.99]">
+                    <span className="h-14 w-16 shrink-0 overflow-hidden rounded-xl">
+                      <RecipeImage src={r.image_url} title={r.title} category={r.category} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-1 font-semibold">{r.title}</span>
+                      <span className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
+                        {r.category === "bakken" ? "Bakken" : "Koken"}
+                        {total ? <span>· {formatMinutes(total)}</span> : null}
+                      </span>
+                    </span>
+                    {r.favorite && <Heart className="h-4 w-4 shrink-0 fill-destructive text-destructive" aria-label="Favoriet" />}
+                    <Plus className="h-5 w-5 shrink-0 text-primary" />
+                  </button>
+                </li>
+              );
+            })
+          )}
+        </ul>
+      </motion.div>
+    </motion.div>
+  );
+}

@@ -24,10 +24,14 @@ export default function PrivacyPage() {
           <tr><td>E-mailadres en (versleuteld) wachtwoord</td><td>Zodat je kunt inloggen</td><td>Uitvoering overeenkomst</td></tr>
           <tr><td>Je naam (optioneel)</td><td>Om je te begroeten</td><td>Uitvoering overeenkomst</td></tr>
           <tr><td>Je recepten, foto&apos;s, notities en links</td><td>Dat is de dienst zelf</td><td>Uitvoering overeenkomst</td></tr>
+          <tr><td>Je boodschappenlijst en weekmenu</td><td>Dat is de dienst zelf</td><td>Uitvoering overeenkomst</td></tr>
           <tr><td>Technische gegevens (IP-adres, tijdstip) in serverlogs</td><td>Beveiliging en storingen oplossen</td><td>Gerechtvaardigd belang</td></tr>
         </tbody>
       </table>
-      <p>Je recepten zijn privé. Alleen jij kunt ze zien.</p>
+      <p>
+        Je recepten zijn privé. Alleen jij kunt ze zien, tenzij je zelf een deellink maakt. Wie die link heeft, kan dan dat ene recept lezen
+        (met je voornaam erbij, zonder je notities). Je kunt het delen altijd weer stoppen, dan werkt de link niet meer.
+      </p>
 
       <h2>Met wie delen we gegevens?</h2>
       <p>We delen niets met adverteerders. We gebruiken deze diensten om de website te laten werken (verwerkers):</p>

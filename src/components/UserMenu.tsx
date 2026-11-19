@@ -48,8 +48,6 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
               <p className="truncate text-xs text-muted-foreground">{email}</p>
             </div>
             <div className="p-1.5 text-sm">
-              <Link role="menuitem" href="/recepten" className="block rounded-lg px-3 py-2 hover:bg-muted sm:hidden">Mijn recepten</Link>
-              <Link role="menuitem" href="/recepten?favorieten=1" className="block rounded-lg px-3 py-2 hover:bg-muted sm:hidden">Favorieten</Link>
               <Link role="menuitem" href="/account" className="block rounded-lg px-3 py-2 hover:bg-muted">Account en privacy</Link>
               <form action="/auth/uitloggen" method="post">
                 <button role="menuitem" className="w-full rounded-lg px-3 py-2 text-left text-destructive hover:bg-destructive/10">Uitloggen</button>

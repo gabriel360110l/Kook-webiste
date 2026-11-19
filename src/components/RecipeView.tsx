@@ -9,12 +9,18 @@ import { formatMinutes, totalMinutes } from "@/lib/format";
 import { findDurations } from "@/lib/timers";
 import type { Ingredient, Recipe } from "@/lib/types";
 import { CookMode } from "./CookMode";
+import { RecipeActions, type RecipeActionHandlers } from "./RecipeActions";
 import { RecipeImage } from "./RecipeImage";
 import { TikTokEmbed } from "./TikTokEmbed";
 import { TimerTray } from "./TimerTray";
 import { useTimers } from "./useTimers";
 
 export type ViewRecipe = Omit<Recipe, "user_id" | "created_at"> & { ingredients: Ingredient[]; steps: string[] };
+
+export type OwnActions = Omit<RecipeActionHandlers, "onAddToList" | "onPlan"> & {
+  onAddToList: (factor: number) => ReturnType<RecipeActionHandlers["onAddToList"]>;
+  onPlan: (day: string, servings: number | null) => ReturnType<RecipeActionHandlers["onPlan"]>;
+};
 
 function useStoredSet(key: string) {
   const [set, setSet] = useState<Set<number>>(new Set());
@@ -42,12 +48,18 @@ export function RecipeView({
   demo = false,
   onFavorite,
   onDelete,
+  actions,
+  shared,
 }: {
   recipe: ViewRecipe;
   demo?: boolean;
   onFavorite?: (fav: boolean) => Promise<void>;
   onDelete?: () => Promise<void>;
+  actions?: OwnActions;
+  /** Gedeeld recept van iemand anders (via een link). */
+  shared?: { author: string; banner?: React.ReactNode };
 }) {
+  const readOnly = demo || !!shared;
   const base = recipe.servings ?? null;
   const [servings, setServings] = useState(base ?? 1);
   const factor = base ? servings / base : 1;
@@ -74,11 +86,15 @@ export function RecipeView({
       {/* Kop */}
       <header className="mx-auto max-w-6xl px-5 pt-8">
         <div className="no-print flex items-center justify-between gap-3">
-          <Link href={demo ? "/" : "/recepten"} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-primary">
-            <ArrowLeft className="h-4 w-4" /> {demo ? "Terug" : "Alle recepten"}
-          </Link>
+          {shared ? (
+            <p className="text-sm font-semibold text-muted-foreground">Gedeeld door {shared.author}</p>
+          ) : (
+            <Link href={demo ? "/" : "/recepten"} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-primary">
+              <ArrowLeft className="h-4 w-4" /> {demo ? "Terug" : "Alle recepten"}
+            </Link>
+          )}
           <div className="flex items-center gap-1">
-            {!demo && (
+            {!readOnly && (
               <motion.button
                 whileTap={{ scale: 0.85 }}
                 onClick={async () => {
@@ -97,7 +113,7 @@ export function RecipeView({
             <button onClick={() => window.print()} aria-label="Printen" className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground">
               <Printer className="h-5 w-5" />
             </button>
-            {!demo && (
+            {!readOnly && (
               <>
                 <Link href={`/recepten/${recipe.id}/bewerken`} aria-label="Bewerken" className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground">
                   <Pencil className="h-5 w-5" />
@@ -128,6 +144,18 @@ export function RecipeView({
                 Bron: {recipe.source_type === "tiktok" ? `TikTok${recipe.tiktok_author ? ` · @${recipe.tiktok_author.replace(/^@/, "")}` : ""}` : hostname(recipe.source_url)}
               </a>
             )}
+            {actions && (
+              <RecipeActions
+                title={recipe.title}
+                ingredientCount={recipe.ingredients.length}
+                handlers={{
+                  ...actions,
+                  onAddToList: () => actions.onAddToList(factor),
+                  onPlan: (day) => actions.onPlan(day, base ? servings : null),
+                }}
+              />
+            )}
+            {shared?.banner}
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className="aspect-[4/3] overflow-hidden rounded-[28px] border border-border shadow-xl shadow-primary/10 print:hidden">
             <RecipeImage src={recipe.image_url} title={recipe.title} category={recipe.category} />
@@ -228,7 +256,7 @@ export function RecipeView({
               </div>
             )}
             {recipe.steps.length === 0 ? (
-              <p className="mt-4 text-muted-foreground">Nog geen stappen. {!demo && <Link className="font-semibold text-primary hover:underline" href={`/recepten/${recipe.id}/bewerken`}>Voeg ze toe</Link>}</p>
+              <p className="mt-4 text-muted-foreground">Nog geen stappen. {!readOnly && <Link className="font-semibold text-primary hover:underline" href={`/recepten/${recipe.id}/bewerken`}>Voeg ze toe</Link>}</p>
             ) : (
               <ol className="mt-6 space-y-4">
                 {recipe.steps.map((step, i) => {

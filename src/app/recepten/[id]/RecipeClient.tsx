@@ -2,7 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { RecipeView, type ViewRecipe } from "@/components/RecipeView";
-import { deleteRecipe, setFavorite } from "../actions";
+import { scaleIngredients } from "@/lib/shopping";
+import { addToShopping } from "../../boodschappen/actions";
+import { planRecipe } from "../../weekmenu/actions";
+import { createShareLink, deleteRecipe, setFavorite, stopSharing } from "../actions";
 
 export function RecipeClient({ recipe }: { recipe: ViewRecipe }) {
   const router = useRouter();
@@ -16,6 +19,14 @@ export function RecipeClient({ recipe }: { recipe: ViewRecipe }) {
           router.push("/recepten");
           router.refresh();
         }
+      }}
+      actions={{
+        onAddToList: (factor) =>
+          addToShopping(scaleIngredients(recipe.ingredients, factor).map((i) => ({ ...i, recipe_id: recipe.id, recipe_title: recipe.title }))),
+        onPlan: (day, servings) => planRecipe(day, recipe.id, servings),
+        shareToken: recipe.share_token ?? null,
+        onShare: () => createShareLink(recipe.id),
+        onStopShare: () => stopSharing(recipe.id),
       }}
     />
   );
