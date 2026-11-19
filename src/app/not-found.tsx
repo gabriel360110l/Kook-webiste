@@ -1,0 +1,16 @@
+import Link from "next/link";
+import { Logo } from "@/components/Logo";
+
+export default function NotFound() {
+  return (
+    <main className="grid min-h-screen place-items-center px-5 text-center">
+      <div>
+        <Logo />
+        <p className="mt-12 font-serif text-8xl font-semibold text-primary/20">404</p>
+        <h1 className="mt-2 font-serif text-3xl font-semibold">Dit recept bestaat niet (meer)</h1>
+        <p className="mt-2 text-muted-foreground">Misschien is het verwijderd, of klopt de link niet.</p>
+        <Link href="/" className="mt-8 inline-block rounded-2xl bg-primary px-6 py-3 font-semibold text-on-primary transition hover:bg-primary-hover">Naar de start</Link>
+      </div>
+    </main>
+  );
+}

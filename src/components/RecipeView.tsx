@@ -1,0 +1,395 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowLeft, ChefHat, Clock, ExternalLink, Heart, Minus, Pencil, Plus, Printer, RotateCcw, Timer, Trash2, Users } from "lucide-react";
+import { formatQuantity } from "@/lib/recipe-parser";
+import { formatMinutes, totalMinutes } from "@/lib/format";
+import { findDurations } from "@/lib/timers";
+import type { Ingredient, Recipe } from "@/lib/types";
+import { CookMode } from "./CookMode";
+import { RecipeImage } from "./RecipeImage";
+import { TikTokEmbed } from "./TikTokEmbed";
+import { TimerTray } from "./TimerTray";
+import { useTimers } from "./useTimers";
+
+export type ViewRecipe = Omit<Recipe, "user_id" | "created_at"> & { ingredients: Ingredient[]; steps: string[] };
+
+function useStoredSet(key: string) {
+  const [set, setSet] = useState<Set<number>>(new Set());
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (raw) setSet(new Set(JSON.parse(raw)));
+    } catch {
+      /* geen opslag */
+    }
+  }, [key]);
+  const update = (next: Set<number>) => {
+    setSet(next);
+    try {
+      sessionStorage.setItem(key, JSON.stringify([...next]));
+    } catch {
+      /* geen opslag */
+    }
+  };
+  return [set, update] as const;
+}
+
+export function RecipeView({
+  recipe,
+  demo = false,
+  onFavorite,
+  onDelete,
+}: {
+  recipe: ViewRecipe;
+  demo?: boolean;
+  onFavorite?: (fav: boolean) => Promise<void>;
+  onDelete?: () => Promise<void>;
+}) {
+  const base = recipe.servings ?? null;
+  const [servings, setServings] = useState(base ?? 1);
+  const factor = base ? servings / base : 1;
+  const [checkedIng, setCheckedIng] = useStoredSet(`ing-${recipe.id}`);
+  const [doneSteps, setDoneSteps] = useStoredSet(`step-${recipe.id}`);
+  const [favorite, setFavorite] = useState(recipe.favorite);
+  const [cooking, setCooking] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const { timers, now, start, remove } = useTimers();
+  const total = totalMinutes(recipe.prep_minutes, recipe.cook_minutes);
+
+  const toggle = (set: Set<number>, update: (s: Set<number>) => void, i: number) => {
+    const next = new Set(set);
+    if (next.has(i)) next.delete(i);
+    else next.add(i);
+    update(next);
+  };
+
+  const scaled = recipe.ingredients.map((i) => ({ ...i, display: formatQuantity(i.quantity, factor) }));
+  const progress = recipe.steps.length ? doneSteps.size / recipe.steps.length : 0;
+
+  return (
+    <article className="pb-24">
+      {/* Kop */}
+      <header className="mx-auto max-w-6xl px-5 pt-8">
+        <div className="no-print flex items-center justify-between gap-3">
+          <Link href={demo ? "/" : "/recepten"} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-primary">
+            <ArrowLeft className="h-4 w-4" /> {demo ? "Terug" : "Alle recepten"}
+          </Link>
+          <div className="flex items-center gap-1">
+            {!demo && (
+              <motion.button
+                whileTap={{ scale: 0.85 }}
+                onClick={async () => {
+                  setFavorite(!favorite);
+                  await onFavorite?.(!favorite);
+                }}
+                aria-pressed={favorite}
+                aria-label={favorite ? "Uit favorieten halen" : "Aan favorieten toevoegen"}
+                className={`grid h-10 w-10 place-items-center rounded-xl transition hover:bg-muted ${favorite ? "text-destructive" : "text-muted-foreground"}`}
+              >
+                <motion.span key={String(favorite)} initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>
+                  <Heart className={`h-5 w-5 ${favorite ? "fill-current" : ""}`} />
+                </motion.span>
+              </motion.button>
+            )}
+            <button onClick={() => window.print()} aria-label="Printen" className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground">
+              <Printer className="h-5 w-5" />
+            </button>
+            {!demo && (
+              <>
+                <Link href={`/recepten/${recipe.id}/bewerken`} aria-label="Bewerken" className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                  <Pencil className="h-5 w-5" />
+                </Link>
+                <button onClick={() => setConfirmDelete(true)} aria-label="Verwijderen" className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+                  <Trash2 className="h-5 w-5" />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-8 md:grid-cols-[1.1fr_1fr] md:items-end">
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${recipe.category === "bakken" ? "bg-[#fdf0c8] text-[#92400e]" : "bg-primary/10 text-primary"}`}>
+              {recipe.category === "bakken" ? "Bakken" : "Koken"}
+            </span>
+            <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{recipe.title}</h1>
+            {recipe.description && <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">{recipe.description}</p>}
+            <dl className="mt-6 flex flex-wrap gap-3">
+              {recipe.prep_minutes ? <Meta label="Voorbereiden" value={formatMinutes(recipe.prep_minutes)} /> : null}
+              {recipe.cook_minutes ? <Meta label={recipe.category === "bakken" ? "Baktijd" : "Kooktijd"} value={formatMinutes(recipe.cook_minutes)} /> : null}
+              {total ? <Meta label="Totaal" value={formatMinutes(total)} strong /> : null}
+            </dl>
+            {recipe.source_url && (
+              <a href={recipe.source_url} target="_blank" rel="noopener noreferrer" className="no-print mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline">
+                <ExternalLink className="h-4 w-4" />
+                Bron: {recipe.source_type === "tiktok" ? `TikTok${recipe.tiktok_author ? ` · @${recipe.tiktok_author.replace(/^@/, "")}` : ""}` : hostname(recipe.source_url)}
+              </a>
+            )}
+          </motion.div>
+          <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className="aspect-[4/3] overflow-hidden rounded-[28px] border border-border shadow-xl shadow-primary/10 print:hidden">
+            <RecipeImage src={recipe.image_url} title={recipe.title} />
+          </motion.div>
+        </div>
+
+        {recipe.steps.length > 0 && (
+          <div className="no-print mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button
+              onClick={() => setCooking(true)}
+              className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0"
+            >
+              <ChefHat className="h-5 w-5 transition-transform group-hover:-rotate-12" /> Start kookmodus
+            </button>
+            <p className="text-sm text-muted-foreground">Eén stap tegelijk, grote letters, en je scherm blijft aan.</p>
+          </div>
+        )}
+      </header>
+
+      {/* Inhoud */}
+      <div className="mx-auto mt-12 grid max-w-6xl gap-10 px-5 lg:grid-cols-[360px_1fr]">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <section className="rounded-3xl border border-border bg-card p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-serif text-2xl font-semibold">Ingrediënten</h2>
+              {checkedIng.size > 0 && (
+                <button onClick={() => setCheckedIng(new Set())} className="no-print flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary">
+                  <RotateCcw className="h-3.5 w-3.5" /> Wis vinkjes
+                </button>
+              )}
+            </div>
+            {base && (
+              <div className="no-print mt-4 flex items-center justify-between rounded-2xl bg-muted p-1.5">
+                <button onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label="Minder personen" className="grid h-10 w-10 place-items-center rounded-xl bg-card shadow-sm transition hover:text-primary active:scale-90 disabled:opacity-40" disabled={servings <= 1}>
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="flex items-center gap-2 font-semibold" aria-live="polite">
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                  <motion.span key={servings} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="tabular-nums">{servings}</motion.span>
+                  {servings === 1 ? "persoon" : "personen"}
+                </span>
+                <button onClick={() => setServings((s) => Math.min(99, s + 1))} aria-label="Meer personen" className="grid h-10 w-10 place-items-center rounded-xl bg-card shadow-sm transition hover:text-primary active:scale-90">
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+            {base && servings !== base && (
+              <p className="no-print mt-2 text-center text-xs text-muted-foreground">
+                Origineel voor {base} · <button className="font-semibold text-primary hover:underline" onClick={() => setServings(base)}>terugzetten</button>
+              </p>
+            )}
+            {recipe.ingredients.length === 0 ? (
+              <p className="mt-4 text-muted-foreground">Nog geen ingrediënten.</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-border/70">
+                {scaled.map((ing, i) => {
+                  const on = checkedIng.has(i);
+                  return (
+                    <li key={i}>
+                      <button onClick={() => toggle(checkedIng, setCheckedIng, i)} aria-pressed={on} className="flex w-full items-start gap-3 py-3 text-left">
+                        <Check on={on} />
+                        <span className={`text-[17px] leading-snug transition-colors duration-300 ${on ? "text-muted-foreground line-through decoration-accent/50" : ""}`}>
+                          {(ing.display || ing.unit) && (
+                            <motion.b key={ing.display} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="font-semibold tabular-nums">
+                              {[ing.display, ing.unit].filter(Boolean).join(" ")}{" "}
+                            </motion.b>
+                          )}
+                          {ing.name}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </aside>
+
+        <div className="space-y-10">
+          <section>
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="font-serif text-3xl font-semibold">Bereiding</h2>
+              {recipe.steps.length > 0 && (
+                <span className="no-print text-sm font-semibold text-muted-foreground">
+                  {doneSteps.size} van {recipe.steps.length} klaar
+                </span>
+              )}
+            </div>
+            {recipe.steps.length > 0 && (
+              <div className="no-print mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+                <motion.div className="h-full rounded-full bg-accent" animate={{ width: `${progress * 100}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
+              </div>
+            )}
+            {recipe.steps.length === 0 ? (
+              <p className="mt-4 text-muted-foreground">Nog geen stappen. {!demo && <Link className="font-semibold text-primary hover:underline" href={`/recepten/${recipe.id}/bewerken`}>Voeg ze toe</Link>}</p>
+            ) : (
+              <ol className="mt-6 space-y-4">
+                {recipe.steps.map((step, i) => {
+                  const done = doneSteps.has(i);
+                  const durations = findDurations(step);
+                  return (
+                    <li key={i} className={`group relative flex gap-4 rounded-3xl border p-5 transition-all duration-300 sm:p-6 ${done ? "border-accent/30 bg-accent/5" : "border-border bg-card hover:border-primary/20"}`}>
+                      <button
+                        onClick={() => toggle(doneSteps, setDoneSteps, i)}
+                        aria-pressed={done}
+                        aria-label={done ? `Stap ${i + 1} niet klaar` : `Stap ${i + 1} klaar`}
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-bold tabular-nums transition-all duration-300 ${done ? "bg-accent text-white" : "bg-primary/10 text-primary group-hover:bg-primary/15"}`}
+                      >
+                        <AnimatePresence mode="wait" initial={false}>
+                          {done ? (
+                            <motion.svg key="c" viewBox="0 0 16 16" className="h-5 w-5" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
+                              <path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                            </motion.svg>
+                          ) : (
+                            <motion.span key="n" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>{i + 1}</motion.span>
+                          )}
+                        </AnimatePresence>
+                      </button>
+                      <div className="min-w-0 flex-1 pt-1.5">
+                        <p className={`text-[17px] leading-relaxed transition-colors duration-300 sm:text-lg ${done ? "text-muted-foreground" : ""}`}>{step}</p>
+                        {durations.length > 0 && (
+                          <div className="no-print mt-3 flex flex-wrap gap-2">
+                            {durations.map((d, j) => (
+                              <button
+                                key={j}
+                                onClick={() => start(`Stap ${i + 1}: ${d.label}`, d.seconds)}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-sm font-semibold text-accent transition hover:bg-accent hover:text-white active:scale-95"
+                              >
+                                <Timer className="h-4 w-4" /> Timer {d.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+            {recipe.steps.length > 0 && doneSteps.size === recipe.steps.length && (
+              <motion.div initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="no-print mt-6 rounded-3xl bg-accent px-6 py-5 text-center text-white">
+                <p className="font-serif text-2xl font-semibold">Eet smakelijk!</p>
+                <p className="mt-1 text-white/80">Alle stappen zijn klaar.</p>
+              </motion.div>
+            )}
+          </section>
+
+          {recipe.source_type === "tiktok" && recipe.source_url && (
+            <section className="no-print">
+              <h2 className="font-serif text-3xl font-semibold">Video</h2>
+              <div className="mt-5">
+                <TikTokEmbed url={recipe.source_url} author={recipe.tiktok_author} thumbnail={recipe.image_url} />
+              </div>
+            </section>
+          )}
+
+          {recipe.notes && (
+            <section className="rounded-3xl border border-dashed border-secondary/40 bg-secondary/5 p-6">
+              <h2 className="text-lg font-semibold text-secondary">Notities</h2>
+              <p className="mt-2 whitespace-pre-line leading-relaxed">{recipe.notes}</p>
+            </section>
+          )}
+        </div>
+      </div>
+
+      <TimerTray timers={timers} now={now} onRemove={remove} className={cooking ? "z-[80]" : ""} />
+
+      <AnimatePresence>
+        {cooking && (
+          <CookMode
+            recipe={recipe}
+            ingredients={scaled}
+            servings={base ? servings : null}
+            doneSteps={doneSteps}
+            onToggleStep={(i) => toggle(doneSteps, setDoneSteps, i)}
+            onTimer={start}
+            onClose={() => setCooking(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {confirmDelete && (
+          <ConfirmDialog
+            title="Recept verwijderen?"
+            text={`"${recipe.title}" wordt voorgoed verwijderd. Dit kun je niet ongedaan maken.`}
+            confirm="Verwijderen"
+            onCancel={() => setConfirmDelete(false)}
+            onConfirm={async () => {
+              await onDelete?.();
+            }}
+          />
+        )}
+      </AnimatePresence>
+    </article>
+  );
+}
+
+function hostname(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function Meta({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className={`rounded-2xl px-4 py-2.5 ${strong ? "bg-primary text-on-primary" : "border border-border bg-card"}`}>
+      <dt className={`text-xs font-medium ${strong ? "text-on-primary/70" : "text-muted-foreground"}`}>{label}</dt>
+      <dd className="flex items-center gap-1.5 font-semibold"><Clock className="h-3.5 w-3.5 opacity-70" />{value}</dd>
+    </div>
+  );
+}
+
+function Check({ on }: { on: boolean }) {
+  return (
+    <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 transition-colors duration-200 ${on ? "border-accent bg-accent" : "border-border bg-card"}`}>
+      <motion.svg viewBox="0 0 12 12" className="h-3.5 w-3.5 text-white">
+        <motion.path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ pathLength: on ? 1 : 0 }} transition={{ duration: 0.2 }} />
+      </motion.svg>
+    </span>
+  );
+}
+
+export function ConfirmDialog({ title, text, confirm, onCancel, onConfirm }: { title: string; text: string; confirm: string; onCancel: () => void; onConfirm: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [onCancel]);
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] grid place-items-center bg-foreground/40 p-5 backdrop-blur-sm" onClick={onCancel}>
+      <motion.div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        initial={{ scale: 0.94, y: 10 }}
+        animate={{ scale: 1, y: 0 }}
+        exit={{ scale: 0.96, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 380, damping: 28 }}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-2xl"
+      >
+        <h2 id="confirm-title" className="font-serif text-2xl font-semibold">{title}</h2>
+        <p className="mt-2 text-muted-foreground">{text}</p>
+        <div className="mt-6 flex gap-3">
+          <button autoFocus onClick={onCancel} className="flex-1 rounded-xl border border-border px-4 py-3 font-semibold transition hover:bg-muted">Annuleren</button>
+          <button
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              await onConfirm();
+              setBusy(false);
+            }}
+            className="flex-1 rounded-xl bg-destructive px-4 py-3 font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+          >
+            {busy ? "Bezig…" : confirm}
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}

@@ -1,0 +1,31 @@
+export type Category = "koken" | "bakken";
+export type SourceType = "zelf" | "link" | "tiktok";
+
+export interface Ingredient {
+  quantity: number | null;
+  unit: string;
+  name: string;
+}
+
+export interface RecipeInput {
+  title: string;
+  description: string;
+  category: Category;
+  servings: number | null;
+  prep_minutes: number | null;
+  cook_minutes: number | null;
+  image_url: string;
+  source_type: SourceType;
+  source_url: string;
+  tiktok_author: string;
+  notes: string;
+  ingredients: Ingredient[];
+  steps: string[];
+}
+
+export interface Recipe extends Omit<RecipeInput, "ingredients" | "steps"> {
+  id: string;
+  user_id: string;
+  favorite: boolean;
+  created_at: string;
+}
