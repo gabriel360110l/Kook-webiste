@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronLeft, ChevronRight, Clock, Heart, Minus, Plus, Search, ShoppingBasket, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Heart, Minus, Plus, Search, ShoppingBasket, Users, X } from "lucide-react";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { RecipeImage } from "@/components/RecipeImage";
 import { useToast } from "@/components/Toast";
@@ -163,7 +163,7 @@ function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemo
           <RecipeImage src={r.image_url} title={r.title} category={r.category} />
         </div>
         <div className="min-w-0 py-1 lg:px-2.5 lg:pb-1 lg:pt-2">
-          <p className="line-clamp-2 font-semibold leading-snug lg:text-sm">{r.title}</p>
+          <p className="line-clamp-2 pr-7 font-semibold leading-snug lg:pr-0 lg:text-sm">{r.title}</p>
           {total && (
             <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
               <Clock className="h-3 w-3" /> {formatMinutes(total)}
@@ -173,13 +173,15 @@ function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemo
       </Link>
       {servings ? (
         <div className="flex items-center justify-between gap-1 px-2 pb-2 lg:px-2.5">
-          <span className="text-xs text-muted-foreground">Personen</span>
-          <span className="flex items-center gap-1">
-            <button onClick={() => onServings(-1)} aria-label="Minder personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90">
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Users className="h-3.5 w-3.5" aria-hidden="true" /> <span className="lg:sr-only">Personen</span>
+          </span>
+          <span className="flex items-center gap-0.5">
+            <button onClick={() => onServings(-1)} aria-label="Minder personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90 lg:h-6 lg:w-6">
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="w-5 text-center text-sm font-semibold tabular-nums">{servings}</span>
-            <button onClick={() => onServings(1)} aria-label="Meer personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90">
+            <span className="w-6 text-center text-sm font-semibold tabular-nums">{servings}</span>
+            <button onClick={() => onServings(1)} aria-label="Meer personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90 lg:h-6 lg:w-6">
               <Plus className="h-3.5 w-3.5" />
             </button>
           </span>
