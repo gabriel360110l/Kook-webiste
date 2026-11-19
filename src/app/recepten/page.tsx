@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Link2, PenLine, Refrigerator, Video } from "lucide-react";
+import { Link2, PenLine, Video } from "lucide-react";
 import { AddRecipeButton } from "@/components/AddRecipeButton";
 import { RecipeGrid } from "@/components/RecipeGrid";
 import { getUserOrNull, listRecipes } from "@/lib/recipes";
@@ -22,14 +22,9 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
     <main className="mx-auto max-w-6xl px-5 pb-32 pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-secondary">{greeting()}{name ? `, ${name}` : ""}</p>
+          <p className="text-muted-foreground">{greeting()}{name ? `, ${name}` : ""}</p>
           <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Mijn recepten</h1>
         </div>
-        {recipes && recipes.length > 0 && (
-          <Link href="/recepten/in-huis" className="group inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 text-sm font-semibold shadow-sm transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md">
-            <Refrigerator className="h-4 w-4 text-accent transition-transform group-hover:-rotate-6" /> Wat kan ik maken?
-          </Link>
-        )}
       </div>
 
       {recipes === null ? (

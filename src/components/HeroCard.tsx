@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
-import { ChefHat, Clock, Link2, Users } from "lucide-react";
+import { Clock, Users } from "lucide-react";
 
 const ingredients = [
   { q: 400, u: "g", n: "spaghetti" },
@@ -35,13 +35,6 @@ export function HeroCard() {
 
   return (
     <div className="relative mx-auto w-full max-w-md" aria-hidden="true">
-      {/* achtergrondkaart */}
-      <motion.div
-        initial={{ opacity: 0, rotate: 0 }}
-        animate={{ opacity: 1, rotate: 6 }}
-        transition={{ delay: 0.3, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-0 translate-x-6 translate-y-4 rounded-[28px] bg-accent/15 ring-1 ring-accent/20"
-      />
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -57,9 +50,7 @@ export function HeroCard() {
             transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
-          <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold text-primary backdrop-blur">Koken</span>
-        </div>
+                            </div>
         <div className="p-6">
           <h3 className="font-serif text-2xl font-semibold">Romige tomatenpasta</h3>
           <div className="mt-3 flex gap-4 text-sm text-muted-foreground">
@@ -90,25 +81,6 @@ export function HeroCard() {
             })}
           </ul>
         </div>
-      </motion.div>
-      {/* zwevende labels */}
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0, y: reduce ? 0 : [0, -6, 0] }}
-        transition={{ opacity: { delay: 0.8 }, x: { delay: 0.8 }, y: { repeat: Infinity, duration: 4, ease: "easeInOut" } }}
-        className="absolute -left-6 top-24 hidden rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-lg sm:block"
-      >
-        <span className="flex items-center gap-1.5 font-semibold"><Link2 className="h-4 w-4 text-primary" /> Geïmporteerd</span>
-        <span className="block text-xs text-muted-foreground">van een receptensite</span>
-      </motion.div>
-      <motion.div
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0, y: reduce ? 0 : [0, 6, 0] }}
-        transition={{ opacity: { delay: 1 }, x: { delay: 1 }, y: { repeat: Infinity, duration: 5, ease: "easeInOut" } }}
-        className="absolute -right-4 bottom-10 hidden rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-lg sm:block"
-      >
-        <span className="flex items-center gap-1.5 font-semibold"><ChefHat className="h-4 w-4 text-accent" /> Kookmodus</span>
-        <span className="block text-xs text-muted-foreground">scherm blijft aan</span>
       </motion.div>
     </div>
   );

@@ -70,8 +70,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
     <main className="mx-auto max-w-6xl px-5 pb-36 pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-secondary">{thisWeek ? "Deze week" : weekLabel(monday)}</p>
-          <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Weekmenu</h1>
+          <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Weekmenu</h1>
         </div>
         <div className="flex items-center gap-2">
           <Link href={`/weekmenu?week=${addDays(monday, -7)}`} aria-label="Vorige week" className="grid h-11 w-11 place-items-center rounded-xl border border-border bg-card transition hover:border-primary/40 hover:text-primary">
@@ -136,7 +135,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
                   </ul>
                   <button
                     onClick={() => setPicking(day)}
-                    className="mt-2 flex items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-border py-2.5 text-sm font-semibold text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                    className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border py-2.5 text-sm font-semibold text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                   >
                     <Plus className="h-4 w-4" /> {list.length ? "Nog een" : "Recept"}
                   </button>
@@ -157,7 +156,7 @@ function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemo
   const total = totalMinutes(r.prep_minutes, r.cook_minutes);
   const servings = entry.servings ?? r.servings;
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-border/80 bg-background">
+    <div className="group relative overflow-hidden rounded-xl border border-border/80 bg-background">
       <Link href={`/recepten/${r.id}`} className="flex gap-3 p-2 lg:block lg:p-0">
         <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl lg:h-20 lg:w-full lg:rounded-none">
           <RecipeImage src={r.image_url} title={r.title} category={r.category} />

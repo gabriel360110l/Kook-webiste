@@ -39,7 +39,9 @@ export function RecipeActions({ title, ingredientCount, handlers }: { title: str
       <div className="no-print mt-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
         {ingredientCount > 0 && (
           <button onClick={addToList} disabled={listBusy} className={`${pill} ${listDone ? "border-accent/40 text-accent" : ""}`}>
-            {listDone ? <Check className="h-4 w-4" /> : <ShoppingBasket className="h-4 w-4" />}
+            <motion.span key={listDone ? "done" : "add"} initial={{ scale: 0.4, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 500, damping: 18 }} className="inline-flex">
+              {listDone ? <Check className="h-4 w-4" /> : <ShoppingBasket className="h-4 w-4" />}
+            </motion.span>
             {listBusy ? "Bezig…" : listDone ? "Op je lijst" : <><span className="sm:hidden">Op de lijst</span><span className="hidden sm:inline">Op boodschappenlijst</span></>}
           </button>
         )}
