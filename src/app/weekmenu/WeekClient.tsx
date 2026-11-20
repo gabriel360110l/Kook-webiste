@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronLeft, ChevronRight, Clock, Heart, Minus, Plus, Search, ShoppingBasket, Users, Wand2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Heart, Minus, Plus, Search, ShoppingBasket, Undo2, Users, Wand2, X } from "lucide-react";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { RecipeImage } from "@/components/RecipeImage";
 import { useToast } from "@/components/Toast";
@@ -11,7 +11,7 @@ import { formatMinutes, totalMinutes } from "@/lib/format";
 import { matchesSearch } from "@/lib/search";
 import { fillWeek } from "@/lib/week-fill";
 import { addDays, dayName, dayNumber, mondayOf, weekDays, weekLabel } from "@/lib/week";
-import { planRecipe, setPlanServings, shopWeek, unplan } from "./actions";
+import { copyPreviousWeek, planRecipe, setPlanServings, shopWeek, unplan } from "./actions";
 
 export type PickRecipe = {
   id: string;
@@ -27,11 +27,12 @@ export type PlanEntry = { id: string; day: string; servings: number | null; reci
 
 const spring = { type: "spring" as const, stiffness: 420, damping: 34 };
 
-export function WeekClient({ monday, today, initial, recipes, missingTable }: { monday: string; today: string; initial: PlanEntry[]; recipes: PickRecipe[]; missingTable: boolean }) {
+export function WeekClient({ monday, today, initial, recipes, missingTable, hasLastWeek }: { monday: string; today: string; initial: PlanEntry[]; recipes: PickRecipe[]; missingTable: boolean; hasLastWeek: boolean }) {
   const [entries, setEntries] = useState(initial);
   const [picking, setPicking] = useState<string | null>(null);
   const [shopping, setShopping] = useState(false);
   const [filling, setFilling] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [, startTransition] = useTransition();
   const toast = useToast();
   const days = weekDays(monday);
@@ -82,6 +83,19 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
     toast({ text: ok < temps.length ? `${ok} van ${temps.length} dagen gevuld. Probeer het nog eens.` : `${ok} ${ok === 1 ? "dag" : "dagen"} gevuld. Niet goed? Haal er een weg en kies zelf.` });
   };
 
+  const openDays = days.filter((d) => d >= today && !entries.some((e) => e.day === d)).length;
+
+  const copyLast = async () => {
+    setCopying(true);
+    const res = await copyPreviousWeek(monday, today);
+    setCopying(false);
+    if (res.error) return toast({ text: res.error });
+    const added = (res.entries ?? []).filter((e) => e.recipes).map((e) => ({ id: e.id, day: e.day, servings: e.servings, recipe: e.recipes as PickRecipe }));
+    if (!added.length) return toast({ text: "Vorige week had niets voor de dagen die nog leeg zijn." });
+    setEntries((e) => [...e, ...added]);
+    toast({ text: `${added.length} ${added.length === 1 ? "recept" : "recepten"} van vorige week overgenomen` });
+  };
+
   const shop = async () => {
     setShopping(true);
     const res = await shopWeek(monday);
@@ -123,14 +137,27 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
                 : `${entries.length} ${entries.length === 1 ? "recept" : "recepten"} gepland. Alles nodig voor deze week in één tik op je lijst.`}
             </p>
             <div className="grid shrink-0 gap-2 sm:flex">
+            {(openDays > 0 && (hasLastWeek || suggestions.length > 0)) && (
+            <div className="flex gap-2">
+            {hasLastWeek && openDays > 0 && (
+              <button
+                onClick={copyLast}
+                disabled={copying}
+                className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-on-panel/30 px-3 py-2.5 text-[15px] font-semibold sm:text-base text-on-panel sm:flex-none sm:px-4 transition hover:bg-on-panel/10 disabled:opacity-60"
+              >
+                <Undo2 className="h-5 w-5 shrink-0" aria-hidden="true" /> {copying ? "Bezig…" : <><span className="sm:hidden">Vorige week</span><span className="hidden sm:inline">Zelfde als vorige week</span></>}
+              </button>
+            )}
             {suggestions.length > 0 && (
               <button
                 onClick={fill}
                 disabled={filling}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-on-panel/30 px-4 py-2.5 font-semibold text-on-panel transition hover:bg-on-panel/10 disabled:opacity-60"
+                className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-on-panel/30 px-3 py-2.5 text-[15px] font-semibold sm:text-base text-on-panel sm:flex-none sm:px-4 transition hover:bg-on-panel/10 disabled:opacity-60"
               >
-                <Wand2 className="h-5 w-5" aria-hidden="true" /> {filling ? "Bezig…" : suggestions.length === 1 ? "Vul lege dag" : `Vul ${suggestions.length} lege dagen`}
+                <Wand2 className="h-5 w-5 shrink-0" aria-hidden="true" /> {filling ? "Bezig…" : suggestions.length === 1 ? "Vul lege dag" : `Vul ${suggestions.length} dagen`}
               </button>
+            )}
+            </div>
             )}
             <button
               onClick={shop}

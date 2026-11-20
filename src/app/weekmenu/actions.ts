@@ -56,3 +56,30 @@ export async function shopWeek(monday: string): Promise<{ added?: number; merged
   const res = await addToShopping(items);
   return { ...res, recipes: data?.length ?? 0 };
 }
+
+/**
+ * Neemt het menu van vorige week over op de dagen die deze week nog leeg zijn
+ * (en nog niet voorbij). Geeft de nieuwe regels terug voor het scherm.
+ */
+export async function copyPreviousWeek(monday: string, today: string): Promise<{ entries?: { id: string; day: string; servings: number | null; recipes: unknown }[]; error?: string }> {
+  if (!isDay(monday) || !isDay(today)) return { error: "Ongeldige week." };
+  const supabase = await createClient();
+  const prev = addDays(monday, -7);
+  const [last, current] = await Promise.all([
+    supabase.from("meal_plan").select("day, recipe_id, servings").gte("day", prev).lte("day", addDays(prev, 6)).order("created_at"),
+    supabase.from("meal_plan").select("day").gte("day", monday).lte("day", addDays(monday, 6)),
+  ]);
+  if (last.error || current.error) return { error: "Vorige week kon niet geladen worden." };
+  const taken = new Set((current.data ?? []).map((r) => r.day));
+  const rows = (last.data ?? [])
+    .map((r) => ({ day: addDays(r.day, 7), recipe_id: r.recipe_id, servings: r.servings }))
+    .filter((r) => r.day >= today && !taken.has(r.day));
+  if (!rows.length) return { entries: [] };
+  const { data, error } = await supabase
+    .from("meal_plan")
+    .insert(rows)
+    .select("id, day, servings, recipes(id, title, image_url, category, servings, prep_minutes, cook_minutes)");
+  if (error) return { error: "Overnemen lukte niet." };
+  revalidatePath("/weekmenu");
+  return { entries: data ?? [] };
+}
