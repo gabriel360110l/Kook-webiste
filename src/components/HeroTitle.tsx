@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { useT } from "./I18nProvider";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const LINES = [
@@ -11,6 +12,7 @@ const LINES = [
 /** Kop van de welkomstpagina: elke regel schuift zacht omhoog. */
 export function HeroTitle() {
   const reduce = useReducedMotion();
+  const t = useT();
   return (
     <h1 className="font-serif text-[3.25rem] font-bold leading-[0.98] tracking-tight sm:text-7xl">
       {LINES.map((line, i) => (
@@ -21,7 +23,7 @@ export function HeroTitle() {
             animate={{ y: "0%" }}
             transition={{ duration: 0.8, delay: 0.1 + i * 0.12, ease }}
           >
-            {line.text}
+            {t(line.text)}
           </motion.span>
         </span>
       ))}
