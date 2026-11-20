@@ -595,4 +595,6 @@ export const EN: Record<string, string> = {
   "Ontdek {n} recepten uit de hele wereld": "Discover {n} recipes from around the world",
   "Uit Azië, het Midden-Oosten, Europa en Amerika. Allemaal in het Nederlands.": "From Asia, the Middle East, Europe and the Americas. All in Dutch.",
   "Bekijk alle {n}": "See all {n}",
+  "{title} uit favorieten halen": "Remove {title} from favourites",
+  "{title} bewaren als favoriet": "Save {title} as favourite",
 };
