@@ -11,6 +11,7 @@ import type { Ingredient, Recipe } from "@/lib/types";
 import { CookMode } from "./CookMode";
 import { RecipeActions, Sheet, type RecipeActionHandlers } from "./RecipeActions";
 import { CookedQuestion, CookedToggle, FolderPicker, cookedText, type LibraryHandlers } from "./RecipeLibrary";
+import { useLocale, useT } from "./I18nProvider";
 import { useToast } from "./Toast";
 import { RecipeImage } from "./RecipeImage";
 import { TikTokEmbed } from "./TikTokEmbed";
@@ -81,6 +82,8 @@ export function RecipeView({
   const [inFolders, setInFolders] = useState(library?.inFolders ?? []);
   const [libSheet, setLibSheet] = useState<"folders" | "cooked" | null>(null);
   const toast = useToast();
+  const t = useT();
+  const locale = useLocale();
   // Alleen vragen als je zelf de stappen hebt afgevinkt, en één keer per bezoek.
   const touchedSteps = useRef(false);
   const askedCooked = useRef(false);
@@ -217,7 +220,7 @@ export function RecipeView({
                 }
               />
             )}
-            {library && cooked.count > 0 && <p className="no-print mt-3 text-sm text-muted-foreground">{cookedText(cooked.count, cooked.last)}</p>}
+            {library && cooked.count > 0 && <p className="no-print mt-3 text-sm text-muted-foreground">{cookedText(cooked.count, cooked.last, t, locale)}</p>}
             {shared?.banner}
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className={`order-first aspect-[5/2] overflow-hidden rounded-3xl border border-border shadow-xl shadow-primary/10 print:hidden md:order-none md:block md:aspect-[4/3] md:rounded-[28px] ${recipe.image_url ? "" : "hidden"}`}>
