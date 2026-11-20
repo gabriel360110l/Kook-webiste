@@ -15,8 +15,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <Link href="/cookies" className="hover:text-primary">Cookies</Link>
         </p>
       </div>
-      <aside className="relative hidden overflow-hidden bg-primary lg:block">
-        <div className="relative flex h-full flex-col justify-end p-14 text-on-primary">
+      <aside className="relative hidden overflow-hidden bg-panel lg:block">
+        <div className="relative flex h-full flex-col justify-end p-14 text-on-panel">
           <div className="relative mx-auto mb-auto mt-4 h-[580px] w-80" aria-hidden="true">
             {[
               { t: "Oma's appeltaart", m: "1 u 40 min, bakken", r: "-6deg", x: "-40px", y: "0px", img: "/images/appeltaart.jpg" },
@@ -31,7 +31,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             ))}
           </div>
           <p className="font-serif text-4xl leading-tight">Al je recepten.<br />Eén rustige plek.</p>
-          <ul className="mt-6 space-y-2 text-on-primary/80">
+          <ul className="mt-6 space-y-2 text-on-panel/80">
             <li>Geen reclame, geen pop-ups</li>
             <li>Importeer van elke receptensite</li>
             <li>Bewaar TikTok-recepten met de video</li>

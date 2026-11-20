@@ -128,9 +128,9 @@ export default async function WelcomePage() {
 
         {/* CTA */}
         <section className="mx-auto max-w-6xl px-5 py-24">
-          <Reveal className="relative overflow-hidden rounded-[32px] bg-primary px-8 py-14 text-center text-on-primary sm:px-16">
+          <Reveal className="relative overflow-hidden rounded-[32px] bg-panel px-8 py-14 text-center text-on-panel sm:px-16">
             <h2 className="relative font-serif text-4xl font-semibold tracking-tight">Zet je eerste recept erin.</h2>
-            <p className="relative mx-auto mt-3 max-w-md text-lg text-on-primary/80">Plak een link en je bent binnen een minuut klaar. Gratis, zonder reclame.</p>
+            <p className="relative mx-auto mt-3 max-w-md text-lg text-on-panel/80">Plak een link en je bent binnen een minuut klaar. Gratis, zonder reclame.</p>
             <Link
               href={user ? "/recepten" : "/registreren"}
               className="relative mt-8 inline-flex items-center gap-2 rounded-2xl bg-card px-7 py-3.5 font-semibold text-primary shadow-lg transition hover:shadow-xl"
