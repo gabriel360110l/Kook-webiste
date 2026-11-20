@@ -3,6 +3,7 @@ import { SkipLink } from "@/components/SkipLink";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { CookieNotice } from "@/components/CookieNotice";
+import { TimerProvider } from "@/components/TimerProvider";
 
 // Bricolage Grotesque: eigenwijze, smalle koppen. Atkinson Hyperlegible Next: tekst die je op armlengte in de keuken nog leest.
 const body = Atkinson_Hyperlegible_Next({ variable: "--font-body", subsets: ["latin"], display: "swap", adjustFontFallback: false });
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="nl">
       <body className={`${body.variable} ${display.variable} antialiased min-h-screen`}>
         <SkipLink />
-        {children}
+        <TimerProvider>{children}</TimerProvider>
         <CookieNotice />
       </body>
     </html>

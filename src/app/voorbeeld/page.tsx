@@ -15,7 +15,7 @@ export default async function DemoPage() {
       <PublicHeader loggedIn={!!user} />
       <div className="no-print border-b border-border bg-accent/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2 font-medium text-accent">
+          <p className="flex items-center gap-2 font-medium text-primary">
             <Sparkles className="h-4 w-4" /> Dit is een voorbeeld. Probeer de porties, vinkjes, timers en de kookmodus!
           </p>
           {!user && (

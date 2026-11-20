@@ -20,3 +20,48 @@ export function formatClock(total: number): string {
   const pad = (x: number) => String(x).padStart(2, "0");
   return h ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
 }
+
+/** Een lopende of afgelopen timer. pausedLeft: resterende ms zolang hij op pauze staat, anders null. */
+export type Timer = {
+  id: number;
+  label: string;
+  total: number;
+  endsAt: number;
+  done: boolean;
+  pausedLeft: number | null;
+  /** Bij welk recept de timer hoort, zodat je er vanaf elke pagina naar terug kunt. */
+  recipe?: { title: string; href: string };
+};
+
+/** Afgelopen timers die langer dan dit geleden klaar waren, ruimen we op bij het laden. */
+const KEEP_DONE_MS = 60 * 60 * 1000;
+
+/** Leest timers terug uit opslag. Timers die tijdens het wegzijn afliepen staan op klaar. */
+export function restoreTimers(raw: string | null, now: number): Timer[] {
+  if (!raw) return [];
+  try {
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((t): t is Timer => t && typeof t.id === "number" && typeof t.label === "string" && typeof t.endsAt === "number" && typeof t.total === "number")
+      .map((t) => ({ ...t, pausedLeft: typeof t.pausedLeft === "number" ? t.pausedLeft : null, done: !!t.done || (t.pausedLeft == null && t.endsAt <= now) }))
+      .filter((t) => !(t.done && now - t.endsAt > KEEP_DONE_MS));
+  } catch {
+    return [];
+  }
+}
+
+/** Resterende seconden. */
+export function secondsLeft(t: Timer, now: number): number {
+  if (t.done) return 0;
+  return Math.max(0, (t.pausedLeft ?? t.endsAt - now) / 1000);
+}
+
+/** Tekst voor het tabblad: de timer die het eerst afloopt, of "klaar". Null als er niets loopt. */
+export function tabTitle(timers: Timer[], now: number): string | null {
+  const done = timers.find((t) => t.done);
+  if (done) return `Klaar: ${done.label}`;
+  const running = timers.filter((t) => t.pausedLeft === null).sort((a, b) => a.endsAt - b.endsAt)[0];
+  if (!running) return null;
+  return `${formatClock(secondsLeft(running, now))} ${running.label}`;
+}

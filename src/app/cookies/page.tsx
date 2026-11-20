@@ -19,6 +19,7 @@ export default function CookiesPage() {
           <tr><td>sb-…-auth-token</td><td>Houdt je ingelogd (cookie)</td><td>Tot je uitlogt</td></tr>
           <tr><td>kookboek-consent-v1</td><td>Onthoudt je keuze over video&apos;s (in je browser)</td><td>Tot je het wist</td></tr>
           <tr><td>ing-… / step-…</td><td>Onthoudt welke ingrediënten en stappen je hebt afgevinkt (in je browser)</td><td>Tot je het tabblad sluit</td></tr>
+          <tr><td>kookboek-timers</td><td>Houdt je lopende kooktimers bij, ook als je naar een andere pagina gaat (in je browser)</td><td>Tot de timer klaar is en je hem wegklikt</td></tr>
         </tbody>
       </table>
 
