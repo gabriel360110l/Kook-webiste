@@ -1,25 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Clock, Heart, Search, Video, X } from "lucide-react";
+import { Clock, Dices, Heart, Search, Video, X } from "lucide-react";
 import { RecipeImage } from "./RecipeImage";
 import { formatMinutes, totalMinutes } from "@/lib/format";
+import { sortRecipes, type Sort } from "@/lib/sort";
 import type { Recipe } from "@/lib/types";
 
 type Item = Recipe & { ingredient_names: string };
 type Filter = "alles" | "koken" | "bakken" | "favorieten";
 type TimeFilter = 0 | 30 | 60;
 
+const SORT_KEY = "kookboek:sorteren";
+
 export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initialFilter: Filter }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>(initialFilter);
   const [maxTime, setMaxTime] = useState<TimeFilter>(0);
+  const [sort, setSort] = useState<Sort>("nieuwste");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+
+  // Onthoud de gekozen volgorde op dit apparaat.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SORT_KEY);
+      if (saved === "az" || saved === "snelste" || saved === "nieuwste") setSort(saved);
+    } catch {}
+  }, []);
+  function changeSort(next: Sort) {
+    setSort(next);
+    try { localStorage.setItem(SORT_KEY, next); } catch {}
+  }
+
+  // "/" zet de cursor in het zoekveld, zoals op veel sites.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return recipes.filter((r) => {
+    const list = recipes.filter((r) => {
       if (filter === "favorieten" && !r.favorite) return false;
       if ((filter === "koken" || filter === "bakken") && r.category !== filter) return false;
       const total = totalMinutes(r.prep_minutes, r.cook_minutes);
@@ -27,7 +59,14 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
       if (!q) return true;
       return `${r.title} ${r.description} ${r.ingredient_names}`.toLowerCase().includes(q);
     });
-  }, [recipes, query, filter, maxTime]);
+    return sortRecipes(list, sort);
+  }, [recipes, query, filter, maxTime, sort]);
+
+  function surprise() {
+    if (shown.length === 0) return;
+    const pick = shown[Math.floor(Math.random() * shown.length)];
+    router.push(`/recepten/${pick.id}`);
+  }
 
   const counts = {
     alles: recipes.length,
@@ -42,6 +81,7 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
         <div className="relative w-full lg:max-w-sm">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
           <input
+            ref={searchRef}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -87,13 +127,39 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
         </div>
       </div>
 
+      <div className="mt-5 flex items-center justify-between gap-3 text-sm">
+        <label className="flex items-center gap-2 text-muted-foreground">
+          <span className="hidden sm:inline">Volgorde</span>
+          <select
+            value={sort}
+            onChange={(e) => changeSort(e.target.value as Sort)}
+            aria-label="Volgorde"
+            className="rounded-xl border border-border bg-card px-2.5 py-1.5 font-semibold text-foreground outline-none focus:border-primary"
+          >
+            <option value="nieuwste">Nieuwste eerst</option>
+            <option value="az">A tot Z</option>
+            <option value="snelste">Snelste eerst</option>
+          </select>
+          <span aria-live="polite">{shown.length === 1 ? "1 recept" : `${shown.length} recepten`}</span>
+        </label>
+        {shown.length > 1 && (
+          <button
+            onClick={surprise}
+            className="group flex items-center gap-2 rounded-xl px-3 py-1.5 font-semibold text-primary hover:bg-primary/10"
+          >
+            <Dices className="h-4 w-4 transition-transform duration-300 group-hover:rotate-[20deg]" aria-hidden="true" />
+            Kies voor mij
+          </button>
+        )}
+      </div>
+
       {shown.length === 0 ? (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-16 text-center text-muted-foreground">
           <p className="font-serif text-2xl text-foreground">Niks gevonden</p>
           <p className="mt-2">Probeer een ander woord of een ander filter.</p>
         </motion.div>
       ) : (
-        <motion.ul layout className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+        <motion.ul layout className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           <AnimatePresence mode="popLayout">
             {shown.map((r, i) => (
               <motion.li
@@ -144,3 +210,4 @@ function RecipeCard({ recipe: r }: { recipe: Item }) {
     </Link>
   );
 }
+
