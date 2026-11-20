@@ -27,7 +27,7 @@ export default async function PantryPage() {
           href: `/recepten/ontdek/${r.slug}`,
           ontdek: true,
           title: r.title,
-          image_url: "",
+          image_url: r.photo?.src ?? "",
           category: r.category,
           prep_minutes: r.prep_minutes,
           cook_minutes: r.cook_minutes,

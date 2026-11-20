@@ -17,6 +17,7 @@ export default async function OntdekPage() {
     diet: r.diet,
     prep_minutes: r.prep_minutes,
     cook_minutes: r.cook_minutes,
+    image: r.photo?.src ?? "",
     search: [r.title, r.country, r.description, ...r.ingredients.map((i) => i.name)].join(" "),
     saved: saved.has(r.title.toLowerCase()),
   }));

@@ -29,7 +29,7 @@ export default async function OntdekRecipePage({ params }: { params: Promise<{ s
     servings: r.servings,
     prep_minutes: r.prep_minutes,
     cook_minutes: r.cook_minutes,
-    image_url: "",
+    image_url: r.photo?.src ?? "",
     source_type: "zelf",
     source_url: "",
     tiktok_author: "",
@@ -42,7 +42,7 @@ export default async function OntdekRecipePage({ params }: { params: Promise<{ s
     <RecipeView
       recipe={recipe}
       hasTabBar
-      shared={{ author: "Kookboek", back: { href: "/recepten/ontdek", label: t("Ontdek") }, banner: <OntdekBanner slug={r.slug} country={r.country} savedId={own?.id ?? null} /> }}
+      shared={{ author: "Kookboek", back: { href: "/recepten/ontdek", label: t("Ontdek") }, banner: <OntdekBanner slug={r.slug} country={r.country} savedId={own?.id ?? null} photo={r.photo} /> }}
     />
   );
 }
