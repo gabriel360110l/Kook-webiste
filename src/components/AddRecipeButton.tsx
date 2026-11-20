@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Link2, PenLine, Plus, Video } from "lucide-react";
+import { useT } from "./I18nProvider";
 
 const options = [
   { href: "/recepten/nieuw", icon: PenLine, title: "Zelf schrijven", text: "Typ je eigen recept", tone: "bg-primary/10 text-primary" },
@@ -13,6 +14,7 @@ const options = [
 
 /** De ronde plus-knop rechtsonder, met drie keuzes. */
 export function AddRecipeButton() {
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export function AddRecipeButton() {
       <AnimatePresence>
         {open && (
           <motion.button
-            aria-label="Sluiten"
+            aria-label={t("Sluiten")}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -56,8 +58,8 @@ export function AddRecipeButton() {
                     <o.icon className="h-5 w-5" />
                   </span>
                   <span>
-                    <span className="block font-semibold">{o.title}</span>
-                    <span className="block text-sm text-muted-foreground">{o.text}</span>
+                    <span className="block font-semibold">{t(o.title)}</span>
+                    <span className="block text-sm text-muted-foreground">{t(o.text)}</span>
                   </span>
                 </Link>
               </motion.div>
@@ -66,7 +68,7 @@ export function AddRecipeButton() {
         <motion.button
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          aria-label={open ? "Menu sluiten" : "Recept toevoegen"}
+          aria-label={open ? t("Menu sluiten") : t("Recept toevoegen")}
           whileTap={{ scale: 0.92 }}
           className="grid h-16 w-16 place-items-center rounded-full bg-primary text-on-primary shadow-2xl shadow-primary/40 transition-colors hover:bg-primary-hover"
         >

@@ -28,10 +28,11 @@
   color-scheme: light;
 }
 
-/* Donkere modus volgt de instelling van je telefoon of computer.
+/* Donkere modus volgt de instelling van je telefoon of computer,
+   tenzij je in het instellingenmenu zelf licht of donker kiest (data-theme op <html>).
    Groen en geel worden lichter zodat tekst goed leesbaar blijft. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --background: #121714;
     --foreground: #e8ece6;
     --card: #1a201c;
@@ -54,6 +55,30 @@
     --on-ink: #eef1ea;
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --background: #121714;
+  --foreground: #e8ece6;
+  --card: #1a201c;
+  --primary: #8cc79c;
+  --primary-hover: #a6d6b2;
+  --on-primary: #0e1c13;
+  --secondary: #ec7a62;
+  --accent: #7dbb8d;
+  --on-accent: #0e1c13;
+  --panel: #1f3a29;
+  --on-panel: #e8ece6;
+  --muted: #242b26;
+  --muted-foreground: #a3ada6;
+  --border: #303932;
+  --destructive: #ef7266;
+  --on-destructive: #1f0a07;
+  --bake: #3d3416;
+  --on-bake: #f0d68a;
+  --ink-deep: #0a0e0c;
+  --on-ink: #eef1ea;
+  color-scheme: dark;
 }
 
 @theme inline {

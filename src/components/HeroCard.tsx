@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Clock, Users } from "lucide-react";
+import { useT } from "./I18nProvider";
 
 const ingredients = [
   { q: 400, u: "g", n: "spaghetti" },
@@ -14,6 +15,7 @@ const ingredients = [
 /** Levend voorbeeld op het welkomstscherm: vinkjes en porties bewegen vanzelf. */
 export function HeroCard() {
   const reduce = useReducedMotion();
+  const t = useT();
   const [checked, setChecked] = useState(0);
   const [servings, setServings] = useState(4);
 
@@ -52,7 +54,7 @@ export function HeroCard() {
           />
                             </div>
         <div className="p-6">
-          <h3 className="font-serif text-2xl font-semibold">Romige tomatenpasta</h3>
+          <h3 className="font-serif text-2xl font-semibold">{t("Romige tomatenpasta")}</h3>
           <div className="mt-3 flex gap-4 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" /> 25 min</span>
             <span className="flex items-center gap-1.5">
@@ -60,7 +62,7 @@ export function HeroCard() {
               <motion.span key={servings} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-semibold text-foreground">
                 {servings}
               </motion.span>
-              personen
+              {t("personen")}
             </span>
           </div>
           <ul className="mt-5 space-y-2.5">
@@ -74,7 +76,7 @@ export function HeroCard() {
                     </motion.svg>
                   </span>
                   <span className={`transition-all duration-300 ${done ? "text-muted-foreground line-through decoration-accent/60" : ""}`}>
-                    <b className="font-semibold tabular-nums">{Math.round(ing.q * factor * 10) / 10} {ing.u}</b> {ing.n}
+                    <b className="font-semibold tabular-nums">{Math.round(ing.q * factor * 10) / 10} {t(ing.u)}</b> {t(ing.n)}
                   </span>
                 </li>
               );
