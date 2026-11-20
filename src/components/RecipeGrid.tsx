@@ -128,7 +128,7 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-3 text-sm">
-        <label className="flex items-center gap-2 text-muted-foreground">
+        <label className="flex min-w-0 items-center gap-2 text-muted-foreground">
           <span className="hidden sm:inline">Volgorde</span>
           <select
             value={sort}
@@ -140,12 +140,12 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
             <option value="az">A tot Z</option>
             <option value="snelste">Snelste eerst</option>
           </select>
-          <span aria-live="polite">{shown.length === 1 ? "1 recept" : `${shown.length} recepten`}</span>
+          <span aria-live="polite" className="whitespace-nowrap max-[380px]:sr-only">{shown.length === 1 ? "1 recept" : `${shown.length} recepten`}</span>
         </label>
         {shown.length > 1 && (
           <button
             onClick={surprise}
-            className="group flex items-center gap-2 rounded-xl px-3 py-1.5 font-semibold text-primary hover:bg-primary/10"
+            className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-1.5 font-semibold text-primary hover:bg-primary/10"
           >
             <Dices className="h-4 w-4 transition-transform duration-300 group-hover:rotate-[20deg]" aria-hidden="true" />
             Kies voor mij
