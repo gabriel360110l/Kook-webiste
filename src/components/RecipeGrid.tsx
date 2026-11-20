@@ -119,7 +119,7 @@ function RecipeCard({ recipe: r }: { recipe: Item }) {
   return (
     <Link
       href={`/recepten/${r.id}`}
-      className="group flex h-full items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-2 pr-4 transition duration-300 ease-out-soft hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 sm:block sm:rounded-3xl sm:p-0 sm:hover:-translate-y-1"
+      className="group flex h-full items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-2 pr-4 transition duration-300 ease-out-soft hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 sm:block sm:rounded-3xl sm:p-0"
     >
       <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl sm:aspect-[4/3] sm:w-auto sm:rounded-none">
         <div className="h-full w-full transition-transform duration-700 ease-out-soft group-hover:scale-[1.05]">
@@ -134,7 +134,7 @@ function RecipeCard({ recipe: r }: { recipe: Item }) {
       <div className="min-w-0 py-1 sm:p-4">
         <h3 className="line-clamp-2 font-serif text-lg font-semibold leading-snug transition-colors group-hover:text-primary">{r.title}</h3>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          <span className={bakken ? "text-[#92400e]" : "text-primary"}>{bakken ? "Bakken" : "Koken"}</span>
+          <span className={bakken ? "text-on-bake" : "text-primary"}>{bakken ? "Bakken" : "Koken"}</span>
           {total && (
             <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {formatMinutes(total)}</span>
           )}

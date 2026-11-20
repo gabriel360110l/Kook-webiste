@@ -60,7 +60,7 @@ function EmptyState() {
       <p className="mx-auto mt-2 max-w-md text-muted-foreground">Voeg je eerste recept toe. Kies hoe je wilt beginnen:</p>
       <div className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
         {items.map((i) => (
-          <Link key={i.href} href={i.href} className="group rounded-2xl border border-border bg-card p-5 text-left transition hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
+          <Link key={i.href} href={i.href} className="group rounded-2xl border border-border bg-card p-5 text-left transition hover:shadow-lg hover:shadow-primary/10">
             <span className={`grid h-11 w-11 place-items-center rounded-xl ${i.tone} transition-transform group-hover:scale-110`}><i.icon className="h-5 w-5" /></span>
             <p className="mt-4 font-semibold">{i.title}</p>
             <p className="mt-1 text-sm text-muted-foreground">{i.text}</p>

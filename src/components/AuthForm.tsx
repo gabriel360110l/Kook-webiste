@@ -103,7 +103,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <GoogleIcon /> Doorgaan met Google
       </button>
 
-      <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
+      <div className="my-6 flex items-center gap-3 text-sm text-muted-foreground">
         <span className="h-px flex-1 bg-border" /> of met e-mail <span className="h-px flex-1 bg-border" />
       </div>
 

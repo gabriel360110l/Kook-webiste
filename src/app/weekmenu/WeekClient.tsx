@@ -98,7 +98,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
             <button
               onClick={shop}
               disabled={!entries.length || shopping}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-card px-4 py-2.5 font-semibold text-primary shadow-sm transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-card px-4 py-2.5 font-semibold text-primary shadow-sm transition disabled:opacity-60 disabled:hover:translate-y-0"
             >
               <ShoppingBasket className="h-5 w-5" /> {shopping ? "Bezig…" : "Zet op boodschappenlijst"}
             </button>
@@ -263,7 +263,7 @@ function Picker({ day, recipes, onPick, onClose }: { day: string; recipes: PickR
                       <span className="line-clamp-1 font-semibold">{r.title}</span>
                       <span className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
                         {r.category === "bakken" ? "Bakken" : "Koken"}
-                        {total ? <span>· {formatMinutes(total)}</span> : null}
+                        {total ? <span>{formatMinutes(total)}</span> : null}
                       </span>
                     </span>
                     {r.favorite && <Heart className="h-4 w-4 shrink-0 fill-destructive text-destructive" aria-label="Favoriet" />}

@@ -1,20 +1,9 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
-/** Laat een blok zacht omhoog schuiven zodra het in beeld komt. */
-export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
+/**
+ * Was een fade-in per blok. Bewust uitgezet: beweging op elke sectie voelt als een sjabloon.
+ * Alleen de kop op de welkomstpagina beweegt nog; dit is nu een gewone wrapper.
+ */
+export function Reveal({ children, className }: { children: ReactNode; delay?: number; className?: string }) {
+  return <div className={className}>{children}</div>;
 }

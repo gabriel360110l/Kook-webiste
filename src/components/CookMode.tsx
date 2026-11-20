@@ -90,7 +90,7 @@ export function CookMode({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[70] flex flex-col bg-[#1c120d] text-[#fbf3e8]"
+      className="fixed inset-0 z-[70] flex flex-col bg-[var(--ink-deep)] text-[var(--on-ink)]"
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touchX.current === null) return;

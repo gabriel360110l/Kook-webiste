@@ -131,7 +131,7 @@ export function RecipeView({
 
         <div className="mt-4 grid gap-5 md:mt-6 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-8">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${recipe.category === "bakken" ? "bg-[#fdf0c8] text-[#92400e]" : "bg-primary/10 text-primary"}`}>
+            <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${recipe.category === "bakken" ? "bg-bake text-on-bake" : "bg-primary/10 text-primary"}`}>
               {recipe.category === "bakken" ? "Bakken" : "Koken"}
             </span>
             <h1 className="mt-3 font-serif text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-5xl">{recipe.title}</h1>
@@ -151,7 +151,7 @@ export function RecipeView({
             {recipe.source_url && (
               <a href={recipe.source_url} target="_blank" rel="noopener noreferrer" className="no-print mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline">
                 <ExternalLink className="h-4 w-4" />
-                Bron: {recipe.source_type === "tiktok" ? `TikTok${recipe.tiktok_author ? ` · @${recipe.tiktok_author.replace(/^@/, "")}` : ""}` : hostname(recipe.source_url)}
+                Bron: {recipe.source_type === "tiktok" ? `TikTok${recipe.tiktok_author ? ` (@${recipe.tiktok_author.replace(/^@/, "")})` : ""}` : hostname(recipe.source_url)}
               </a>
             )}
             {actions && (
@@ -176,7 +176,7 @@ export function RecipeView({
           <div className="no-print mt-8 hidden items-center gap-3 md:flex">
             <button
               onClick={() => setCooking(true)}
-              className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0"
+              className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:bg-primary-hover"
             >
               <ChefHat className="h-5 w-5 transition-transform group-hover:-rotate-12" /> Start kookmodus
             </button>
@@ -220,7 +220,7 @@ export function RecipeView({
             )}
             {base && servings !== base && (
               <p className="no-print mt-2 text-center text-xs text-muted-foreground">
-                Origineel voor {base} · <button className="font-semibold text-primary hover:underline" onClick={() => setServings(base)}>terugzetten</button>
+                Origineel voor {base}. <button className="font-semibold text-primary hover:underline" onClick={() => setServings(base)}>Terugzetten</button>
               </p>
             )}
             {recipe.ingredients.length === 0 ? (

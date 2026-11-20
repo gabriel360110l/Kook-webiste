@@ -41,7 +41,7 @@ export function HeroCard() {
         transition={{ delay: 0.15, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="relative overflow-hidden rounded-[28px] border border-border bg-card shadow-2xl shadow-primary/15"
       >
-        <div className="relative h-48 overflow-hidden bg-[#e8a37c]">
+        <div className="relative h-48 overflow-hidden bg-muted">
           <motion.img
             src="/images/pasta.jpg"
             alt=""

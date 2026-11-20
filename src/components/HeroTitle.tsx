@@ -5,14 +5,14 @@ import { motion, useReducedMotion } from "motion/react";
 const ease = [0.22, 1, 0.36, 1] as const;
 const LINES = [
   { text: "Al je recepten op één plek.", className: "" },
-  { text: "Zonder reclame.", className: "text-primary" },
+  { text: "Zonder reclame.", className: "" },
 ];
 
 /** Kop van de welkomstpagina: elke regel schuift zacht omhoog. */
 export function HeroTitle() {
   const reduce = useReducedMotion();
   return (
-    <h1 className="font-serif text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+    <h1 className="font-serif text-[3.25rem] font-bold leading-[0.98] tracking-tight sm:text-7xl">
       {LINES.map((line, i) => (
         <span key={line.text} className="block overflow-hidden pb-[0.08em]">
           <motion.span

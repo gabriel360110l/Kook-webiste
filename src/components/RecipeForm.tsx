@@ -361,7 +361,7 @@ function IngredientPreview({ text }: { text: string }) {
   if (!items.length) return null;
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Zo lezen wij het</p>
+      <p className="text-sm font-semibold text-muted-foreground">Zo lezen wij het</p>
       <ul className="mt-2 flex flex-wrap gap-2">
         <AnimatePresence initial={false}>
           {items.map((i, n) => (
