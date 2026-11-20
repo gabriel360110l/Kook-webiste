@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Clock, Dices, Heart, Search, Video, X } from "lucide-react";
 import { RecipeImage } from "./RecipeImage";
 import { formatMinutes, totalMinutes } from "@/lib/format";
+import { matchesSearch } from "@/lib/search";
 import { sortRecipes, type Sort } from "@/lib/sort";
 import type { Recipe } from "@/lib/types";
 
@@ -57,7 +58,7 @@ export function RecipeGrid({ recipes, initialFilter }: { recipes: Item[]; initia
       const total = totalMinutes(r.prep_minutes, r.cook_minutes);
       if (maxTime && (total === null || total > maxTime)) return false;
       if (!q) return true;
-      return `${r.title} ${r.description} ${r.ingredient_names}`.toLowerCase().includes(q);
+      return matchesSearch(`${r.title} ${r.description} ${r.ingredient_names}`, q);
     });
     return sortRecipes(list, sort);
   }, [recipes, query, filter, maxTime, sort]);

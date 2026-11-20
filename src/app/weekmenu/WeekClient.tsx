@@ -8,6 +8,7 @@ import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { RecipeImage } from "@/components/RecipeImage";
 import { useToast } from "@/components/Toast";
 import { formatMinutes, totalMinutes } from "@/lib/format";
+import { matchesSearch } from "@/lib/search";
 import { fillWeek } from "@/lib/week-fill";
 import { addDays, dayName, dayNumber, mondayOf, weekDays, weekLabel } from "@/lib/week";
 import { planRecipe, setPlanServings, shopWeek, unplan } from "./actions";
@@ -245,7 +246,7 @@ function Picker({ day, recipes, onPick, onClose }: { day: string; recipes: PickR
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
     return recipes
-      .filter((r) => !term || r.title.toLowerCase().includes(term))
+      .filter((r) => matchesSearch(r.title, term))
       .sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite));
   }, [q, recipes]);
 
