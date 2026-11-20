@@ -101,8 +101,8 @@ export function CookMode({
     >
       <div className="flex items-center justify-between gap-3 px-5 py-4">
         <div className="min-w-0">
-          <p className="truncate text-sm text-background/60">{recipe.title}</p>
-          <p className="flex items-center gap-1.5 text-xs text-background/50">
+          <p className="truncate text-sm text-on-ink/60">{recipe.title}</p>
+          <p className="flex items-center gap-1.5 text-xs text-on-ink/50">
             <Sun className="h-3.5 w-3.5" /> {awake ? "Scherm blijft aan" : "Scherm kan uitgaan op dit apparaat"}
           </p>
         </div>
@@ -120,7 +120,7 @@ export function CookMode({
       <div className="flex gap-1.5 px-5">
         {steps.map((_, i) => (
           <button key={i} onClick={() => go(i)} aria-label={`Ga naar stap ${i + 1}`} className="h-1.5 flex-1 overflow-hidden rounded-full bg-background/15">
-            <motion.span className="block h-full bg-secondary" initial={false} animate={{ width: i < index ? "100%" : i === index ? "50%" : "0%" }} />
+            <motion.span className="block h-full bg-butter" initial={false} animate={{ width: i < index ? "100%" : i === index ? "50%" : "0%" }} />
           </button>
         ))}
       </div>
@@ -136,7 +136,7 @@ export function CookMode({
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto w-full max-w-3xl"
           >
-            <p className="font-serif text-xl text-secondary">Stap {index + 1} van {steps.length}</p>
+            <p className="font-serif text-xl text-butter">Stap {index + 1} van {steps.length}</p>
             <p className="mt-4 text-3xl font-medium leading-snug sm:text-4xl md:text-5xl md:leading-tight">{step}</p>
             {durations.length > 0 && (
               <div className="mt-8 flex flex-wrap gap-3">
@@ -144,7 +144,7 @@ export function CookMode({
                   <button
                     key={j}
                     onClick={() => onTimer(`Stap ${index + 1}: ${d.label}`, d.seconds)}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-accent px-5 py-3 text-lg font-semibold text-white transition hover:brightness-110 active:scale-95"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-accent px-5 py-3 text-lg font-semibold text-on-accent transition hover:brightness-110 active:scale-95"
                   >
                     <Timer className="h-5 w-5" /> Start timer {d.label}
                   </button>
@@ -165,7 +165,7 @@ export function CookMode({
             if (isLast) onClose();
             else go(index + 1);
           }}
-          className="flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl bg-secondary text-lg font-semibold text-white transition hover:brightness-110 active:scale-[0.99]"
+          className="flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl bg-butter text-lg font-semibold text-on-butter transition hover:brightness-105 active:scale-[0.99]"
         >
           {isLast ? "Klaar, eet smakelijk!" : "Klaar, volgende stap"} {!isLast && <ChevronRight className="h-6 w-6" />}
         </button>

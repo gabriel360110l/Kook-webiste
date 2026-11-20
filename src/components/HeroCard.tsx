@@ -69,7 +69,7 @@ export function HeroCard() {
               return (
                 <li key={ing.n} className="flex items-center gap-3 text-[15px]">
                   <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition-colors duration-300 ${done ? "border-accent bg-accent" : "border-border"}`}>
-                    <motion.svg viewBox="0 0 12 12" className="h-3 w-3 text-white" initial={false} animate={{ pathLength: done ? 1 : 0 }}>
+                    <motion.svg viewBox="0 0 12 12" className="h-3 w-3 text-on-accent" initial={false} animate={{ pathLength: done ? 1 : 0 }}>
                       <motion.path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" initial={false} animate={{ pathLength: done ? 1 : 0 }} transition={{ duration: 0.25 }} />
                     </motion.svg>
                   </span>

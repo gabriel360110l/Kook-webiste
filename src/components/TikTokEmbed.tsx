@@ -19,25 +19,25 @@ export function TikTokEmbed({ url, author, thumbnail }: { url: string; author?: 
 
   if (!consent.externalMedia) {
     return (
-      <div className="relative mx-auto aspect-[9/16] w-full max-w-[325px] overflow-hidden rounded-3xl bg-foreground text-background">
+      <div className="relative mx-auto aspect-[9/16] w-full max-w-[325px] overflow-hidden rounded-3xl bg-ink-deep text-on-ink">
         {thumbnail && <img src={thumbnail} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover opacity-40 blur-sm" />}
         <div className="relative flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
           <span className="grid h-16 w-16 place-items-center rounded-full bg-background/15 ring-1 ring-background/30">
             <Play className="ml-1 h-7 w-7" />
           </span>
           <p className="font-semibold">Video van {author ? `@${author.replace(/^@/, "")}` : "TikTok"}</p>
-          <p className="text-sm text-background/70">Als je de video afspeelt, plaatst TikTok cookies en ziet TikTok dat je kijkt.</p>
+          <p className="text-sm text-on-ink/70">Als je de video afspeelt, plaatst TikTok cookies en ziet TikTok dat je kijkt.</p>
           <button onClick={() => setConsent({ externalMedia: true })} className="rounded-xl bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition hover:scale-[1.02]">
             Video&apos;s toestaan en afspelen
           </button>
-          <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm underline underline-offset-4 text-background/80">Of open op TikTok</a>
+          <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm underline underline-offset-4 text-on-ink/80">Of open op TikTok</a>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-[325px] overflow-hidden rounded-3xl bg-foreground">
+    <div className="mx-auto w-full max-w-[325px] overflow-hidden rounded-3xl bg-ink-deep">
       <iframe
         src={`https://www.tiktok.com/player/v1/${id}?music_info=1&description=1&rel=0`}
         title="TikTok-video"

@@ -18,6 +18,36 @@
   --on-bake: #6f5210;
   --ink-deep: #17201b;
   --on-ink: #eef1ea;
+  --on-accent: #ffffff;
+  /* Vaste kleur voor de kookmodus, die altijd donker is. */
+  --butter: #f6e3a8;
+  --on-butter: #5c440c;
+  color-scheme: light;
+}
+
+/* Donkere modus volgt de instelling van je telefoon of computer.
+   Groen en geel worden lichter zodat tekst goed leesbaar blijft. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121714;
+    --foreground: #e8ece6;
+    --card: #1a201c;
+    --primary: #8cc79c;
+    --primary-hover: #a6d6b2;
+    --on-primary: #0e1c13;
+    --secondary: #ec7a62;
+    --accent: #7dbb8d;
+    --on-accent: #0e1c13;
+    --muted: #242b26;
+    --muted-foreground: #a3ada6;
+    --border: #303932;
+    --destructive: #c9443a;
+    --bake: #3d3416;
+    --on-bake: #f0d68a;
+    --ink-deep: #0a0e0c;
+    --on-ink: #eef1ea;
+    color-scheme: dark;
+  }
 }
 
 @theme inline {
@@ -37,6 +67,9 @@
   --color-on-bake: var(--on-bake);
   --color-ink-deep: var(--ink-deep);
   --color-on-ink: var(--on-ink);
+  --color-on-accent: var(--on-accent);
+  --color-butter: var(--butter);
+  --color-on-butter: var(--on-butter);
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
 }

@@ -32,7 +32,7 @@ export function AddRecipeButton() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-40 bg-foreground/20 backdrop-blur-[2px]"
+            className="fixed inset-0 z-40 bg-ink-deep/20 backdrop-blur-[2px]"
           />
         )}
       </AnimatePresence>

@@ -250,7 +250,7 @@ function Picker({ day, recipes, onPick, onClose }: { day: string; recipes: PickR
   }, [q, recipes]);
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-foreground/40 backdrop-blur-sm sm:items-center sm:p-5" onClick={onClose}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-ink-deep/40 backdrop-blur-sm sm:items-center sm:p-5" onClick={onClose}>
       <motion.div
         role="dialog"
         aria-modal="true"
