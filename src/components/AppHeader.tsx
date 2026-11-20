@@ -1,5 +1,6 @@
 import { Logo } from "./Logo";
 import { DesktopNav } from "./AppNav";
+import { SettingsMenu } from "./SettingsMenu";
 import { UserMenu } from "./UserMenu";
 
 export function AppHeader({ name, email, shoppingCount = 0 }: { name: string; email: string; shoppingCount?: number }) {
@@ -9,6 +10,7 @@ export function AppHeader({ name, email, shoppingCount = 0 }: { name: string; em
         <Logo href="/recepten" />
         <nav className="flex items-center gap-2 text-sm font-medium">
           <DesktopNav shoppingCount={shoppingCount} />
+          <SettingsMenu />
           <UserMenu name={name} email={email} />
         </nav>
       </div>

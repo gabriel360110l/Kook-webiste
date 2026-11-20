@@ -6,6 +6,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "./I18nProvider";
 
 const ERRORS: Record<string, string> = {
   "Invalid login credentials": "E-mail of wachtwoord klopt niet.",
@@ -13,7 +14,7 @@ const ERRORS: Record<string, string> = {
   "User already registered": "Er is al een account met dit e-mailadres. Probeer in te loggen.",
 };
 
-function translate(message: string) {
+function authError(message: string) {
   if (ERRORS[message]) return ERRORS[message];
   if (/rate limit/i.test(message)) return "Te veel pogingen. Wacht even en probeer het opnieuw.";
   if (/password/i.test(message)) return "Kies een sterker wachtwoord van minstens 8 tekens.";
@@ -23,8 +24,9 @@ function translate(message: string) {
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const params = useSearchParams();
+  const t = useT();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(params.get("fout") === "link" ? "Die link werkt niet meer. Log opnieuw in." : "");
+  const [error, setError] = useState(params.get("fout") === "link" ? t("Die link werkt niet meer. Log opnieuw in.") : "");
   const [sent, setSent] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -38,8 +40,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     const password = String(form.get("password"));
     const name = String(form.get("name") ?? "").trim();
 
-    if (isRegister && password.length < 8) return setError("Je wachtwoord moet minstens 8 tekens hebben.");
-    if (isRegister && !agreed) return setError("Ga akkoord met de voorwaarden en het privacybeleid.");
+    if (isRegister && password.length < 8) return setError(t("Je wachtwoord moet minstens 8 tekens hebben."));
+    if (isRegister && !agreed) return setError(t("Ga akkoord met de voorwaarden en het privacybeleid."));
 
     setLoading(true);
     const supabase = createClient();
@@ -50,7 +52,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         options: { data: { display_name: name }, emailRedirectTo: `${location.origin}/auth/callback` },
       });
       setLoading(false);
-      if (error) return setError(translate(error.message));
+      if (error) return setError(t(authError(error.message)));
       if (data.session) {
         router.push("/recepten");
         router.refresh();
@@ -58,7 +60,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setLoading(false);
-      if (error) return setError(translate(error.message));
+      if (error) return setError(t(authError(error.message)));
       router.push("/recepten");
       router.refresh();
     }
@@ -70,7 +72,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       provider: "google",
       options: { redirectTo: `${location.origin}/auth/callback` },
     });
-    if (error) setError("Inloggen met Google is nog niet ingesteld.");
+    if (error) setError(t("Inloggen met Google is nog niet ingesteld."));
   }
 
   if (sent) {
@@ -79,20 +81,20 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-accent/15 text-accent">
           <MailCheck className="h-8 w-8" />
         </span>
-        <h1 className="mt-6 font-serif text-3xl font-semibold">Check je e-mail</h1>
+        <h1 className="mt-6 font-serif text-3xl font-semibold">{t("Check je e-mail")}</h1>
         <p className="mt-3 text-muted-foreground">
-          We hebben je een link gestuurd. Klik daarop om je account te bevestigen. Niks gekregen? Kijk ook in je spam.
+          {t("We hebben je een link gestuurd. Klik daarop om je account te bevestigen. Niks gekregen? Kijk ook in je spam.")}
         </p>
-        <Link href="/inloggen" className="mt-6 inline-block font-semibold text-primary hover:underline">Naar inloggen</Link>
+        <Link href="/inloggen" className="mt-6 inline-block font-semibold text-primary hover:underline">{t("Naar inloggen")}</Link>
       </motion.div>
     );
   }
 
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-      <h1 className="font-serif text-4xl font-semibold tracking-tight">{isRegister ? "Maak je kookboek" : "Welkom terug"}</h1>
+      <h1 className="font-serif text-4xl font-semibold tracking-tight">{isRegister ? t("Maak je kookboek") : t("Welkom terug")}</h1>
       <p className="mt-2 text-muted-foreground">
-        {isRegister ? "Gratis en zonder reclame. Het duurt een halve minuut." : "Log in om je recepten te zien."}
+        {isRegister ? t("Gratis en zonder reclame. Het duurt een halve minuut.") : t("Log in om je recepten te zien.")}
       </p>
 
       <button
@@ -100,23 +102,23 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         onClick={withGoogle}
         className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-3 font-semibold transition hover:bg-muted active:scale-[0.99]"
       >
-        <GoogleIcon /> Doorgaan met Google
+        <GoogleIcon /> {t("Doorgaan met Google")}
       </button>
 
       <div className="my-6 flex items-center gap-3 text-sm text-muted-foreground">
-        <span className="h-px flex-1 bg-border" /> of met e-mail <span className="h-px flex-1 bg-border" />
+        <span className="h-px flex-1 bg-border" /> {t("of met e-mail")} <span className="h-px flex-1 bg-border" />
       </div>
 
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {isRegister && (
-          <Field label="Je naam" name="name" autoComplete="given-name" placeholder="Bijv. Sam" />
+          <Field label={t("Je naam")} name="name" autoComplete="given-name" placeholder={t("Bijv. Sam")} />
         )}
-        <Field label="E-mailadres" name="email" type="email" autoComplete="email" placeholder="jij@voorbeeld.nl" required />
+        <Field label={t("E-mailadres")} name="email" type="email" autoComplete="email" placeholder={t("jij@voorbeeld.nl")} required />
         <div>
           <div className="flex items-baseline justify-between">
-            <label htmlFor="password" className="text-sm font-semibold">Wachtwoord</label>
+            <label htmlFor="password" className="text-sm font-semibold">{t("Wachtwoord")}</label>
             {!isRegister && (
-              <Link href="/wachtwoord-vergeten" className="text-sm font-medium text-primary hover:underline">Vergeten?</Link>
+              <Link href="/wachtwoord-vergeten" className="text-sm font-medium text-primary hover:underline">{t("Vergeten?")}</Link>
             )}
           </div>
           <div className="relative mt-1.5">
@@ -128,13 +130,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               required
               minLength={isRegister ? 8 : undefined}
               className="w-full rounded-xl border border-border bg-card px-4 py-3 pr-12 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-              placeholder={isRegister ? "Minstens 8 tekens" : ""}
+              placeholder={isRegister ? t("Minstens 8 tekens") : ""}
             />
             <button
               type="button"
               onClick={() => setShowPw((v) => !v)}
               className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted-foreground hover:text-foreground"
-              aria-label={showPw ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
+              aria-label={showPw ? t("Wachtwoord verbergen") : t("Wachtwoord tonen")}
             >
               {showPw ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
@@ -150,8 +152,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
             />
             <span>
-              Ik ga akkoord met de <Link href="/voorwaarden" className="font-medium text-primary underline">voorwaarden</Link> en
-              het <Link href="/privacy" className="font-medium text-primary underline">privacybeleid</Link>.
+              {t("Ik ga akkoord met de")} <Link href="/voorwaarden" className="font-medium text-primary underline">{t("voorwaarden")}</Link> {t("en het")}{" "}
+              <Link href="/privacy" className="font-medium text-primary underline">{t("privacybeleid")}</Link>.
             </span>
           </label>
         )}
@@ -176,14 +178,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/20 transition hover:bg-primary-hover active:scale-[0.99] disabled:opacity-70"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-          {isRegister ? "Account maken" : "Inloggen"}
+          {isRegister ? t("Account maken") : t("Inloggen")}
         </button>
       </form>
 
       <p className="mt-8 text-center text-sm text-muted-foreground">
-        {isRegister ? "Heb je al een account? " : "Nog geen account? "}
+        {isRegister ? t("Heb je al een account?") : t("Nog geen account?")}{" "}
         <Link href={isRegister ? "/inloggen" : "/registreren"} className="font-semibold text-primary hover:underline">
-          {isRegister ? "Inloggen" : "Maak er gratis een"}
+          {isRegister ? t("Inloggen") : t("Maak er gratis een")}
         </Link>
       </p>
     </motion.div>

@@ -1,7 +1,11 @@
 import { Suspense } from "react";
 import { AuthForm } from "@/components/AuthForm";
+import { getT } from "@/lib/i18n-server";
 
-export const metadata = { title: "Account maken — Kookboek" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t("Account maken")} — Kookboek` };
+}
 
 export default function RegisterPage() {
   return (
