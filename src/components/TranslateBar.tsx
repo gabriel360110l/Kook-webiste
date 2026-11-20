@@ -2,16 +2,18 @@
 
 import { useMemo, useState } from "react";
 import { Languages, Loader2 } from "lucide-react";
-import { useT } from "./I18nProvider";
+import { useLocale, useT } from "./I18nProvider";
 import { detectLanguage, LANG_NAMES, type TranslatableRecipe } from "@/lib/translate";
 
 /** Laat een knop zien als het recept in het formulier niet in het Nederlands lijkt. */
 export function TranslateBar({ text, getRecipe, onTranslated }: { text: string; getRecipe: () => TranslatableRecipe; onTranslated: (r: TranslatableRecipe, note: string) => void }) {
   const t = useT();
+  const locale = useLocale();
   const lang = useMemo(() => detectLanguage(text), [text]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  if (lang === "nl" || lang === "other") return null;
+  // In het Engels hoeft een Engels recept niet naar het Nederlands.
+  if (lang === "nl" || lang === "other" || (locale === "en" && lang === "en")) return null;
 
   async function run() {
     setBusy(true);

@@ -1,3 +1,4 @@
+import { translate as i18n, type T } from "./i18n";
 import type { Ingredient } from "./types";
 
 /** Talen die we herkennen. "other" = wel tekst, maar geen bekende taal. */
@@ -163,10 +164,10 @@ export function splitForLimit(text: string, max: number): string[] {
 }
 
 /** Korte uitleg voor onder het geïmporteerde recept, of null als er niets vertaald hoefde. */
-export function translationNote(t: { from: Lang | null; failed?: boolean }): { text: string; failed: boolean } | null {
+export function translationNote(t: { from: Lang | null; failed?: boolean }, tr: T = (nl, vars) => i18n("nl", nl, vars)): { text: string; failed: boolean } | null {
   if (!t.from || t.from === "nl" || t.from === "other") return null;
-  const name = LANG_NAMES[t.from];
+  const name = tr(LANG_NAMES[t.from]);
   return t.failed
-    ? { text: `Dit recept is in ${name}. Vertalen lukte nu niet. Probeer het zo nog eens met de knop "Vertaal naar Nederlands".`, failed: true }
-    : { text: `Vertaald uit ${name}. Lees het even na, een computer vertaalt niet altijd perfect.`, failed: false };
+    ? { text: tr("Dit recept is in {taal}. Vertalen lukte nu niet. Probeer het zo nog eens met de knop “Vertaal naar Nederlands”.", { taal: name }), failed: true }
+    : { text: tr("Vertaald uit {taal}. Lees het even na, een computer vertaalt niet altijd perfect.", { taal: name }), failed: false };
 }

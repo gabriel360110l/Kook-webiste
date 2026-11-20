@@ -1,8 +1,9 @@
+import { titleFor } from "@/lib/i18n-server";
 import { ONTDEK } from "@/lib/ontdek";
 import { listRecipes } from "@/lib/recipes";
 import { PantryClient } from "./PantryClient";
 
-export const metadata = { title: "Wat kan ik maken? — Kookboek" };
+export const generateMetadata = titleFor("Wat kan ik maken?");
 
 export default async function PantryPage() {
   const recipes = await listRecipes().catch(() => []);
