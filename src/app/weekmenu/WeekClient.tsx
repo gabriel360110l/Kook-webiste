@@ -143,16 +143,16 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
               <button
                 onClick={copyLast}
                 disabled={copying}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-on-panel/30 px-3 py-2.5 font-semibold text-on-panel sm:flex-none sm:px-4 transition hover:bg-on-panel/10 disabled:opacity-60"
+                className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-on-panel/30 px-3 py-2.5 text-[15px] font-semibold sm:text-base text-on-panel sm:flex-none sm:px-4 transition hover:bg-on-panel/10 disabled:opacity-60"
               >
-                <Undo2 className="h-5 w-5 shrink-0" aria-hidden="true" /> {copying ? "Bezig…" : <><span className="sm:hidden">Als vorige week</span><span className="hidden sm:inline">Zelfde als vorige week</span></>}
+                <Undo2 className="h-5 w-5 shrink-0" aria-hidden="true" /> {copying ? "Bezig…" : <><span className="sm:hidden">Vorige week</span><span className="hidden sm:inline">Zelfde als vorige week</span></>}
               </button>
             )}
             {suggestions.length > 0 && (
               <button
                 onClick={fill}
                 disabled={filling}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-on-panel/30 px-3 py-2.5 font-semibold text-on-panel sm:flex-none sm:px-4 transition hover:bg-on-panel/10 disabled:opacity-60"
+                className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-on-panel/30 px-3 py-2.5 text-[15px] font-semibold sm:text-base text-on-panel sm:flex-none sm:px-4 transition hover:bg-on-panel/10 disabled:opacity-60"
               >
                 <Wand2 className="h-5 w-5 shrink-0" aria-hidden="true" /> {filling ? "Bezig…" : suggestions.length === 1 ? "Vul lege dag" : `Vul ${suggestions.length} dagen`}
               </button>
