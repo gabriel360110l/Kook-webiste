@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
+import { titleFor } from "@/lib/i18n-server";
 import { SITE } from "@/lib/site";
 
-export const metadata = { title: "Gebruiksvoorwaarden — Kookboek" };
+export const generateMetadata = titleFor("Gebruiksvoorwaarden");
 
 export default function TermsPage() {
   return (

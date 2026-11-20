@@ -1,8 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { addDays, isDay, mondayOf, todayNL } from "@/lib/week";
+import { titleFor } from "@/lib/i18n-server";
 import { WeekClient, type PlanEntry, type PickRecipe } from "./WeekClient";
 
-export const metadata = { title: "Weekmenu — Kookboek" };
+export const generateMetadata = titleFor("Weekmenu");
 
 export default async function WeekPage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
   const { week } = await searchParams;

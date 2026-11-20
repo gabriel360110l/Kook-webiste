@@ -1,8 +1,9 @@
 import { LegalPage } from "@/components/LegalPage";
+import { titleFor } from "@/lib/i18n-server";
 import { CookieSettingsButton } from "@/components/CookieNotice";
 import { SITE } from "@/lib/site";
 
-export const metadata = { title: "Cookies — Kookboek" };
+export const generateMetadata = titleFor("Cookies");
 
 export default function CookiesPage() {
   return (
@@ -17,6 +18,7 @@ export default function CookiesPage() {
         <thead><tr><th>Naam</th><th>Waarvoor</th><th>Hoe lang</th></tr></thead>
         <tbody>
           <tr><td>sb-…-auth-token</td><td>Houdt je ingelogd (cookie)</td><td>Tot je uitlogt</td></tr>
+          <tr><td>taal, thema</td><td>Onthoudt je gekozen taal en of je de donkere modus aan of uit hebt gezet (cookie)</td><td>1 jaar</td></tr>
           <tr><td>kookboek-consent-v1</td><td>Onthoudt je keuze over video&apos;s (in je browser)</td><td>Tot je het wist</td></tr>
           <tr><td>ing-… / step-…</td><td>Onthoudt welke ingrediënten en stappen je hebt afgevinkt (in je browser)</td><td>Tot je het tabblad sluit</td></tr>
         </tbody>

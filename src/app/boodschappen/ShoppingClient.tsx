@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/RecipeView";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { formatQuantity } from "@/lib/recipe-parser";
 import { AISLES, type ShoppingItem } from "@/lib/shopping";
+import { useT, type T } from "@/components/I18nProvider";
 import { addTypedItem, clearShopping, removeItem, setChecked } from "./actions";
 
 const AISLE_ICONS: Record<string, LucideIcon> = {
@@ -30,6 +31,7 @@ function AisleIcon({ id }: { id: string }) {
 const spring = { type: "spring" as const, stiffness: 500, damping: 38 };
 
 export function ShoppingClient({ initial, missingTable }: { initial: ShoppingItem[]; missingTable: boolean }) {
+  const t = useT();
   const [items, setItems] = useState(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -54,7 +56,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
     const res = await addTypedItem(value);
     if (res.item) setItems((list) => [...list, res.item!]);
     else {
-      setError(res.error ?? "Toevoegen lukte niet.");
+      setError(t(res.error ?? "Toevoegen lukte niet."));
       setText(value);
     }
   };
@@ -70,10 +72,10 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
   };
 
   const share = async () => {
-    const lines = groups.flatMap((g) => [`${g.emoji} ${g.label}`, ...g.items.map((i) => `- ${label(i)}`), ""]);
-    const body = `Boodschappen\n\n${lines.join("\n")}`.trim();
+    const lines = groups.flatMap((g) => [`${g.emoji} ${t(g.label)}`, ...g.items.map((i) => `- ${label(i)}`), ""]);
+    const body = `${t("Boodschappen")}\n\n${lines.join("\n")}`.trim();
     try {
-      if (navigator.share) await navigator.share({ title: "Boodschappen", text: body });
+      if (navigator.share) await navigator.share({ title: t("Boodschappen"), text: body });
       else {
         await navigator.clipboard.writeText(body);
         setCopied(true);
@@ -88,14 +90,14 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
     <main className="mx-auto max-w-2xl px-5 pb-36 pt-10">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Boodschappen</h1>
+          <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Boodschappen")}</h1>
           <p className="mt-2 text-muted-foreground tabular-nums">
-            {open.length ? `Nog ${open.length} ${open.length === 1 ? "ding" : "dingen"} te halen` : "Je hebt alles in huis"}
+            {open.length ? t(open.length === 1 ? "Nog {n} ding te halen" : "Nog {n} dingen te halen", { n: open.length }) : t("Je hebt alles in huis")}
           </p>
         </div>
         {open.length > 0 && (
           <button onClick={share} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-semibold transition hover:border-primary/40 hover:text-primary">
-            <Share2 className="h-4 w-4" /> {copied ? "Gekopieerd!" : "Delen"}
+            <Share2 className="h-4 w-4" /> {copied ? t("Gekopieerd!") : t("Delen")}
           </button>
         )}
       </div>
@@ -109,11 +111,11 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
               <input
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Voeg iets toe, bijv. 2 pakken melk"
-                aria-label="Iets toevoegen aan je lijst"
+                placeholder={t("Voeg iets toe, bijv. 2 pakken melk")}
+                aria-label={t("Iets toevoegen aan je lijst")}
                 className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-[16px] outline-none placeholder:text-muted-foreground/70"
               />
-              <button type="submit" aria-label="Toevoegen" className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-primary text-on-primary transition hover:bg-primary-hover active:scale-90 disabled:opacity-40" disabled={!text.trim()}>
+              <button type="submit" aria-label={t("Toevoegen")} className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-primary text-on-primary transition hover:bg-primary-hover active:scale-90 disabled:opacity-40" disabled={!text.trim()}>
                 <Plus className="h-5 w-5" />
               </button>
             </div>
@@ -128,13 +130,13 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
                 {groups.map((g) => (
                   <motion.section key={g.id} layout transition={spring} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} className="overflow-hidden rounded-3xl border border-border bg-card">
                     <h2 className="flex items-center gap-2 border-b border-border/70 bg-muted/40 px-5 py-3 text-sm font-semibold">
-                      <AisleIcon id={g.id} /> {g.label}
+                      <AisleIcon id={g.id} /> {t(g.label)}
                       <span className="ml-auto rounded-full bg-card px-2 py-0.5 text-xs text-muted-foreground">{g.items.length}</span>
                     </h2>
                     <ul>
                       <AnimatePresence initial={false}>
                         {g.items.map((i) => (
-                          <Row key={i.id} item={i} onToggle={() => toggle(i)} onRemove={() => remove(i)} />
+                          <Row key={i.id} item={i} t={t} onToggle={() => toggle(i)} onRemove={() => remove(i)} />
                         ))}
                       </AnimatePresence>
                     </ul>
@@ -146,7 +148,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
                 <motion.section layout transition={spring} className="rounded-3xl border border-dashed border-border bg-card/50">
                   <div className="flex items-center justify-between gap-3 px-5 py-3">
                     <button onClick={() => setShowDone((s) => !s)} className="flex items-center gap-2 text-sm font-semibold text-muted-foreground" aria-expanded={showDone}>
-                      <ShoppingBasket className="h-4 w-4" /> In je mandje ({done.length})
+                      <ShoppingBasket className="h-4 w-4" /> {t("In je mandje ({n})", { n: done.length })}
                       <ChevronDown className={`h-4 w-4 transition-transform ${showDone ? "rotate-180" : ""}`} />
                     </button>
                     <button
@@ -156,7 +158,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
                       }}
                       className="text-sm font-semibold text-primary hover:underline"
                     >
-                      Wis afgevinkt
+                      {t("Wis afgevinkt")}
                     </button>
                   </div>
                   <AnimatePresence initial={false}>
@@ -164,7 +166,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
                       <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                         <AnimatePresence initial={false}>
                           {done.map((i) => (
-                            <Row key={i.id} item={i} onToggle={() => toggle(i)} onRemove={() => remove(i)} />
+                            <Row key={i.id} item={i} t={t} onToggle={() => toggle(i)} onRemove={() => remove(i)} />
                           ))}
                         </AnimatePresence>
                       </motion.ul>
@@ -175,7 +177,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
 
               <div className="flex justify-center pt-2">
                 <button onClick={() => setConfirmAll(true)} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
-                  <Trash2 className="h-4 w-4" /> Hele lijst leegmaken
+                  <Trash2 className="h-4 w-4" /> {t("Hele lijst leegmaken")}
                 </button>
               </div>
             </div>
@@ -186,9 +188,9 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
       <AnimatePresence>
         {confirmAll && (
           <ConfirmDialog
-            title="Lijst leegmaken?"
-            text="Alles op je boodschappenlijst wordt verwijderd."
-            confirm="Leegmaken"
+            title={t("Lijst leegmaken?")}
+            text={t("Alles op je boodschappenlijst wordt verwijderd.")}
+            confirm={t("Leegmaken")}
             onCancel={() => setConfirmAll(false)}
             onConfirm={async () => {
               setItems([]);
@@ -207,7 +209,7 @@ function label(i: ShoppingItem) {
   return [q, i.unit, i.name].filter(Boolean).join(" ");
 }
 
-function Row({ item, onToggle, onRemove }: { item: ShoppingItem; onToggle: () => void; onRemove: () => void }) {
+function Row({ item, t, onToggle, onRemove }: { item: ShoppingItem; t: T; onToggle: () => void; onRemove: () => void }) {
   const q = formatQuantity(item.quantity);
   return (
     <motion.li
@@ -235,10 +237,10 @@ function Row({ item, onToggle, onRemove }: { item: ShoppingItem; onToggle: () =>
               {(q || item.unit) && <b className="font-semibold tabular-nums">{[q, item.unit].filter(Boolean).join(" ")} </b>}
               {item.name}
             </span>
-            {item.recipe_title && <span className="mt-0.5 block truncate text-xs text-muted-foreground">voor {item.recipe_title}</span>}
+            {item.recipe_title && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{t("voor {title}", { title: item.recipe_title })}</span>}
           </span>
         </button>
-        <button onClick={onRemove} aria-label={`${item.name} verwijderen`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground/60 transition hover:bg-muted hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100">
+        <button onClick={onRemove} aria-label={t("{name} verwijderen", { name: item.name })} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground/60 transition hover:bg-muted hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100">
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -247,14 +249,15 @@ function Row({ item, onToggle, onRemove }: { item: ShoppingItem; onToggle: () =>
 }
 
 function Empty() {
+  const t = useT();
   return (
     <section className="mt-10 max-w-xl border-t-2 border-foreground pt-6">
-      <h2 className="font-serif text-3xl font-bold">Je lijst is leeg.</h2>
-      <p className="mt-2 text-muted-foreground">Typ hierboven wat je nodig hebt. Of zet in één tik alle ingrediënten van een recept of van je hele weekmenu op je lijst.</p>
+      <h2 className="font-serif text-3xl font-bold">{t("Je lijst is leeg.")}</h2>
+      <p className="mt-2 text-muted-foreground">{t("Typ hierboven wat je nodig hebt. Of zet in één tik alle ingrediënten van een recept of van je hele weekmenu op je lijst.")}</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/recepten" className="rounded-xl bg-primary px-5 py-3 font-semibold text-on-primary transition hover:bg-primary-hover">Naar mijn recepten</Link>
+        <Link href="/recepten" className="rounded-xl bg-primary px-5 py-3 font-semibold text-on-primary transition hover:bg-primary-hover">{t("Naar mijn recepten")}</Link>
         <Link href="/weekmenu" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 font-semibold transition hover:bg-muted">
-          <CalendarDays className="h-4 w-4" aria-hidden="true" /> Naar weekmenu
+          <CalendarDays className="h-4 w-4" aria-hidden="true" /> {t("Naar weekmenu")}
         </Link>
       </div>
     </section>

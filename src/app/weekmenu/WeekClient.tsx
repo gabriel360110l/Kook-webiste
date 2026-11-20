@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, Clock, Heart, Minus, Plus, Search, ShoppingBasket, Undo2, Users, Wand2, X } from "lucide-react";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
+import { useLocale, useT } from "@/components/I18nProvider";
 import { RecipeImage } from "@/components/RecipeImage";
 import { useToast } from "@/components/Toast";
 import { formatMinutes, totalMinutes } from "@/lib/format";
@@ -35,6 +36,8 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
   const [copying, setCopying] = useState(false);
   const [, startTransition] = useTransition();
   const toast = useToast();
+  const t = useT();
+  const locale = useLocale();
   const days = weekDays(monday);
   const thisWeek = mondayOf(today) === monday;
 
@@ -46,7 +49,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
     if (res.id) setEntries((e) => e.map((x) => (x.id === temp.id ? { ...x, id: res.id! } : x)));
     else {
       setEntries((e) => e.filter((x) => x.id !== temp.id));
-      toast({ text: res.error ?? "Dat lukte niet." });
+      toast({ text: t(res.error ?? "Dat lukte niet.") });
     }
   };
 
@@ -68,10 +71,10 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
     setFilling(true);
     const temps: PlanEntry[] = suggestions.map((s, i) => ({ id: `tmp-fill-${Date.now()}-${i}`, day: s.day, servings: s.recipe.servings, recipe: s.recipe }));
     setEntries((e) => [...e, ...temps]);
-    const results = await Promise.all(temps.map((t) => planRecipe(t.day, t.recipe.id, t.recipe.servings)));
+    const results = await Promise.all(temps.map((x) => planRecipe(x.day, x.recipe.id, x.recipe.servings)));
     setEntries((e) =>
       e.flatMap((x) => {
-        const i = temps.findIndex((t) => t.id === x.id);
+        const i = temps.findIndex((y) => y.id === x.id);
         if (i < 0) return [x];
         const id = results[i].id;
         if (!id) return [];
@@ -80,7 +83,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
     );
     setFilling(false);
     const ok = temps.length - results.filter((r) => !r.id).length;
-    toast({ text: ok < temps.length ? `${ok} van ${temps.length} dagen gevuld. Probeer het nog eens.` : `${ok} ${ok === 1 ? "dag" : "dagen"} gevuld. Niet goed? Haal er een weg en kies zelf.` });
+    toast({ text: ok < temps.length ? t("{ok} van {n} dagen gevuld. Probeer het nog eens.", { ok, n: temps.length }) : t(ok === 1 ? "{n} dag gevuld. Niet goed? Haal er een weg en kies zelf." : "{n} dagen gevuld. Niet goed? Haal er een weg en kies zelf.", { n: ok }) });
   };
 
   const openDays = days.filter((d) => d >= today && !entries.some((e) => e.day === d)).length;
@@ -89,36 +92,36 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
     setCopying(true);
     const res = await copyPreviousWeek(monday, today);
     setCopying(false);
-    if (res.error) return toast({ text: res.error });
+    if (res.error) return toast({ text: t(res.error) });
     const added = (res.entries ?? []).filter((e) => e.recipes).map((e) => ({ id: e.id, day: e.day, servings: e.servings, recipe: e.recipes as PickRecipe }));
-    if (!added.length) return toast({ text: "Vorige week had niets voor de dagen die nog leeg zijn." });
+    if (!added.length) return toast({ text: t("Vorige week had niets voor de dagen die nog leeg zijn.") });
     setEntries((e) => [...e, ...added]);
-    toast({ text: `${added.length} ${added.length === 1 ? "recept" : "recepten"} van vorige week overgenomen` });
+    toast({ text: t(added.length === 1 ? "{n} recept van vorige week overgenomen" : "{n} recepten van vorige week overgenomen", { n: added.length }) });
   };
 
   const shop = async () => {
     setShopping(true);
     const res = await shopWeek(monday);
     setShopping(false);
-    if (res.error) toast({ text: res.error });
-    else if (!res.added && !res.merged) toast({ text: "Deze recepten hebben nog geen ingrediënten." });
-    else toast({ text: `Ingrediënten van ${res.recipes} ${res.recipes === 1 ? "recept" : "recepten"} staan op je lijst`, href: "/boodschappen", action: "Naar lijst" });
+    if (res.error) toast({ text: t(res.error) });
+    else if (!res.added && !res.merged) toast({ text: t("Deze recepten hebben nog geen ingrediënten.") });
+    else toast({ text: t(res.recipes === 1 ? "Ingrediënten van {n} recept staan op je lijst" : "Ingrediënten van {n} recepten staan op je lijst", { n: res.recipes ?? 0 }), href: "/boodschappen", action: t("Naar lijst") });
   };
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-36 pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Weekmenu</h1>
+          <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Weekmenu")}</h1>
         </div>
         <div className="flex items-center gap-2">
-          <Link href={`/weekmenu?week=${addDays(monday, -7)}`} aria-label="Vorige week" className="grid h-11 w-11 place-items-center rounded-xl border border-border bg-card transition hover:border-primary/40 hover:text-primary">
+          <Link href={`/weekmenu?week=${addDays(monday, -7)}`} aria-label={t("Vorige week")} className="grid h-11 w-11 place-items-center rounded-xl border border-border bg-card transition hover:border-primary/40 hover:text-primary">
             <ChevronLeft className="h-5 w-5" />
           </Link>
           <Link href={thisWeek ? "#" : "/weekmenu"} className={`rounded-xl border px-4 py-2.5 text-sm font-semibold tabular-nums transition ${thisWeek ? "pointer-events-none border-transparent bg-muted" : "border-border bg-card hover:border-primary/40"}`}>
-            {weekLabel(monday)}
+            {weekLabel(monday, locale)}
           </Link>
-          <Link href={`/weekmenu?week=${addDays(monday, 7)}`} aria-label="Volgende week" className="grid h-11 w-11 place-items-center rounded-xl border border-border bg-card transition hover:border-primary/40 hover:text-primary">
+          <Link href={`/weekmenu?week=${addDays(monday, 7)}`} aria-label={t("Volgende week")} className="grid h-11 w-11 place-items-center rounded-xl border border-border bg-card transition hover:border-primary/40 hover:text-primary">
             <ChevronRight className="h-5 w-5" />
           </Link>
         </div>
@@ -132,9 +135,9 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
             <p className="text-on-panel/90">
               {entries.length === 0
                 ? recipes.some((r) => r.category !== "bakken")
-                  ? "Kies per dag wat je gaat eten, of laat de lege dagen voor je vullen. Daarna zet je alles in één keer op je lijst."
-                  : "Kies per dag wat je gaat eten. Daarna zet je alles in één keer op je boodschappenlijst."
-                : `${entries.length} ${entries.length === 1 ? "recept" : "recepten"} gepland. Alles nodig voor deze week in één tik op je lijst.`}
+                  ? t("Kies per dag wat je gaat eten, of laat de lege dagen voor je vullen. Daarna zet je alles in één keer op je lijst.")
+                  : t("Kies per dag wat je gaat eten. Daarna zet je alles in één keer op je boodschappenlijst.")
+                : t(entries.length === 1 ? "{n} recept gepland. Alles nodig voor deze week in één tik op je lijst." : "{n} recepten gepland. Alles nodig voor deze week in één tik op je lijst.", { n: entries.length })}
             </p>
             <div className="grid shrink-0 gap-2 sm:flex">
             {(openDays > 0 && (hasLastWeek || suggestions.length > 0)) && (
@@ -145,7 +148,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
                 disabled={copying}
                 className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-on-panel/30 px-3 py-2.5 text-[15px] font-semibold sm:text-base text-on-panel sm:flex-none sm:px-4 transition hover:bg-on-panel/10 disabled:opacity-60"
               >
-                <Undo2 className="h-5 w-5 shrink-0" aria-hidden="true" /> {copying ? "Bezig…" : <><span className="sm:hidden">Vorige week</span><span className="hidden sm:inline">Zelfde als vorige week</span></>}
+                <Undo2 className="h-5 w-5 shrink-0" aria-hidden="true" /> {copying ? t("Bezig…") : <><span className="sm:hidden">{t("Vorige week")}</span><span className="hidden sm:inline">{t("Zelfde als vorige week")}</span></>}
               </button>
             )}
             {suggestions.length > 0 && (
@@ -154,7 +157,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
                 disabled={filling}
                 className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-on-panel/30 px-3 py-2.5 text-[15px] font-semibold sm:text-base text-on-panel sm:flex-none sm:px-4 transition hover:bg-on-panel/10 disabled:opacity-60"
               >
-                <Wand2 className="h-5 w-5 shrink-0" aria-hidden="true" /> {filling ? "Bezig…" : suggestions.length === 1 ? "Vul lege dag" : `Vul ${suggestions.length} dagen`}
+                <Wand2 className="h-5 w-5 shrink-0" aria-hidden="true" /> {filling ? t("Bezig…") : suggestions.length === 1 ? t("Vul lege dag") : t("Vul {n} dagen", { n: suggestions.length })}
               </button>
             )}
             </div>
@@ -164,7 +167,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
               disabled={!entries.length || shopping}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-card px-4 py-2.5 font-semibold text-primary shadow-sm transition disabled:opacity-60 disabled:hover:translate-y-0"
             >
-              <ShoppingBasket className="h-5 w-5" /> {shopping ? "Bezig…" : "Zet op boodschappenlijst"}
+              <ShoppingBasket className="h-5 w-5" /> {shopping ? t("Bezig…") : t("Zet op boodschappenlijst")}
             </button>
             </div>
           </div>
@@ -181,9 +184,9 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
                 >
                   <header className="flex items-baseline justify-between gap-2 px-1.5 pb-2 pt-1 lg:flex-col lg:items-start lg:gap-1 lg:p-0 lg:pl-1">
                     <h2 className="font-semibold capitalize">
-                      {dayName(day)}
+                      {dayName(day, "long", locale)}
                     </h2>
-                    <span className={`text-sm tabular-nums ${isToday ? "rounded-full bg-primary px-2 py-0.5 font-semibold text-on-primary" : "text-muted-foreground"}`}>{isToday ? "Vandaag" : dayNumber(day)}</span>
+                    <span className={`text-sm tabular-nums ${isToday ? "rounded-full bg-primary px-2 py-0.5 font-semibold text-on-primary" : "text-muted-foreground"}`}>{isToday ? t("Vandaag") : dayNumber(day, locale)}</span>
                   </header>
                   <ul className="flex flex-1 flex-col gap-2 lg:flex-row lg:flex-wrap">
                     <AnimatePresence initial={false}>
@@ -198,7 +201,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
                     onClick={() => setPicking(day)}
                     className="mt-2 flex items-center justify-center gap-1.5 rounded-xl border-2 border-dashed lg:mt-0 lg:px-5 border-border py-2.5 text-sm font-semibold text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                   >
-                    <Plus className="h-4 w-4" /> {list.length ? "Nog een" : "Recept"}
+                    <Plus className="h-4 w-4" /> {list.length ? t("Nog een") : t("Recept")}
                   </button>
                 </section>
               );
@@ -213,6 +216,8 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
 }
 
 function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemove: () => void; onServings: (delta: number) => void }) {
+  const t = useT();
+  const locale = useLocale();
   const r = entry.recipe;
   const total = totalMinutes(r.prep_minutes, r.cook_minutes);
   const servings = entry.servings ?? r.servings;
@@ -226,7 +231,7 @@ function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemo
           <p className="line-clamp-2 pr-7 font-semibold leading-snug">{r.title}</p>
           {total && (
             <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-              <Clock className="h-3 w-3" /> {formatMinutes(total)}
+              <Clock className="h-3 w-3" /> {formatMinutes(total, locale)}
             </p>
           )}
         </div>
@@ -234,14 +239,14 @@ function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemo
       {servings ? (
         <div className="flex items-center justify-between gap-1 px-2 pb-2">
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Users className="h-3.5 w-3.5" aria-hidden="true" /> <span>Personen</span>
+            <Users className="h-3.5 w-3.5" aria-hidden="true" /> <span>{t("Personen")}</span>
           </span>
           <span className="flex items-center gap-0.5">
-            <button onClick={() => onServings(-1)} aria-label="Minder personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90">
+            <button onClick={() => onServings(-1)} aria-label={t("Minder personen")} className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90">
               <Minus className="h-3.5 w-3.5" />
             </button>
             <span className="w-6 text-center text-sm font-semibold tabular-nums">{servings}</span>
-            <button onClick={() => onServings(1)} aria-label="Meer personen" className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90">
+            <button onClick={() => onServings(1)} aria-label={t("Meer personen")} className="grid h-7 w-7 place-items-center rounded-lg bg-muted transition hover:text-primary active:scale-90">
               <Plus className="h-3.5 w-3.5" />
             </button>
           </span>
@@ -249,7 +254,7 @@ function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemo
       ) : null}
       <button
         onClick={onRemove}
-        aria-label={`${r.title} uit weekmenu halen`}
+        aria-label={t("{title} uit weekmenu halen", { title: r.title })}
         className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-card/90 text-muted-foreground shadow-sm backdrop-blur transition hover:text-destructive lg:opacity-0 lg:group-hover:opacity-100 lg:focus:opacity-100"
       >
         <X className="h-3.5 w-3.5" />
@@ -259,6 +264,8 @@ function PlannedCard({ entry, onRemove, onServings }: { entry: PlanEntry; onRemo
 }
 
 function Picker({ day, recipes, onPick, onClose }: { day: string; recipes: PickRecipe[]; onPick: (r: PickRecipe) => void; onClose: () => void }) {
+  const t = useT();
+  const locale = useLocale();
   const [q, setQ] = useState("");
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -293,25 +300,25 @@ function Picker({ day, recipes, onPick, onClose }: { day: string; recipes: PickR
         <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-border sm:hidden" />
         <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
           <h2 id="picker-title" className="font-serif text-2xl font-semibold">
-            Wat eten we op <span className="capitalize">{dayName(day)}</span>?
+            {t("Wat eten we op")} <span className="capitalize">{dayName(day, "long", locale)}</span>?
           </h2>
-          <button onClick={onClose} aria-label="Sluiten" className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted">
+          <button onClick={onClose} aria-label={t("Sluiten")} className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted">
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="px-5">
           <label className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10">
             <Search className="h-4 w-4 text-muted-foreground" />
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Zoek een recept" className="w-full bg-transparent py-3 text-[16px] outline-none" />
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Zoek een recept")} className="w-full bg-transparent py-3 text-[16px] outline-none" />
           </label>
         </div>
         <ul className="mt-3 flex-1 overflow-y-auto px-3 pb-5">
           {recipes.length === 0 ? (
             <li className="px-2 py-8 text-center text-muted-foreground">
-              Je hebt nog geen recepten. <Link href="/recepten/nieuw" className="font-semibold text-primary hover:underline">Voeg er een toe</Link>.
+              {t("Je hebt nog geen recepten.")} <Link href="/recepten/nieuw" className="font-semibold text-primary hover:underline">{t("Voeg er een toe")}</Link>.
             </li>
           ) : list.length === 0 ? (
-            <li className="px-2 py-8 text-center text-muted-foreground">Niets gevonden voor &ldquo;{q}&rdquo;.</li>
+            <li className="px-2 py-8 text-center text-muted-foreground">{t("Niets gevonden voor “{q}”.", { q })}</li>
           ) : (
             list.map((r) => {
               const total = totalMinutes(r.prep_minutes, r.cook_minutes);
@@ -324,11 +331,11 @@ function Picker({ day, recipes, onPick, onClose }: { day: string; recipes: PickR
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-1 font-semibold">{r.title}</span>
                       <span className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
-                        {r.category === "bakken" ? "Bakken" : "Koken"}
-                        {total ? <span>{formatMinutes(total)}</span> : null}
+                        {r.category === "bakken" ? t("Bakken") : t("Koken")}
+                        {total ? <span>{formatMinutes(total, locale)}</span> : null}
                       </span>
                     </span>
-                    {r.favorite && <Heart className="h-4 w-4 shrink-0 fill-destructive text-destructive" aria-label="Favoriet" />}
+                    {r.favorite && <Heart className="h-4 w-4 shrink-0 fill-destructive text-destructive" aria-label={t("Favoriet")} />}
                     <Plus className="h-5 w-5 shrink-0 text-primary" />
                   </button>
                 </li>
