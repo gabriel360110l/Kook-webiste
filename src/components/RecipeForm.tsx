@@ -207,7 +207,7 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Dat lukte niet.");
       const msg = tiktok
-        ? data.warning ?? "Video gevonden! Vul de ingrediënten en stappen aan als die nog ontbreken."
+        ? data.warning ?? data.message ?? "Video gevonden! Vul de ingrediënten en stappen aan als die nog ontbreken."
         : data.complete
           ? "Recept gevonden! Kijk alles even na en sla het op."
           : "We vonden geen volledig recept op deze pagina. Titel en foto staan erin, vul de rest zelf aan.";
@@ -226,7 +226,7 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
       <h1 className="mt-5 font-serif text-4xl font-semibold tracking-tight">{tiktok ? "TikTok-video bewaren" : "Recept van een link"}</h1>
       <p className="mt-2 max-w-xl text-lg text-muted-foreground">
         {tiktok
-          ? "Plak de link van de TikTok-video. We bewaren de video bij je recept, zodat je hem terugvindt als je gaat koken."
+          ? "Plak de link van de TikTok-video. Staat het recept in de beschrijving, dan halen we de ingrediënten en stappen eruit. De video bewaren we bij je recept."
           : "Plak de link van een recept op een andere website. Wij halen de ingrediënten, stappen en tijden voor je op."}
       </p>
       <form onSubmit={go} className="mt-8">
