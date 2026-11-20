@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronLeft, ChevronRight, Clock, Heart, Minus, Plus, Search, ShoppingBasket, Users, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Heart, Minus, Plus, Search, ShoppingBasket, Users, Wand2, X } from "lucide-react";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { RecipeImage } from "@/components/RecipeImage";
 import { useToast } from "@/components/Toast";
 import { formatMinutes, totalMinutes } from "@/lib/format";
+import { fillWeek } from "@/lib/week-fill";
 import { addDays, dayName, dayNumber, mondayOf, weekDays, weekLabel } from "@/lib/week";
 import { planRecipe, setPlanServings, shopWeek, unplan } from "./actions";
 
@@ -29,6 +30,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
   const [entries, setEntries] = useState(initial);
   const [picking, setPicking] = useState<string | null>(null);
   const [shopping, setShopping] = useState(false);
+  const [filling, setFilling] = useState(false);
   const [, startTransition] = useTransition();
   const toast = useToast();
   const days = weekDays(monday);
@@ -55,6 +57,28 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
     const next = Math.max(1, Math.min(99, (entry.servings ?? entry.recipe.servings ?? 2) + delta));
     setEntries((e) => e.map((x) => (x.id === entry.id ? { ...x, servings: next } : x)));
     if (!entry.id.startsWith("tmp-")) startTransition(() => setPlanServings(entry.id, next));
+  };
+
+  const suggestions = fillWeek(days, today, entries.map((e) => ({ day: e.day, recipeId: e.recipe.id })), recipes);
+
+  const fill = async () => {
+    if (!suggestions.length) return;
+    setFilling(true);
+    const temps: PlanEntry[] = suggestions.map((s, i) => ({ id: `tmp-fill-${Date.now()}-${i}`, day: s.day, servings: s.recipe.servings, recipe: s.recipe }));
+    setEntries((e) => [...e, ...temps]);
+    const results = await Promise.all(temps.map((t) => planRecipe(t.day, t.recipe.id, t.recipe.servings)));
+    setEntries((e) =>
+      e.flatMap((x) => {
+        const i = temps.findIndex((t) => t.id === x.id);
+        if (i < 0) return [x];
+        const id = results[i].id;
+        if (!id) return [];
+        return [{ ...x, id }];
+      }),
+    );
+    setFilling(false);
+    const ok = temps.length - results.filter((r) => !r.id).length;
+    toast({ text: ok < temps.length ? `${ok} van ${temps.length} dagen gevuld. Probeer het nog eens.` : `${ok} ${ok === 1 ? "dag" : "dagen"} gevuld. Niet goed? Haal er een weg en kies zelf.` });
   };
 
   const shop = async () => {
@@ -92,29 +116,39 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
           <div className="mt-6 flex flex-col gap-3 rounded-3xl bg-primary px-5 py-4 text-on-primary sm:flex-row sm:items-center sm:justify-between">
             <p className="text-on-primary/90">
               {entries.length === 0
-                ? "Kies per dag wat je gaat eten. Daarna zet je alles in één keer op je boodschappenlijst."
+                ? recipes.some((r) => r.category !== "bakken")
+                  ? "Kies per dag wat je gaat eten, of laat de lege dagen voor je vullen. Daarna zet je alles in één keer op je lijst."
+                  : "Kies per dag wat je gaat eten. Daarna zet je alles in één keer op je boodschappenlijst."
                 : `${entries.length} ${entries.length === 1 ? "recept" : "recepten"} gepland. Alles nodig voor deze week in één tik op je lijst.`}
             </p>
+            <div className="grid shrink-0 gap-2 sm:flex">
+            {suggestions.length > 0 && (
+              <button
+                onClick={fill}
+                disabled={filling}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-on-primary/30 px-4 py-2.5 font-semibold text-on-primary transition hover:bg-on-primary/10 disabled:opacity-60"
+              >
+                <Wand2 className="h-5 w-5" aria-hidden="true" /> {filling ? "Bezig…" : suggestions.length === 1 ? "Vul lege dag" : `Vul ${suggestions.length} lege dagen`}
+              </button>
+            )}
             <button
               onClick={shop}
               disabled={!entries.length || shopping}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-card px-4 py-2.5 font-semibold text-primary shadow-sm transition disabled:opacity-60 disabled:hover:translate-y-0"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-card px-4 py-2.5 font-semibold text-primary shadow-sm transition disabled:opacity-60 disabled:hover:translate-y-0"
             >
               <ShoppingBasket className="h-5 w-5" /> {shopping ? "Bezig…" : "Zet op boodschappenlijst"}
             </button>
+            </div>
           </div>
 
           <div className="mt-6 grid gap-3">
-            {days.map((day, di) => {
+            {days.map((day) => {
               const list = entries.filter((e) => e.day === day);
               const isToday = day === today;
               const past = day < today;
               return (
-                <motion.section
+                <section
                   key={day}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: di * 0.035, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                   className={`flex flex-col rounded-3xl border p-3 transition-colors lg:grid lg:grid-cols-[132px_1fr_auto] lg:items-center lg:gap-4 lg:p-4 ${isToday ? "border-primary/40 bg-primary/[0.04] ring-1 ring-primary/20" : "border-border bg-card"} ${past ? "opacity-75" : ""}`}
                 >
                   <header className="flex items-baseline justify-between gap-2 px-1.5 pb-2 pt-1 lg:flex-col lg:items-start lg:gap-1 lg:p-0 lg:pl-1">
@@ -138,7 +172,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
                   >
                     <Plus className="h-4 w-4" /> {list.length ? "Nog een" : "Recept"}
                   </button>
-                </motion.section>
+                </section>
               );
             })}
           </div>
