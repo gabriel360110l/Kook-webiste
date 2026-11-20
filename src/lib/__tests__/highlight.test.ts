@@ -17,6 +17,9 @@ describe("highlightStep", () => {
     expect(bold("Zout de zoutjes niet. Ook geen bloemkool.", ["bloem"])).toEqual([]);
     expect(bold("Voeg zout toe.", names)).toEqual(["zout"]);
   });
+  it("splitst 'zout en peper'", () => {
+    expect(bold("Breng op smaak met peper en zout.", ["zout en peper"])).toEqual(["peper", "zout"]);
+  });
   it("herkent ook °C", () => {
     expect(bold("Bak op 200°C of 180 °C.", [])).toEqual(["200°C", "180 °C"]);
   });

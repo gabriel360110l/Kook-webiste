@@ -8,8 +8,10 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Zoekwoorden uit de ingrediëntenlijst: "2 verse eieren" wordt "eieren", plus enkelvoud en het laatste woord. */
 export function ingredientTerms(names: string[]): string[] {
   const terms = new Set<string>();
-  for (const raw of names) {
-    const name = normalizeName(raw).replace(/[^\p{L}\s'-]/gu, " ").replace(/\s+/g, " ").trim();
+  // "zout en peper" telt als twee ingrediënten.
+  const parts = names.flatMap((n) => normalizeName(n).split(/\s+(?:en|of|&)\s+|\//));
+  for (const raw of parts) {
+    const name = raw.replace(/[^\p{L}\s'-]/gu, " ").replace(/\s+/g, " ").trim();
     if (name.length < 2) continue;
     terms.add(name);
     const words = name.split(" ");
