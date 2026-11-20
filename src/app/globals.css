@@ -155,3 +155,8 @@ textarea:focus-visible,
 select:focus-visible {
   outline: none;
 }
+
+/* De inhoud krijgt focus via "Naar de inhoud"; geen rand om de hele pagina. */
+main:focus {
+  outline: none;
+}
