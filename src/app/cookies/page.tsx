@@ -21,6 +21,7 @@ export default function CookiesPage() {
           <tr><td>taal, thema</td><td>Onthoudt je gekozen taal en of je de donkere modus aan of uit hebt gezet (cookie)</td><td>1 jaar</td></tr>
           <tr><td>kookboek-consent-v1</td><td>Onthoudt je keuze over video&apos;s (in je browser)</td><td>Tot je het wist</td></tr>
           <tr><td>ing-… / step-…</td><td>Onthoudt welke ingrediënten en stappen je hebt afgevinkt (in je browser)</td><td>Tot je het tabblad sluit</td></tr>
+          <tr><td>kookboek-timers</td><td>Houdt je lopende kooktimers bij, ook als je naar een andere pagina gaat (in je browser)</td><td>Tot de timer klaar is en je hem wegklikt</td></tr>
         </tbody>
       </table>
 

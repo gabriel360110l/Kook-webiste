@@ -53,3 +53,15 @@ export function highlightStep(text: string, names: string[]): Piece[] {
   if (last < text.length) out.push({ text: text.slice(last), bold: false });
   return out;
 }
+
+/** Welke ingrediënten (op volgorde van de lijst) in deze stap genoemd worden. */
+export function ingredientsInStep(text: string, names: string[]): number[] {
+  const out: number[] = [];
+  names.forEach((name, i) => {
+    const terms = ingredientTerms([name]);
+    if (!terms.length) return;
+    const re = new RegExp(`(?<![${LETTER}])(?:${terms.map(escape).join("|")})(?:eren|en|s|'s|n|jes|tjes|tje|e)?(?![${LETTER}])`, "iu");
+    if (re.test(text)) out.push(i);
+  });
+  return out;
+}

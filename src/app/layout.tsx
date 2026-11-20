@@ -3,6 +3,7 @@ import { SkipLink } from "@/components/SkipLink";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { CookieNotice } from "@/components/CookieNotice";
+import { TimerProvider } from "@/components/TimerProvider";
 import { I18nProvider } from "@/components/I18nProvider";
 import { getLocale, getTheme } from "@/lib/i18n-server";
 
@@ -43,7 +44,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className={`${body.variable} ${display.variable} antialiased min-h-screen`}>
         <I18nProvider locale={locale} theme={theme}>
           <SkipLink />
-          {children}
+          <TimerProvider>{children}</TimerProvider>
           <CookieNotice />
         </I18nProvider>
       </body>
