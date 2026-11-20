@@ -37,6 +37,9 @@ export function reopenConsent() {
   listeners.forEach((l) => l());
 }
 
+// Vaste waarde voor de server: een nieuw object bij elke render geeft in React een oneindige lus-waarschuwing.
+const SERVER_CONSENT: Consent = { externalMedia: false, decided: true };
+
 export function useConsent(): Consent {
   return useSyncExternalStore(
     (cb) => {
@@ -44,6 +47,6 @@ export function useConsent(): Consent {
       return () => listeners.delete(cb);
     },
     read,
-    () => ({ externalMedia: false, decided: true }),
+    () => SERVER_CONSENT,
   );
 }

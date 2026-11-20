@@ -10,6 +10,7 @@ import { formatQuantity, parseIngredientLine } from "@/lib/recipe-parser";
 import { createClient } from "@/lib/supabase/client";
 import type { Category, Ingredient, RecipeInput, SourceType } from "@/lib/types";
 import { RecipeImage } from "./RecipeImage";
+import { TranslateBar } from "./TranslateBar";
 
 type Draft = Omit<RecipeInput, "ingredients" | "steps"> & { ingredientsText: string; stepsText: string };
 
@@ -20,6 +21,14 @@ const EMPTY: Draft = {
 
 export function ingredientToLine(i: Ingredient) {
   return [formatQuantity(i.quantity), i.unit, i.name].filter(Boolean).join(" ");
+}
+
+function draftIngredients(d: Draft) {
+  return d.ingredientsText.split("\n").map((l) => l.trim()).filter(Boolean).map(parseIngredientLine);
+}
+
+function draftSteps(d: Draft) {
+  return d.stepsText.split(/\n\s*\n|\n(?=\d+[.)]\s)/).map((s) => s.replace(/^\d+[.)]\s*/, "").trim()).filter(Boolean);
 }
 
 function toDraft(r: Partial<RecipeInput>): Draft {
@@ -47,8 +56,8 @@ export function RecipeForm({ initial, id, mode, initialUrl }: { initial?: Partia
     setSaving(true);
     const input: RecipeInput = {
       ...draft,
-      ingredients: draft.ingredientsText.split("\n").map((l) => l.trim()).filter(Boolean).map(parseIngredientLine),
-      steps: draft.stepsText.split(/\n\s*\n|\n(?=\d+[.)]\s)/).map((s) => s.replace(/^\d+[.)]\s*/, "").trim()).filter(Boolean),
+      ingredients: draftIngredients(draft),
+      steps: draftSteps(draft),
     };
     const res = await saveRecipe(input, id);
     if (res.error || !res.id) {
@@ -86,6 +95,21 @@ export function RecipeForm({ initial, id, mode, initialUrl }: { initial?: Partia
                 <Sparkles className="mt-0.5 h-4 w-4 shrink-0" /> {notice}
               </motion.p>
             )}
+            <TranslateBar
+              text={[draft.title, draft.ingredientsText, draft.stepsText].join("\n")}
+              getRecipe={() => ({ title: draft.title, description: draft.description, notes: draft.notes, ingredients: draftIngredients(draft), steps: draftSteps(draft) })}
+              onTranslated={(r, note) => {
+                setDraft((d) => ({
+                  ...d,
+                  title: r.title ?? d.title,
+                  description: r.description ?? d.description,
+                  notes: r.notes ?? d.notes,
+                  ingredientsText: (r.ingredients ?? []).map(ingredientToLine).join("\n"),
+                  stepsText: (r.steps ?? []).join("\n\n"),
+                }));
+                setNotice(note);
+              }}
+            />
 
             <div className="mt-8 space-y-8">
               <Section title="Basis">
@@ -211,7 +235,8 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
         : data.complete
           ? "Recept gevonden! Kijk alles even na en sla het op."
           : "We vonden geen volledig recept op deze pagina. Titel en foto staan erin, vul de rest zelf aan.";
-      onDone({ ...data.recipe, source_type: tiktok ? "tiktok" : "link", source_url: data.recipe.source_url || url.trim() }, msg);
+      const full = data.translation?.text ? `${msg} ${data.translation.text}` : msg;
+      onDone({ ...data.recipe, source_type: tiktok ? "tiktok" : "link", source_url: data.recipe.source_url || url.trim() }, full);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Dat lukte niet.");
       setLoading(false);

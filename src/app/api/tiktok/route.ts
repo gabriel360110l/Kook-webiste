@@ -3,6 +3,8 @@ import { extractTikTokItem, normalizeTikTokUrl, pickSubtitle, resolveTikTokUrl, 
 import { parseCaption, cleanCaption } from "@/lib/caption-recipe";
 import { createClient } from "@/lib/supabase/server";
 import { parseIngredientLine } from "@/lib/recipe-parser";
+import { toDutch } from "@/lib/translator";
+import { translationNote } from "@/lib/translate";
 
 export const runtime = "nodejs";
 
@@ -46,7 +48,7 @@ export async function POST(request: Request) {
   if (transcript) notes.push(`Wat er in de video gezegd wordt:\n${transcript}`);
 
   const image = cover ? await keepThumbnail(cover, id) : "";
-  const recipe = {
+  const raw = {
     title: parsed.title || (item?.authorName ? `Recept van ${item.authorName}` : "TikTok-recept"),
     description: parsed.description,
     image_url: image,
@@ -58,6 +60,9 @@ export async function POST(request: Request) {
     ingredients: parsed.ingredients.map(parseIngredientLine),
     steps: parsed.steps,
   };
+  // Video in een andere taal? Dan vertalen we titel, ingrediënten, stappen en notities.
+  const t = await toDutch(raw);
+  const recipe = t.recipe;
 
   const n = { ingredients: recipe.ingredients.length, steps: recipe.steps.length };
   let message: string;
@@ -66,7 +71,7 @@ export async function POST(request: Request) {
   else if (transcript) message = "Het recept staat niet in de beschrijving. Wat er in de video gezegd wordt, staat bij de notities. Vul de ingrediënten en stappen aan.";
   else message = "Video gevonden, maar het recept staat niet in de beschrijving. Vul de ingrediënten en stappen zelf aan.";
 
-  return NextResponse.json({ recipe, message, found: n });
+  return NextResponse.json({ recipe, message, found: n, translation: translationNote(t) });
 }
 
 async function fetchItem(url: string): Promise<TikTokItem | null> {

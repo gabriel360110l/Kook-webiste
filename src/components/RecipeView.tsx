@@ -70,7 +70,7 @@ export function RecipeView({
   /** Mappen en "Gemaakt" (alleen bij je eigen recepten). */
   library?: LibraryHandlers;
   /** Gedeeld recept van iemand anders (via een link). */
-  shared?: { author: string; banner?: React.ReactNode };
+  shared?: { author: string; banner?: React.ReactNode; back?: { href: string; label: string } };
   /** Wordt aangeroepen als je in de kookmodus de laatste stap afrondt (bijv. voor "Gemaakt"). */
   onCookFinished?: () => void;
   /** Extra inhoud op het eindscherm van de kookmodus. */
@@ -145,7 +145,11 @@ export function RecipeView({
       {/* Kop */}
       <header className="mx-auto max-w-6xl px-5 pt-8">
         <div className="no-print flex items-center justify-between gap-3">
-          {shared ? (
+          {shared?.back ? (
+            <Link href={shared.back.href} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-primary">
+              <ArrowLeft className="h-4 w-4" /> {shared.back.label}
+            </Link>
+          ) : shared ? (
             <p className="text-sm font-semibold text-muted-foreground">Gedeeld door {shared.author}</p>
           ) : (
             <Link href={demo ? "/" : "/recepten"} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-primary">
