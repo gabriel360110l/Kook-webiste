@@ -20,6 +20,8 @@ const UNITS = [
   "kop", "kopje", "kopjes", "cup", "cups", "tbsp", "tsp", "oz", "lb",
   "snuf", "snufje", "mespunt", "teen", "teentje", "teentjes", "blik", "blikje", "pak", "pakje",
   "zakje", "stuk", "stuks", "plak", "plakken", "bos", "bosje", "takje", "takjes", "scheutje",
+  "milliliter", "milliliters", "ounce", "ounces", "tablespoon", "tablespoons", "teaspoon", "teaspoons", "pound", "pounds",
+  "handje", "handvol", "tenen", "eetlepel", "pinch",
 ];
 
 function parseNumber(token: string): number | null {

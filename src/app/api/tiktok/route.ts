@@ -1,65 +1,122 @@
 import { NextResponse } from "next/server";
-import { normalizeTikTokUrl, resolveTikTokUrl, tiktokVideoId } from "@/lib/tiktok";
+import { extractTikTokItem, normalizeTikTokUrl, pickSubtitle, resolveTikTokUrl, tiktokVideoId, vttToText, type TikTokItem } from "@/lib/tiktok";
+import { parseCaption, cleanCaption } from "@/lib/caption-recipe";
 import { createClient } from "@/lib/supabase/server";
 import { parseIngredientLine } from "@/lib/recipe-parser";
 
 export const runtime = "nodejs";
 
+const BROWSER_HEADERS = {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+  "Accept-Language": "nl-NL,nl;q=0.9,en;q=0.8",
+  Accept: "text/html,application/xhtml+xml",
+};
+
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const pasted = typeof body?.url === "string" ? normalizeTikTokUrl(body.url) : null;
   if (!pasted) return NextResponse.json({ error: "Dit is geen TikTok-link." }, { status: 400 });
-  // Links uit de TikTok-app zijn kort (vm.tiktok.com/…); die maken we eerst lang, anders werkt de video niet.
+  // Links uit de TikTok-app zijn kort (vm.tiktok.com/…); die maken we eerst lang.
   const url = await resolveTikTokUrl(pasted).catch(() => pasted);
 
+  // 1. De videopagina zelf: daar staat de volledige beschrijving in.
+  const item = await fetchItem(url);
+  // 2. Lukt dat niet, dan de officiële oEmbed (geeft soms alleen de maker en het plaatje).
+  const oembed = item ? null : await fetchOembed(url);
+
+  const id = item?.id ?? tiktokVideoId(url) ?? oembed?.id ?? null;
+  const author = item?.author || oembed?.author || url.match(/\/@([^/?#]+)/)?.[1] || "";
+  const canonical = id && author ? `https://www.tiktok.com/@${author}/video/${id}` : url;
+  const caption = item?.desc ?? oembed?.title ?? "";
+  const cover = item?.cover || oembed?.thumbnail || "";
+
+  if (!item && !oembed) {
+    return NextResponse.json({
+      recipe: { title: "TikTok-recept", source_type: "tiktok", source_url: canonical, ingredients: [], steps: [] },
+      warning: "TikTok gaf ons de video-info niet. De link is wel bewaard, vul de rest zelf aan.",
+    });
+  }
+
+  const parsed = parseCaption(caption);
+  // Staat het recept niet in de tekst? Dan helpt wat er in de video gezegd wordt.
+  const transcript = parsed.steps.length < 2 && item ? await fetchTranscript(item) : "";
+
+  const notes: string[] = [];
+  if (parsed.ingredients.length === 0 && parsed.steps.length === 0 && caption) notes.push(cleanCaption(caption));
+  if (transcript) notes.push(`Wat er in de video gezegd wordt:\n${transcript}`);
+
+  const image = cover ? await keepThumbnail(cover, id) : "";
+  const recipe = {
+    title: parsed.title || (item?.authorName ? `Recept van ${item.authorName}` : "TikTok-recept"),
+    description: parsed.description,
+    image_url: image,
+    servings: parsed.servings,
+    source_type: "tiktok",
+    source_url: canonical,
+    tiktok_author: author,
+    notes: notes.join("\n\n").slice(0, 10000),
+    ingredients: parsed.ingredients.map(parseIngredientLine),
+    steps: parsed.steps,
+  };
+
+  const n = { ingredients: recipe.ingredients.length, steps: recipe.steps.length };
+  let message: string;
+  if (n.ingredients && n.steps) message = `Gevonden: ${n.ingredients} ingrediënten en ${n.steps} stappen uit de beschrijving. Kijk ze even na.`;
+  else if (n.ingredients) message = `Gevonden: ${n.ingredients} ingrediënten. De stappen stonden niet in de beschrijving${transcript ? ", maar wat er in de video gezegd wordt staat bij de notities" : ""}.`;
+  else if (transcript) message = "Het recept staat niet in de beschrijving. Wat er in de video gezegd wordt, staat bij de notities. Vul de ingrediënten en stappen aan.";
+  else message = "Video gevonden, maar het recept staat niet in de beschrijving. Vul de ingrediënten en stappen zelf aan.";
+
+  return NextResponse.json({ recipe, message, found: n });
+}
+
+async function fetchItem(url: string): Promise<TikTokItem | null> {
   try {
-    // Officiële TikTok oEmbed: geeft titel, maker en plaatje.
-    const res = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`, {
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) throw new Error("not ok");
-    const data = (await res.json()) as {
-      title?: string;
-      author_name?: string;
-      thumbnail_url?: string;
-      html?: string;
-    };
-    const canonical = data.html?.match(/cite="([^"]+)"/)?.[1] ?? url;
-    // TikTok-plaatjes verlopen na een paar dagen. We bewaren een kopie in de eigen opslag.
-    const image = data.thumbnail_url ? await keepThumbnail(data.thumbnail_url, tiktokVideoId(canonical)) : "";
-    const caption = (data.title ?? "").trim();
-    const title = caption.split(/[\n#]/)[0].trim().slice(0, 120) || "TikTok-recept";
-
-    // Soms staat het recept in de beschrijving: regels die met een hoeveelheid beginnen zien we als ingrediënt.
-    const lines = caption.split(/\n+/).map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
-    const ingredients = lines.filter((l) => /^\d/.test(l)).map(parseIngredientLine);
-
-    return NextResponse.json({
-      recipe: {
-        title,
-        description: "",
-        image_url: image,
-        source_type: "tiktok",
-        source_url: canonical,
-        tiktok_author: data.author_name ?? "",
-        notes: caption,
-        ingredients,
-        steps: [],
-      },
-    });
+    const res = await fetch(url, { headers: BROWSER_HEADERS, redirect: "follow", signal: AbortSignal.timeout(10_000) });
+    if (!res.ok || !normalizeTikTokUrl(res.url || url)) return null;
+    const html = (await res.text()).slice(0, 3_000_000);
+    return extractTikTokItem(html);
   } catch {
-    return NextResponse.json({
-      recipe: { title: "TikTok-recept", source_type: "tiktok", source_url: url, ingredients: [], steps: [] },
-      warning: "We konden de video-info niet ophalen. De link is wel bewaard.",
-    });
+    return null;
+  }
+}
+
+async function fetchOembed(url: string) {
+  try {
+    const res = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(8_000) });
+    if (!res.ok) return null;
+    const d = (await res.json()) as { title?: string; author_unique_id?: string; author_name?: string; thumbnail_url?: string; embed_product_id?: string };
+    return { title: d.title ?? "", author: d.author_unique_id ?? "", thumbnail: d.thumbnail_url ?? "", id: d.embed_product_id ?? null };
+  } catch {
+    return null;
+  }
+}
+
+function isTikTokCdn(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" && /(\.|^)(tiktokcdn(-[a-z]+)?\.com|ibyteimg\.com|tiktok\.com)$/i.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+async function fetchTranscript(item: TikTokItem): Promise<string> {
+  const sub = pickSubtitle(item.subtitles);
+  if (!sub || !isTikTokCdn(sub.url)) return "";
+  try {
+    const res = await fetch(sub.url, { headers: { "User-Agent": BROWSER_HEADERS["User-Agent"], Referer: "https://www.tiktok.com/" }, signal: AbortSignal.timeout(8_000) });
+    if (!res.ok) return "";
+    const text = vttToText((await res.text()).slice(0, 300_000));
+    return text.length > 6000 ? `${text.slice(0, 6000)}…` : text;
+  } catch {
+    return "";
   }
 }
 
 async function keepThumbnail(src: string, videoId: string | null): Promise<string> {
   try {
-    const u = new URL(src);
-    if (u.protocol !== "https:" || !/(\.|^)(tiktokcdn(-[a-z]+)?\.com|tiktokcdn\.com|ibyteimg\.com|tiktok\.com)$/i.test(u.hostname)) return "";
-    const res = await fetch(u, { signal: AbortSignal.timeout(10_000) });
+    if (!isTikTokCdn(src)) return "";
+    const res = await fetch(src, { signal: AbortSignal.timeout(10_000) });
     const type = res.headers.get("content-type") ?? "";
     if (!res.ok || !/^image\/(jpeg|png|webp)/.test(type)) return "";
     const bytes = await res.arrayBuffer();
