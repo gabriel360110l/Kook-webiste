@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ChefHat, Clock, ExternalLink, Heart, Minus, Pencil, PlayCircle, Plus, Printer, RotateCcw, Timer, Trash2, Users } from "lucide-react";
 import { formatQuantity } from "@/lib/recipe-parser";
@@ -12,6 +12,7 @@ import { CookMode } from "./CookMode";
 import { RecipeActions, type RecipeActionHandlers } from "./RecipeActions";
 import { RecipeImage } from "./RecipeImage";
 import { TikTokEmbed } from "./TikTokEmbed";
+import { StepText } from "./StepText";
 import { TimerTray } from "./TimerTray";
 import { useTimers } from "./useTimers";
 
@@ -71,7 +72,7 @@ export function RecipeView({
   const [favorite, setFavorite] = useState(recipe.favorite);
   const [cooking, setCooking] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const { timers, now, start, remove } = useTimers();
+  const { timers, now, start, remove, togglePause } = useTimers();
   const total = totalMinutes(recipe.prep_minutes, recipe.cook_minutes);
 
   const toggle = (set: Set<number>, update: (s: Set<number>) => void, i: number) => {
@@ -81,6 +82,7 @@ export function RecipeView({
     update(next);
   };
 
+  const ingredientNames = useMemo(() => recipe.ingredients.map((i) => i.name), [recipe.ingredients]);
   const scaled = recipe.ingredients.map((i) => ({ ...i, display: formatQuantity(i.quantity, factor) }));
   const progress = recipe.steps.length ? doneSteps.size / recipe.steps.length : 0;
 
@@ -291,7 +293,7 @@ export function RecipeView({
                         </AnimatePresence>
                       </button>
                       <div className="min-w-0 flex-1 pt-1.5">
-                        <p className={`text-[17px] leading-relaxed transition-colors duration-300 sm:text-lg ${done ? "text-muted-foreground" : ""}`}>{step}</p>
+                        <StepText text={step} names={ingredientNames} className={`text-[17px] leading-relaxed transition-colors duration-300 sm:text-lg ${done ? "text-muted-foreground" : ""}`} />
                         {durations.length > 0 && (
                           <div className="no-print mt-3 flex flex-wrap gap-2">
                             {durations.map((d, j) => (
@@ -351,6 +353,7 @@ export function RecipeView({
         timers={timers}
         now={now}
         onRemove={remove}
+        onTogglePause={togglePause}
         className={cooking ? "!bottom-auto top-24 z-[80]" : ""}
         position={
           recipe.steps.length > 0
