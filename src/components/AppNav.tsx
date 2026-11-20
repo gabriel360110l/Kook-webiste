@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { BookOpen, CalendarDays, Refrigerator, ShoppingBasket } from "lucide-react";
+import { BookOpen, CalendarDays, Compass, Refrigerator, ShoppingBasket } from "lucide-react";
 import { useT } from "./I18nProvider";
 
 const ITEMS = [
   { href: "/recepten", label: "Recepten", short: "Recepten", icon: BookOpen },
+  { href: "/recepten/ontdek", label: "Ontdek", short: "Ontdek", icon: Compass },
   { href: "/recepten/in-huis", label: "Wat kan ik maken?", short: "In huis", icon: Refrigerator },
   { href: "/weekmenu", label: "Weekmenu", short: "Weekmenu", icon: CalendarDays },
   { href: "/boodschappen", label: "Boodschappen", short: "Lijst", icon: ShoppingBasket },
@@ -62,13 +63,13 @@ export function MobileTabBar({ shoppingCount }: { shoppingCount: number }) {
   const t = useT();
   return (
     <nav aria-label={t("Hoofdmenu")} className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+      <ul className="mx-auto grid max-w-md grid-cols-5">
         {ITEMS.map((i) => {
           const on = active === i.href;
           return (
             <li key={i.href}>
               <Link href={i.href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors ${on ? "text-primary" : "text-muted-foreground"}`}>
-                <span className="relative grid h-8 w-14 place-items-center">
+                <span className="relative grid h-8 w-12 place-items-center">
                   {on && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-primary/10" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                   <i.icon className="relative h-5 w-5" />
                   {i.href === "/boodschappen" && <Badge count={shoppingCount} />}

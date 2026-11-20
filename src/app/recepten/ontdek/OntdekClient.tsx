@@ -1,0 +1,165 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { motion } from "motion/react";
+import { Check, Clock, Fish, Leaf, Search, X } from "lucide-react";
+import { useT } from "@/components/I18nProvider";
+import { formatMinutes, totalMinutes } from "@/lib/format";
+import { REGIONS, type Diet, type Region } from "@/lib/ontdek";
+import { matchesSearch } from "@/lib/search";
+import type { Category } from "@/lib/types";
+
+export type OntdekItem = {
+  slug: string;
+  title: string;
+  country: string;
+  region: Region;
+  category: Category;
+  diet: Diet;
+  prep_minutes: number | null;
+  cook_minutes: number | null;
+  search: string;
+  saved: boolean;
+};
+
+type DietFilter = "alles" | "zonder-vlees" | "vega" | "vegan";
+const DIET_FILTERS: { id: DietFilter; label: string }[] = [
+  { id: "alles", label: "Alles" },
+  { id: "zonder-vlees", label: "Zonder vlees" },
+  { id: "vega", label: "Vegetarisch" },
+  { id: "vegan", label: "Veganistisch" },
+];
+
+function dietOk(d: Diet, f: DietFilter) {
+  if (f === "zonder-vlees") return d !== "vlees";
+  if (f === "vega") return d === "vega" || d === "vegan";
+  if (f === "vegan") return d === "vegan";
+  return true;
+}
+
+export function OntdekClient({ items }: { items: OntdekItem[] }) {
+  const t = useT();
+  const [query, setQuery] = useState("");
+  const [region, setRegion] = useState<Region | "alles">("alles");
+  const [diet, setDiet] = useState<DietFilter>("alles");
+  const [category, setCategory] = useState<Category | "alles">("alles");
+
+  const shown = useMemo(
+    () =>
+      items.filter(
+        (r) =>
+          (region === "alles" || r.region === region) &&
+          (category === "alles" || r.category === category) &&
+          dietOk(r.diet, diet) &&
+          (!query.trim() || matchesSearch(r.search, query.trim().toLowerCase())),
+      ),
+    [items, query, region, diet, category],
+  );
+  const groups = REGIONS.map((g) => ({ ...g, items: shown.filter((r) => r.region === g.id) })).filter((g) => g.items.length);
+
+  return (
+    <main className="mx-auto max-w-6xl px-5 pb-32 pt-10">
+      <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Ontdek")}</h1>
+      <p className="mt-3 max-w-xl text-lg text-muted-foreground">
+        {t("{n} recepten uit de hele wereld, allemaal in het Nederlands. Zie je iets lekkers? Bewaar het in je eigen kookboek.", { n: items.length })}
+      </p>
+
+      <div className="mt-8 space-y-4">
+        <div className="relative max-w-md">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("Zoek op gerecht, land of ingrediënt…")}
+            aria-label={t("Ontdek doorzoeken")}
+            className="w-full rounded-2xl border border-border bg-card py-3 pl-12 pr-10 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+          />
+          {query && (
+            <button onClick={() => setQuery("")} aria-label={t("Zoekopdracht wissen")} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted">
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+        <Chips label={t("Werelddeel")} value={region} onChange={setRegion} options={[{ id: "alles", label: t("Overal") }, ...REGIONS.map((r) => ({ id: r.id, label: t(r.label) }))]} />
+        <Chips label={t("Wat eet je?")} value={diet} onChange={setDiet} options={DIET_FILTERS.map((d) => ({ id: d.id, label: t(d.label) }))} />
+        <Chips label={t("Soort")} value={category} onChange={setCategory} options={[{ id: "alles", label: t("Alles") }, { id: "koken", label: t("Koken") }, { id: "bakken", label: t("Bakken") }]} />
+        <p aria-live="polite" className="text-sm text-muted-foreground">{shown.length === 1 ? t("1 recept") : t("{n} recepten", { n: shown.length })}</p>
+      </div>
+
+      {groups.length === 0 ? (
+        <div className="mt-14 max-w-md">
+          <p className="font-serif text-2xl">{t("Niks gevonden")}</p>
+          <p className="mt-2 text-muted-foreground">{t("Probeer een ander woord, of zet een filter terug op Alles.")}</p>
+        </div>
+      ) : (
+        <div className="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-2">
+          {groups.map((g) => (
+            <section key={g.id} aria-labelledby={`regio-${g.id}`} className="border-t-2 border-foreground pt-4">
+              <h2 id={`regio-${g.id}`} className="flex items-baseline justify-between font-serif text-2xl font-bold">
+                {t(g.label)}
+                <span className="text-sm font-normal text-muted-foreground">{g.items.length}</span>
+              </h2>
+              <ul className="mt-2">
+                {g.items.map((r) => {
+                  const total = totalMinutes(r.prep_minutes, r.cook_minutes);
+                  return (
+                    <li key={r.slug} className="border-b border-border last:border-b-0">
+                      <Link href={`/recepten/ontdek/${r.slug}`} className="group flex items-center justify-between gap-4 py-3">
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-2 font-semibold transition-colors group-hover:text-primary">
+                            {r.title}
+                            {r.saved && (
+                              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-accent" title={t("Staat in je recepten")}>
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span className="sr-only">{t("Staat in je recepten")}</span>
+                              </span>
+                            )}
+                          </span>
+                          <span className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+                            {r.country}
+                            {r.diet === "vis" && <Fish className="h-3.5 w-3.5" aria-label={t("Vis")} />}
+                            {(r.diet === "vega" || r.diet === "vegan") && <Leaf className="h-3.5 w-3.5 text-primary" aria-label={r.diet === "vegan" ? t("Veganistisch") : t("Vegetarisch")} />}
+                          </span>
+                        </span>
+                        {total && (
+                          <span className="flex shrink-0 items-center gap-1 text-sm tabular-nums text-muted-foreground">
+                            <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {formatMinutes(total)}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}
+
+function Chips<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { id: T; label: string }[] }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-2">
+      <span className="mr-1 w-full text-sm font-semibold sm:w-24">{label}</span>
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <button
+            key={o.id}
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(o.id)}
+            className={`relative rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${on ? "border-primary text-on-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}
+          >
+            {on && <motion.span layoutId={`chip-${label}`} className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+            <span className="relative">{o.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

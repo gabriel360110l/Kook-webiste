@@ -22,6 +22,7 @@ const UNITS = [
   "zakje", "stuk", "stuks", "plak", "plakken", "bos", "bosje", "takje", "takjes", "scheutje",
   "milliliter", "milliliters", "ounce", "ounces", "tablespoon", "tablespoons", "teaspoon", "teaspoons", "pound", "pounds",
   "handje", "handvol", "tenen", "eetlepel", "pinch",
+  "cm", "bosjes", "stukje", "stukjes", "sneetje", "sneetjes", "blaadje", "blaadjes", "stengel", "stengels", "krop", "kropje", "bol", "bollen", "rol", "rollen", "blikken", "pakken", "vel", "vellen",
 ];
 
 function parseNumber(token: string): number | null {

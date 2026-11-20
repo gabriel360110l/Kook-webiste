@@ -1,0 +1,24 @@
+import { titleFor } from "@/lib/i18n-server";
+import { ONTDEK } from "@/lib/ontdek";
+import { listRecipes } from "@/lib/recipes";
+import { OntdekClient, type OntdekItem } from "./OntdekClient";
+
+export const generateMetadata = titleFor("Ontdek");
+
+export default async function OntdekPage() {
+  const own = await listRecipes().catch(() => []);
+  const saved = new Set(own.map((r) => r.title.trim().toLowerCase()));
+  const items: OntdekItem[] = ONTDEK.map((r) => ({
+    slug: r.slug,
+    title: r.title,
+    country: r.country,
+    region: r.region,
+    category: r.category,
+    diet: r.diet,
+    prep_minutes: r.prep_minutes,
+    cook_minutes: r.cook_minutes,
+    search: [r.title, r.country, r.description, ...r.ingredients.map((i) => i.name)].join(" "),
+    saved: saved.has(r.title.toLowerCase()),
+  }));
+  return <OntdekClient items={items} />;
+}
