@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export type Timer = { id: number; label: string; total: number; endsAt: number; done: boolean };
+/** pausedLeft: resterende milliseconden zolang de timer op pauze staat, anders null. */
+export type Timer = { id: number; label: string; total: number; endsAt: number; done: boolean; pausedLeft: number | null };
 
 function beep() {
   try {
@@ -31,14 +32,14 @@ export function useTimers() {
   const nextId = useRef(1);
 
   useEffect(() => {
-    if (!timers.some((t) => !t.done)) return;
+    if (!timers.some((t) => !t.done && t.pausedLeft === null)) return;
     const i = setInterval(() => {
       const n = Date.now();
       setNow(n);
       setTimers((ts) => {
         let rang = false;
         const next = ts.map((t) => {
-          if (!t.done && t.endsAt <= n) {
+          if (!t.done && t.pausedLeft === null && t.endsAt <= n) {
             rang = true;
             return { ...t, done: true };
           }
@@ -53,9 +54,21 @@ export function useTimers() {
 
   const start = useCallback((label: string, seconds: number) => {
     setNow(Date.now());
-    setTimers((ts) => [...ts, { id: nextId.current++, label, total: seconds, endsAt: Date.now() + seconds * 1000, done: false }]);
+    setTimers((ts) => [...ts, { id: nextId.current++, label, total: seconds, endsAt: Date.now() + seconds * 1000, done: false, pausedLeft: null }]);
   }, []);
   const remove = useCallback((id: number) => setTimers((ts) => ts.filter((t) => t.id !== id)), []);
 
-  return { timers, now, start, remove };
+  /** Pauzeer of hervat een timer. */
+  const togglePause = useCallback((id: number) => {
+    const n = Date.now();
+    setNow(n);
+    setTimers((ts) =>
+      ts.map((t) => {
+        if (t.id !== id || t.done) return t;
+        return t.pausedLeft === null ? { ...t, pausedLeft: Math.max(0, t.endsAt - n) } : { ...t, endsAt: n + t.pausedLeft, pausedLeft: null };
+      }),
+    );
+  }, []);
+
+  return { timers, now, start, remove, togglePause };
 }

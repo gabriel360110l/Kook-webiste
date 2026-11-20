@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, ListChecks, Sun, Timer, X } from "lucide-react";
 import { findDurations } from "@/lib/timers";
+import { StepText } from "./StepText";
 import type { Ingredient } from "@/lib/types";
 import type { ViewRecipe } from "./RecipeView";
 
@@ -78,6 +79,7 @@ export function CookMode({
     return () => document.removeEventListener("keydown", k);
   }, [onClose, steps.length]);
 
+  const ingredientNames = useMemo(() => ingredients.map((i) => i.name), [ingredients]);
   const step = steps[index];
   const durations = findDurations(step);
   const isLast = index === steps.length - 1;
@@ -137,7 +139,7 @@ export function CookMode({
             className="mx-auto w-full max-w-3xl"
           >
             <p className="font-serif text-xl text-butter">Stap {index + 1} van {steps.length}</p>
-            <p className="mt-4 text-3xl font-medium leading-snug sm:text-4xl md:text-5xl md:leading-tight">{step}</p>
+            <StepText text={step} names={ingredientNames} className="mt-4 text-3xl font-medium leading-snug sm:text-4xl md:text-5xl md:leading-tight [&_strong]:text-butter" />
             {durations.length > 0 && (
               <div className="mt-8 flex flex-wrap gap-3">
                 {durations.map((d, j) => (
