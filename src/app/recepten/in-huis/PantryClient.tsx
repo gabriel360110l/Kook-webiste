@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Check, Clock, Plus, ShoppingBasket, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Check, Clock, Plus, ShoppingBasket, X } from "lucide-react";
 import { RecipeImage } from "@/components/RecipeImage";
 import { useToast } from "@/components/Toast";
 import { formatMinutes, totalMinutes } from "@/lib/format";
@@ -167,10 +167,9 @@ export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
       </section>
 
       {have.length === 0 ? (
-        <div className="mt-12 text-center text-muted-foreground">
-          <Sparkles className="mx-auto h-8 w-8 text-secondary" />
-          <p className="mt-3">Begin met een paar dingen uit je koelkast.</p>
-        </div>
+        <p className="mt-10 max-w-md text-muted-foreground">
+          Begin met een paar dingen uit je koelkast of kastje. Wij laten zien welke recepten je ermee kunt maken, en wat je nog mist.
+        </p>
       ) : results.length === 0 ? (
         <div className="mt-12 text-center">
           <p className="font-serif text-2xl">Nog geen recept dat past</p>

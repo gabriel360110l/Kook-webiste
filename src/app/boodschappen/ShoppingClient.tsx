@@ -248,18 +248,15 @@ function Row({ item, onToggle, onRemove }: { item: ShoppingItem; onToggle: () =>
 
 function Empty() {
   return (
-    <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-8 rounded-[32px] border-2 border-dashed border-border bg-card/60 px-6 py-12 text-center">
-      <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-secondary/10 text-secondary">
-        <ShoppingBasket className="h-8 w-8" />
-      </span>
-      <h2 className="mt-4 font-serif text-3xl font-semibold">Je lijst is leeg</h2>
-      <p className="mx-auto mt-2 max-w-sm text-muted-foreground">Typ hierboven wat je nodig hebt, of zet met één tik alle ingrediënten van een recept op je lijst.</p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
+    <section className="mt-10 max-w-xl border-t-2 border-foreground pt-6">
+      <h2 className="font-serif text-3xl font-bold">Je lijst is leeg.</h2>
+      <p className="mt-2 text-muted-foreground">Typ hierboven wat je nodig hebt. Of zet in één tik alle ingrediënten van een recept of van je hele weekmenu op je lijst.</p>
+      <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/recepten" className="rounded-xl bg-primary px-5 py-3 font-semibold text-on-primary transition hover:bg-primary-hover">Naar mijn recepten</Link>
         <Link href="/weekmenu" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 font-semibold transition hover:bg-muted">
-          <CalendarDays className="h-4 w-4" /> Weekmenu
+          <CalendarDays className="h-4 w-4" aria-hidden="true" /> Naar weekmenu
         </Link>
       </div>
-    </motion.section>
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ImagePlus, Link2, Loader2, Sparkles, Trash2, Video } from "lucide-react";
 import Link from "next/link";
@@ -31,7 +31,7 @@ function toDraft(r: Partial<RecipeInput>): Draft {
   } as Draft;
 }
 
-export function RecipeForm({ initial, id, mode }: { initial?: Partial<RecipeInput>; id?: string; mode: SourceType }) {
+export function RecipeForm({ initial, id, mode, initialUrl }: { initial?: Partial<RecipeInput>; id?: string; mode: SourceType; initialUrl?: string }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(initial ? toDraft(initial) : { ...EMPTY, source_type: mode });
   const [stage, setStage] = useState<"import" | "form">(id || mode === "zelf" ? "form" : "import");
@@ -69,6 +69,7 @@ export function RecipeForm({ initial, id, mode }: { initial?: Partial<RecipeInpu
           <motion.div key="import" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
             <ImportStep
               mode={mode}
+              initialUrl={initialUrl}
               onDone={(r, msg) => {
                 setDraft(toDraft({ ...r, servings: r.servings ?? 4 }));
                 setNotice(msg);
@@ -172,14 +173,28 @@ export function RecipeForm({ initial, id, mode }: { initial?: Partial<RecipeInpu
   );
 }
 
-function ImportStep({ mode, onDone, onSkip }: { mode: SourceType; onDone: (r: Partial<RecipeInput>, msg: string) => void; onSkip: () => void }) {
-  const [url, setUrl] = useState("");
+function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; initialUrl?: string; onDone: (r: Partial<RecipeInput>, msg: string) => void; onSkip: () => void }) {
+  const [url, setUrl] = useState(initialUrl ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const tiktok = mode === "tiktok";
+  const started = useRef(false);
 
-  async function go(e: React.FormEvent) {
+  // Kwam je hier met een link (bijv. vanuit je lege kookboek)? Dan meteen ophalen.
+  useEffect(() => {
+    if (initialUrl && !started.current) {
+      started.current = true;
+      void run();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function go(e: React.FormEvent) {
     e.preventDefault();
+    void run();
+  }
+
+  async function run() {
     setError("");
     if (!url.trim()) return setError("Plak eerst een link.");
     setLoading(true);
