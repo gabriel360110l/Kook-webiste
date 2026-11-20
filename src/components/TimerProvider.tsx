@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { restoreTimers, tabTitle, type Timer } from "@/lib/timers";
+import { useT } from "./I18nProvider";
 import { TimerContext, type NotifyState, type TimerApi } from "./useTimers";
 import { TimerTray } from "./TimerTray";
 
@@ -101,6 +102,7 @@ function notifySupport(): NotifyState {
 
 export function TimerProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const tr = useT();
   const [timers, setTimers] = useState<Timer[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [loaded, setLoaded] = useState(false);
@@ -141,7 +143,7 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     (t: Timer) => {
       if (notifySupport() !== "granted" || document.visibilityState === "visible") return;
       try {
-        const n = new Notification("Timer klaar", { body: t.recipe ? `${t.label} (${t.recipe.title})` : t.label, tag: `timer-${t.id}`, requireInteraction: true });
+        const n = new Notification(tr("Timer klaar"), { body: t.recipe ? `${t.label} (${t.recipe.title})` : t.label, tag: `timer-${t.id}`, requireInteraction: true });
         n.onclick = () => {
           window.focus();
           if (t.recipe) router.push(t.recipe.href);
@@ -151,7 +153,7 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
         /* telefoons zonder meldingen voor websites */
       }
     },
-    [router],
+    [router, tr],
   );
 
   /** Kijk welke timers af zijn gelopen. */

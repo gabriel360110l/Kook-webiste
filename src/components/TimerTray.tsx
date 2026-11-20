@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Bell, BellRing, Pause, Play, X } from "lucide-react";
 import { formatClock, secondsLeft } from "@/lib/timers";
+import { useT } from "./I18nProvider";
 import { useTimers } from "./useTimers";
 
 export const DEFAULT_TRAY = "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-5";
@@ -13,6 +14,7 @@ export const DEFAULT_TRAY = "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] m
 export function TimerTray({ position = DEFAULT_TRAY }: { position?: string }) {
   const { timers, now, remove, togglePause, notify, askNotify } = useTimers();
   const path = usePathname();
+  const tr = useT();
   const anyRunning = timers.some((t) => !t.done);
   return (
     <div className={`no-print pointer-events-none fixed ${position} left-4 z-[60] flex flex-col gap-2 sm:left-5`} aria-live="polite">
@@ -36,7 +38,7 @@ export function TimerTray({ position = DEFAULT_TRAY }: { position?: string }) {
                 {t.done ? <BellRing className="h-5 w-5" /> : <span className={`text-xl font-semibold tabular-nums ${paused ? "text-muted-foreground" : ""}`}>{formatClock(left)}</span>}
               </span>
               <span className="relative min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{t.done ? `Klaar: ${t.label}` : paused ? "Gepauzeerd" : t.label}</span>
+                <span className="block truncate text-sm font-medium">{t.done ? tr("Klaar: {label}", { label: t.label }) : paused ? tr("Gepauzeerd") : t.label}</span>
                 {elsewhere && (
                   <Link href={t.recipe!.href} className={`block truncate text-xs underline-offset-2 hover:underline ${t.done ? "text-on-destructive/85" : "text-muted-foreground"}`}>
                     {t.recipe!.title}
@@ -46,14 +48,14 @@ export function TimerTray({ position = DEFAULT_TRAY }: { position?: string }) {
               {!t.done && (
                 <button
                   onClick={() => togglePause(t.id)}
-                  aria-label={paused ? "Timer verder laten lopen" : "Timer pauzeren"}
+                  aria-label={paused ? tr("Timer verder laten lopen") : tr("Timer pauzeren")}
                   aria-pressed={paused}
                   className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/15 text-accent hover:bg-accent/25"
                 >
                   {paused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
                 </button>
               )}
-              <button onClick={() => remove(t.id)} aria-label={t.done ? "Wekker uitzetten" : "Timer stoppen"} className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-foreground/10">
+              <button onClick={() => remove(t.id)} aria-label={t.done ? tr("Wekker uitzetten") : tr("Timer stoppen")} className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-foreground/10">
                 <X className="h-4 w-4" />
               </button>
             </motion.div>
@@ -69,7 +71,7 @@ export function TimerTray({ position = DEFAULT_TRAY }: { position?: string }) {
             onClick={askNotify}
             className="pointer-events-auto flex w-[17rem] items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-left text-xs font-semibold text-muted-foreground shadow-md transition hover:text-foreground"
           >
-            <Bell className="h-4 w-4 shrink-0 text-accent" /> Ook een melding als je in een ander tabblad zit
+            <Bell className="h-4 w-4 shrink-0 text-accent" /> {tr("Ook een melding als je in een ander tabblad zit")}
           </motion.button>
         )}
       </AnimatePresence>
