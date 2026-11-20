@@ -149,7 +149,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
               return (
                 <section
                   key={day}
-                  className={`flex flex-col rounded-3xl border p-3 transition-colors lg:grid lg:grid-cols-[132px_1fr_auto] lg:items-center lg:gap-4 lg:p-4 ${isToday ? "border-primary/40 bg-primary/[0.04] ring-1 ring-primary/20" : "border-border bg-card"} ${past ? "opacity-75" : ""}`}
+                  className={`flex flex-col rounded-3xl border p-3 transition-colors lg:grid lg:grid-cols-[132px_1fr_auto] lg:items-center lg:gap-4 lg:p-4 ${isToday ? "border-primary/40 bg-primary/[0.04] ring-1 ring-primary/20" : "border-border bg-card"} ${past ? "[&_img]:opacity-60 [&_img]:grayscale-[40%]" : ""}`}
                 >
                   <header className="flex items-baseline justify-between gap-2 px-1.5 pb-2 pt-1 lg:flex-col lg:items-start lg:gap-1 lg:p-0 lg:pl-1">
                     <h2 className="font-semibold capitalize">

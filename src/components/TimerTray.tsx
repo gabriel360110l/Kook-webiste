@@ -19,7 +19,7 @@ export function TimerTray({ timers, now, onRemove, className = "", position = "b
               initial={{ opacity: 0, x: -30, scale: 0.9 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: -30, scale: 0.9 }}
-              className={`pointer-events-auto relative flex w-60 items-center gap-3 overflow-hidden rounded-2xl border p-3 pr-2 shadow-xl ${t.done ? "animate-pulse border-destructive/40 bg-destructive text-white" : "border-border bg-card"}`}
+              className={`pointer-events-auto relative flex w-60 items-center gap-3 overflow-hidden rounded-2xl border p-3 pr-2 shadow-xl ${t.done ? "animate-pulse border-destructive/40 bg-destructive text-on-destructive" : "border-border bg-card"}`}
             >
               {!t.done && <span className="absolute inset-y-0 left-0 bg-accent/10 transition-[width] duration-300" style={{ width: `${pct}%` }} />}
               <span className="relative">

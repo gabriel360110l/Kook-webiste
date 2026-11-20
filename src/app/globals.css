@@ -19,6 +19,7 @@
   --ink-deep: #17201b;
   --on-ink: #eef1ea;
   --on-accent: #ffffff;
+  --on-destructive: #ffffff;
   --panel: #2e5b3c;
   --on-panel: #ffffff;
   /* Vaste kleur voor de kookmodus, die altijd donker is. */
@@ -45,7 +46,8 @@
     --muted: #242b26;
     --muted-foreground: #a3ada6;
     --border: #303932;
-    --destructive: #c9443a;
+    --destructive: #ef7266;
+    --on-destructive: #1f0a07;
     --bake: #3d3416;
     --on-bake: #f0d68a;
     --ink-deep: #0a0e0c;
@@ -72,6 +74,7 @@
   --color-ink-deep: var(--ink-deep);
   --color-on-ink: var(--on-ink);
   --color-on-accent: var(--on-accent);
+  --color-on-destructive: var(--on-destructive);
   --color-panel: var(--panel);
   --color-on-panel: var(--on-panel);
   --color-butter: var(--butter);
