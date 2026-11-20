@@ -1,8 +1,9 @@
+import { titleFor } from "@/lib/i18n-server";
 import { ONTDEK } from "@/lib/ontdek";
 import { listRecipes } from "@/lib/recipes";
 import { OntdekClient, type OntdekItem } from "./OntdekClient";
 
-export const metadata = { title: "Ontdek — Kookboek" };
+export const generateMetadata = titleFor("Ontdek");
 
 export default async function OntdekPage() {
   const own = await listRecipes().catch(() => []);

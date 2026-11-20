@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Check, Clock, Fish, Leaf, Search, X } from "lucide-react";
+import { useT } from "@/components/I18nProvider";
 import { formatMinutes, totalMinutes } from "@/lib/format";
 import { REGIONS, type Diet, type Region } from "@/lib/ontdek";
 import { matchesSearch } from "@/lib/search";
@@ -38,6 +39,7 @@ function dietOk(d: Diet, f: DietFilter) {
 }
 
 export function OntdekClient({ items }: { items: OntdekItem[] }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState<Region | "alles">("alles");
   const [diet, setDiet] = useState<DietFilter>("alles");
@@ -58,9 +60,9 @@ export function OntdekClient({ items }: { items: OntdekItem[] }) {
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-32 pt-10">
-      <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">Ontdek</h1>
+      <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Ontdek")}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">
-        {items.length} recepten uit de hele wereld, allemaal in het Nederlands. Zie je iets lekkers? Bewaar het in je eigen kookboek.
+        {t("{n} recepten uit de hele wereld, allemaal in het Nederlands. Zie je iets lekkers? Bewaar het in je eigen kookboek.", { n: items.length })}
       </p>
 
       <div className="mt-8 space-y-4">
@@ -70,33 +72,33 @@ export function OntdekClient({ items }: { items: OntdekItem[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Zoek op gerecht, land of ingrediënt…"
-            aria-label="Ontdek doorzoeken"
+            placeholder={t("Zoek op gerecht, land of ingrediënt…")}
+            aria-label={t("Ontdek doorzoeken")}
             className="w-full rounded-2xl border border-border bg-card py-3 pl-12 pr-10 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
           />
           {query && (
-            <button onClick={() => setQuery("")} aria-label="Zoekopdracht wissen" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted">
+            <button onClick={() => setQuery("")} aria-label={t("Zoekopdracht wissen")} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted">
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
-        <Chips label="Werelddeel" value={region} onChange={setRegion} options={[{ id: "alles", label: "Overal" }, ...REGIONS]} />
-        <Chips label="Wat eet je?" value={diet} onChange={setDiet} options={DIET_FILTERS} />
-        <Chips label="Soort" value={category} onChange={setCategory} options={[{ id: "alles", label: "Alles" }, { id: "koken", label: "Koken" }, { id: "bakken", label: "Bakken" }]} />
-        <p aria-live="polite" className="text-sm text-muted-foreground">{shown.length === 1 ? "1 recept" : `${shown.length} recepten`}</p>
+        <Chips label={t("Werelddeel")} value={region} onChange={setRegion} options={[{ id: "alles", label: t("Overal") }, ...REGIONS.map((r) => ({ id: r.id, label: t(r.label) }))]} />
+        <Chips label={t("Wat eet je?")} value={diet} onChange={setDiet} options={DIET_FILTERS.map((d) => ({ id: d.id, label: t(d.label) }))} />
+        <Chips label={t("Soort")} value={category} onChange={setCategory} options={[{ id: "alles", label: t("Alles") }, { id: "koken", label: t("Koken") }, { id: "bakken", label: t("Bakken") }]} />
+        <p aria-live="polite" className="text-sm text-muted-foreground">{shown.length === 1 ? t("1 recept") : t("{n} recepten", { n: shown.length })}</p>
       </div>
 
       {groups.length === 0 ? (
         <div className="mt-14 max-w-md">
-          <p className="font-serif text-2xl">Niks gevonden</p>
-          <p className="mt-2 text-muted-foreground">Probeer een ander woord, of zet een filter terug op Alles.</p>
+          <p className="font-serif text-2xl">{t("Niks gevonden")}</p>
+          <p className="mt-2 text-muted-foreground">{t("Probeer een ander woord, of zet een filter terug op Alles.")}</p>
         </div>
       ) : (
         <div className="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-2">
           {groups.map((g) => (
             <section key={g.id} aria-labelledby={`regio-${g.id}`} className="border-t-2 border-foreground pt-4">
               <h2 id={`regio-${g.id}`} className="flex items-baseline justify-between font-serif text-2xl font-bold">
-                {g.label}
+                {t(g.label)}
                 <span className="text-sm font-normal text-muted-foreground">{g.items.length}</span>
               </h2>
               <ul className="mt-2">
@@ -109,16 +111,16 @@ export function OntdekClient({ items }: { items: OntdekItem[] }) {
                           <span className="flex items-center gap-2 font-semibold transition-colors group-hover:text-primary">
                             {r.title}
                             {r.saved && (
-                              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-accent" title="Staat in je recepten">
+                              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-accent" title={t("Staat in je recepten")}>
                                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span className="sr-only">Staat in je recepten</span>
+                                <span className="sr-only">{t("Staat in je recepten")}</span>
                               </span>
                             )}
                           </span>
                           <span className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
                             {r.country}
-                            {r.diet === "vis" && <Fish className="h-3.5 w-3.5" aria-label="Vis" />}
-                            {(r.diet === "vega" || r.diet === "vegan") && <Leaf className="h-3.5 w-3.5 text-primary" aria-label={r.diet === "vegan" ? "Veganistisch" : "Vegetarisch"} />}
+                            {r.diet === "vis" && <Fish className="h-3.5 w-3.5" aria-label={t("Vis")} />}
+                            {(r.diet === "vega" || r.diet === "vegan") && <Leaf className="h-3.5 w-3.5 text-primary" aria-label={r.diet === "vegan" ? t("Veganistisch") : t("Vegetarisch")} />}
                           </span>
                         </span>
                         {total && (

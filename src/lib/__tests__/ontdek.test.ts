@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { filterOntdek, getOntdek, ONTDEK, parseOntdek } from "../ontdek";
 import { detectLanguage, recipeText } from "../translate";
+import { matchesPantry, normalizeName, STAPLES } from "../shopping";
 
 describe("Ontdek-recepten", () => {
   it("zijn er 100, 25 per werelddeel", () => {
@@ -62,5 +63,22 @@ describe("filterOntdek", () => {
     expect(filterOntdek(ONTDEK, { query: "crepes" }).map((r) => r.slug)).toEqual(["crepes"]);
     expect(filterOntdek(ONTDEK, { query: "japan" }).length).toBeGreaterThanOrEqual(3);
     expect(filterOntdek(ONTDEK, { query: "kikkererwten", region: "midden-oosten" }).length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe("Wat kan ik maken? met Ontdek", () => {
+  const fits = (have: string[]) =>
+    ONTDEK.map((r) => {
+      const needed = r.ingredients.map((i) => i.name).filter((n) => !STAPLES.test(normalizeName(n)));
+      return { slug: r.slug, missing: needed.filter((n) => !have.some((h) => matchesPantry(n, h))).length, got: needed.filter((n) => have.some((h) => matchesPantry(n, h))).length };
+    }).filter((r) => r.got > 0);
+  it("vindt recepten bij wat je in huis hebt", () => {
+    const res = fits(["kip", "rijst", "ui", "knoflook"]);
+    expect(res.length).toBeGreaterThan(10);
+    expect(res.map((r) => r.slug)).toContain("nasi-goreng");
+  });
+  it("zout en peper tellen als altijd in huis", () => {
+    const zout = getOntdek("crepes")!.ingredients.find((i) => /zout/.test(i.name))!;
+    expect(STAPLES.test(normalizeName(zout.name))).toBe(true);
   });
 });

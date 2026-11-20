@@ -183,7 +183,7 @@ Hartige taart met spek, ei, room en kaas.
 - 200 ml kookroom
 - 100 ml melk
 - 100 g geraspte gruyère
-- snufje nootmuskaat
+- 1 snufje nootmuskaat
 1. Verwarm de oven voor op 200 °C.
 2. Bekleed een quichevorm met het kruimeldeeg en prik er met een vork gaatjes in. Bak het deeg 10 minuten voor.
 3. Bak de spekjes in een droge pan 5 minuten knapperig.
@@ -197,7 +197,7 @@ Flinterdunne pannenkoekjes. Lekker met suiker en citroen of met jam.
 - 3 eieren
 - 500 ml melk
 - 2 el suiker
-- snufje zout
+- 1 snufje zout
 - 30 g boter, gesmolten
 1. Meng de bloem met de suiker en het zout. Maak een kuiltje en klop de eieren erin.
 2. Voeg al kloppend beetje bij beetje de melk toe tot een glad, dun beslag. Roer de gesmolten boter erdoor.

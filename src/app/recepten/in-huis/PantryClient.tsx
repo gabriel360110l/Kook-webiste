@@ -12,6 +12,9 @@ import { addToShopping } from "../../boodschappen/actions";
 
 type PantryRecipe = {
   id: string;
+  href: string;
+  /** Recept uit Ontdek (niet in je eigen kookboek). */
+  ontdek?: boolean;
   title: string;
   image_url: string;
   category: string;
@@ -26,6 +29,8 @@ export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
   const [have, setHave] = useState<string[]>([]);
   const [text, setText] = useState("");
   const [staples, setStaples] = useState(true);
+  const [withOntdek, setWithOntdek] = useState(true);
+  const pool = useMemo(() => (withOntdek ? recipes : recipes.filter((r) => !r.ontdek)), [recipes, withOntdek]);
   const [added, setAdded] = useState<Set<string>>(new Set());
   const toast = useToast();
 
@@ -57,7 +62,7 @@ export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
   // Snelle keuzes: wat het vaakst in je eigen recepten voorkomt.
   const suggestions = useMemo(() => {
     const count = new Map<string, number>();
-    for (const r of recipes)
+    for (const r of pool)
       for (const i of new Set(r.ingredients.map(normalizeName))) {
         if (!i || i.length > 18 || STAPLES.test(i)) continue;
         count.set(i, (count.get(i) ?? 0) + 1);
@@ -67,11 +72,11 @@ export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
       .map(([n]) => n)
       .filter((n) => !have.some((h) => matchesPantry(n, h)))
       .slice(0, 12);
-  }, [recipes, have]);
+  }, [pool, have]);
 
   const results = useMemo(() => {
     if (!have.length) return [];
-    return recipes
+    return pool
       .map((r) => {
         const needed = r.ingredients.filter((i) => i.trim() && !(staples && STAPLES.test(normalizeName(i))));
         const got = needed.filter((i) => have.some((h) => matchesPantry(i, h)));
@@ -79,12 +84,13 @@ export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
         return { ...r, needed, got, missing };
       })
       .filter((r) => r.got.length > 0)
-      .sort((a, b) => a.missing.length - b.missing.length || b.got.length - a.got.length);
-  }, [recipes, have, staples]);
+      .sort((a, b) => a.missing.length - b.missing.length || b.got.length - a.got.length || Number(!!a.ontdek) - Number(!!b.ontdek))
+      .slice(0, 40);
+  }, [pool, have, staples]);
 
   const shopMissing = async (r: (typeof results)[number]) => {
     setAdded((s) => new Set(s).add(r.id));
-    const res = await addToShopping(r.missing.map((name) => ({ name, quantity: null, unit: "", recipe_id: r.id, recipe_title: r.title })));
+    const res = await addToShopping(r.missing.map((name) => ({ name, quantity: null, unit: "", recipe_id: r.ontdek ? undefined : r.id, recipe_title: r.title })));
     if (res.error) {
       toast({ text: res.error });
       setAdded((s) => {
@@ -164,6 +170,10 @@ export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
           <input type="checkbox" checked={staples} onChange={(e) => setStaples(e.target.checked)} className="h-5 w-5 accent-[var(--primary)]" />
           Zout, peper, olie, boter, suiker en bloem heb ik altijd
         </label>
+        <label className="mt-3 flex cursor-pointer items-center gap-3 text-sm">
+          <input type="checkbox" checked={withOntdek} onChange={(e) => setWithOntdek(e.target.checked)} className="h-5 w-5 accent-[var(--primary)]" />
+          Zoek ook in de recepten uit Ontdek
+        </label>
       </section>
 
       {have.length === 0 ? (
@@ -192,12 +202,13 @@ export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
                   transition={{ delay: Math.min(idx * 0.04, 0.3), type: "spring", stiffness: 380, damping: 32 }}
                   className={`overflow-hidden rounded-3xl border bg-card ${all ? "border-accent/40 ring-1 ring-accent/20" : "border-border"}`}
                 >
-                  <Link href={`/recepten/${r.id}`} className="flex gap-4 p-4">
+                  <Link href={r.href} className="flex gap-4 p-4">
                     <span className="h-20 w-24 shrink-0 overflow-hidden rounded-2xl">
                       <RecipeImage src={r.image_url} title={r.title} category={r.category} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 font-serif text-lg font-semibold leading-snug">{r.title}</span>
+                      {r.ontdek && <span className="mt-1 block text-xs font-semibold text-muted-foreground">Uit Ontdek</span>}
                       {total && (
                         <span className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                           <Clock className="h-3.5 w-3.5" /> {formatMinutes(total)}

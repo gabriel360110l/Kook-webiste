@@ -444,7 +444,7 @@ Zoete kleefrijst met kokosmelk en verse mango. Het klassieke Thaise toetje.
 - 250 g kleefrijst
 - 1 blik kokosmelk (400 ml)
 - 75 g suiker
-- snufje zout
+- 1 snufje zout
 - 2 rijpe mango's
 - 1 el sesamzaad
 1. Week de kleefrijst minstens 1 uur in koud water. Stoom hem daarna 25 minuten gaar.

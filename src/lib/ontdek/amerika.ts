@@ -41,7 +41,7 @@ Dikke, luchtige pannenkoekjes. Met boter en ahornsiroop.
 - 250 g bloem
 - 2 tl bakpoeder
 - 2 el suiker
-- snufje zout
+- 1 snufje zout
 - 2 eieren
 - 300 ml melk
 - 40 g boter, gesmolten
@@ -117,7 +117,7 @@ Smeuïg van binnen, met een krokant korstje bovenop.
 - 3 eieren
 - 100 g bloem
 - 30 g cacaopoeder
-- snufje zout
+- 1 snufje zout
 1. Verwarm de oven voor op 180 °C. Bekleed een bakvorm van 20 x 20 cm met bakpapier.
 2. Smelt de pure chocolade met de boter au bain-marie of in de magnetron. Laat iets afkoelen.
 3. Klop de eieren met de suiker 3 minuten luchtig. Roer de chocolade erdoor.

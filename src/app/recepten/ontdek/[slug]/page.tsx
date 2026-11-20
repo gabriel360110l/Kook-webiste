@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RecipeView, type ViewRecipe } from "@/components/RecipeView";
+import { getT } from "@/lib/i18n-server";
 import { getOntdek } from "@/lib/ontdek";
 import { createClient } from "@/lib/supabase/server";
 import { OntdekBanner } from "./OntdekBanner";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const r = getOntdek((await params).slug);
-  return { title: r ? `${r.title} — Ontdek — Kookboek` : "Recept niet gevonden — Kookboek" };
+  return { title: r ? `${r.title} — Kookboek` : "Kookboek" };
 }
 
 export default async function OntdekRecipePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const t = await getT();
   const r = getOntdek(slug);
   if (!r) notFound();
 
@@ -40,7 +42,7 @@ export default async function OntdekRecipePage({ params }: { params: Promise<{ s
     <RecipeView
       recipe={recipe}
       hasTabBar
-      shared={{ author: "Kookboek", back: { href: "/recepten/ontdek", label: "Ontdek" }, banner: <OntdekBanner slug={r.slug} country={r.country} savedId={own?.id ?? null} /> }}
+      shared={{ author: "Kookboek", back: { href: "/recepten/ontdek", label: t("Ontdek") }, banner: <OntdekBanner slug={r.slug} country={r.country} savedId={own?.id ?? null} /> }}
     />
   );
 }
