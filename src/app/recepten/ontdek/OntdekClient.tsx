@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { Check, Clock, Fish, Leaf, Search, X } from "lucide-react";
+import { Clock, Fish, Heart, Leaf, Search, X } from "lucide-react";
+import { setFavorite } from "../actions";
+import { saveOntdekRecipe } from "./actions";
 import { useT } from "@/components/I18nProvider";
 import { RecipeImage } from "@/components/RecipeImage";
 import { formatMinutes, totalMinutes } from "@/lib/format";
@@ -22,6 +24,8 @@ export type OntdekItem = {
   cook_minutes: number | null;
   search: string;
   saved: boolean;
+  savedId: string | null;
+  favorite: boolean;
   image: string;
 };
 
@@ -107,7 +111,8 @@ export function OntdekClient({ items }: { items: OntdekItem[] }) {
                 {g.items.map((r) => {
                   const total = totalMinutes(r.prep_minutes, r.cook_minutes);
                   return (
-                    <li key={r.slug}>
+                    <li key={r.slug} className="relative">
+                      <HeartButton item={r} />
                       <Link
                         href={`/recepten/ontdek/${r.slug}`}
                         className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-300 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10"
@@ -116,12 +121,6 @@ export function OntdekClient({ items }: { items: OntdekItem[] }) {
                           <span className="block h-full w-full transition-transform duration-700 group-hover:scale-[1.05]">
                             <RecipeImage src={r.image} title={r.title} category={r.category} />
                           </span>
-                          {r.saved && (
-                            <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-card/95 text-accent shadow" title={t("Staat in je recepten")}>
-                              <Check className="h-4 w-4" aria-hidden="true" />
-                              <span className="sr-only">{t("Staat in je recepten")}</span>
-                            </span>
-                          )}
                         </span>
                         <span className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
                           <span className="line-clamp-2 text-[15px] font-semibold leading-snug transition-colors group-hover:text-primary sm:text-base">{r.title}</span>
@@ -171,5 +170,47 @@ function Chips<T extends string>({ label, value, onChange, options }: { label: s
         );
       })}
     </div>
+  );
+}
+
+/** Hartje op de kaart: bewaart het recept als favoriet in je eigen kookboek, zonder het te openen. */
+function HeartButton({ item }: { item: OntdekItem }) {
+  const t = useT();
+  const [id, setId] = useState(item.savedId);
+  const [fav, setFav] = useState(item.favorite);
+  const [busy, setBusy] = useState(false);
+  async function toggle() {
+    if (busy) return;
+    setBusy(true);
+    const next = !fav;
+    setFav(next);
+    try {
+      let recipeId = id;
+      if (!recipeId) {
+        const res = await saveOntdekRecipe(item.slug);
+        if (!res.id) throw new Error(res.error);
+        recipeId = res.id;
+        setId(recipeId);
+      }
+      await setFavorite(recipeId, next);
+    } catch {
+      setFav(!next);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.85 }}
+      onClick={toggle}
+      aria-pressed={fav}
+      aria-label={fav ? t("{title} uit favorieten halen", { title: item.title }) : t("{title} bewaren als favoriet", { title: item.title })}
+      className={`absolute right-2 top-2 z-10 grid h-10 w-10 place-items-center rounded-full bg-card/95 shadow transition hover:scale-105 ${fav ? "text-destructive" : "text-muted-foreground hover:text-destructive"}`}
+    >
+      <motion.span key={String(fav)} initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>
+        <Heart className={`h-5 w-5 ${fav ? "fill-current" : ""}`} />
+      </motion.span>
+    </motion.button>
   );
 }

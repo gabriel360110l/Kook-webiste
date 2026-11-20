@@ -7,7 +7,7 @@ export const generateMetadata = titleFor("Ontdek");
 
 export default async function OntdekPage() {
   const own = await listRecipes().catch(() => []);
-  const saved = new Set(own.map((r) => r.title.trim().toLowerCase()));
+  const saved = new Map(own.map((r) => [r.title.trim().toLowerCase(), r]));
   const items: OntdekItem[] = ONTDEK.map((r) => ({
     slug: r.slug,
     title: r.title,
@@ -20,6 +20,8 @@ export default async function OntdekPage() {
     image: r.photo?.src ?? "",
     search: [r.title, r.country, r.description, ...r.ingredients.map((i) => i.name)].join(" "),
     saved: saved.has(r.title.toLowerCase()),
+    savedId: saved.get(r.title.toLowerCase())?.id ?? null,
+    favorite: saved.get(r.title.toLowerCase())?.favorite ?? false,
   }));
   return <OntdekClient items={items} />;
 }
