@@ -107,10 +107,10 @@ export function CookMode({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setShowIng(true)} className="flex items-center gap-2 rounded-xl bg-background/10 px-3.5 py-2.5 text-sm font-semibold transition hover:bg-background/20">
+          <button onClick={() => setShowIng(true)} className="flex items-center gap-2 rounded-xl bg-on-ink/10 px-3.5 py-2.5 text-sm font-semibold transition hover:bg-on-ink/20">
             <ListChecks className="h-4 w-4" /> <span className="hidden sm:inline">Ingrediënten</span>
           </button>
-          <button onClick={onClose} aria-label="Kookmodus sluiten" className="grid h-11 w-11 place-items-center rounded-xl bg-background/10 transition hover:bg-background/20">
+          <button onClick={onClose} aria-label="Kookmodus sluiten" className="grid h-11 w-11 place-items-center rounded-xl bg-on-ink/10 transition hover:bg-on-ink/20">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -119,7 +119,7 @@ export function CookMode({
       {/* voortgang */}
       <div className="flex gap-1.5 px-5">
         {steps.map((_, i) => (
-          <button key={i} onClick={() => go(i)} aria-label={`Ga naar stap ${i + 1}`} className="h-1.5 flex-1 overflow-hidden rounded-full bg-background/15">
+          <button key={i} onClick={() => go(i)} aria-label={`Ga naar stap ${i + 1}`} className="h-1.5 flex-1 overflow-hidden rounded-full bg-on-ink/15">
             <motion.span className="block h-full bg-butter" initial={false} animate={{ width: i < index ? "100%" : i === index ? "50%" : "0%" }} />
           </button>
         ))}
@@ -156,7 +156,7 @@ export function CookMode({
       </div>
 
       <div className="flex items-center gap-3 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
-        <button onClick={() => go(index - 1)} disabled={index === 0} className="flex h-16 items-center gap-2 rounded-2xl bg-background/10 px-5 text-lg font-semibold transition hover:bg-background/20 disabled:opacity-30">
+        <button onClick={() => go(index - 1)} disabled={index === 0} className="flex h-16 items-center gap-2 rounded-2xl bg-on-ink/10 px-5 text-lg font-semibold transition hover:bg-on-ink/20 disabled:opacity-30">
           <ChevronLeft className="h-6 w-6" /> <span className="hidden sm:inline">Vorige</span>
         </button>
         <button
