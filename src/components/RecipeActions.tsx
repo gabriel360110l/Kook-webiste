@@ -17,7 +17,7 @@ export interface RecipeActionHandlers {
 }
 
 /** De knoppen onder een recept: op de lijst, in het weekmenu, delen. */
-export function RecipeActions({ title, ingredientCount, handlers }: { title: string; ingredientCount: number; handlers: RecipeActionHandlers }) {
+export function RecipeActions({ title, ingredientCount, handlers, extra }: { title: string; ingredientCount: number; handlers: RecipeActionHandlers; extra?: (pill: string) => React.ReactNode }) {
   const toast = useToast();
   const [listBusy, setListBusy] = useState(false);
   const [listDone, setListDone] = useState(false);
@@ -36,7 +36,7 @@ export function RecipeActions({ title, ingredientCount, handlers }: { title: str
 
   return (
     <>
-      <div className="no-print mt-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+      <div className={`no-print mt-4 grid gap-2 sm:flex sm:flex-wrap ${ingredientCount > 0 && extra ? "grid-cols-2" : "grid-cols-3"}`}>
         {ingredientCount > 0 && (
           <button onClick={addToList} disabled={listBusy} className={`${pill} ${listDone ? "border-accent/40 text-accent" : ""}`}>
             <motion.span key={listDone ? "done" : "add"} initial={{ scale: 0.4, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 500, damping: 18 }} className="inline-flex">
@@ -51,6 +51,7 @@ export function RecipeActions({ title, ingredientCount, handlers }: { title: str
         <button onClick={() => setDialog("share")} className={pill}>
           <Share2 className="h-4 w-4" /> Delen
         </button>
+        {extra?.(pill)}
       </div>
 
       <AnimatePresence>

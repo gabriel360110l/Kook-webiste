@@ -9,7 +9,7 @@ export async function GET() {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 });
 
-  const [{ data: profile }, { data: recipes }, { data: shopping }, { data: plan }] = await Promise.all([
+  const [{ data: profile }, { data: recipes }, { data: shopping }, { data: plan }, { data: folders }] = await Promise.all([
     supabase.from("profiles").select("display_name, created_at").eq("id", user.id).maybeSingle(),
     supabase
       .from("recipes")
@@ -17,6 +17,7 @@ export async function GET() {
       .order("created_at"),
     supabase.from("shopping_items").select("name, quantity, unit, aisle, checked, recipe_title, created_at").order("created_at"),
     supabase.from("meal_plan").select("day, servings, recipe_id, created_at").order("day"),
+    supabase.from("collections").select("name, created_at, collection_recipes(recipe_id, added_at)").order("created_at"),
   ]);
 
   const body = {
@@ -25,6 +26,7 @@ export async function GET() {
     recipes: recipes ?? [],
     shopping_list: shopping ?? [],
     meal_plan: plan ?? [],
+    folders: folders ?? [],
   };
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {

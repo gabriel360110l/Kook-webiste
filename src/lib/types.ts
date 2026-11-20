@@ -29,4 +29,7 @@ export interface Recipe extends Omit<RecipeInput, "ingredients" | "steps"> {
   favorite: boolean;
   created_at: string;
   share_token?: string | null;
+  /** Hoe vaak je dit hebt gemaakt (alleen als je het zelf aanvinkt). */
+  cooked_count?: number;
+  last_cooked_at?: string | null;
 }
