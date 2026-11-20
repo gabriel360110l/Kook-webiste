@@ -121,8 +121,21 @@ export function CookMode({
       {/* voortgang */}
       <div className="flex gap-1.5 px-5">
         {steps.map((_, i) => (
-          <button key={i} onClick={() => go(i)} aria-label={`Ga naar stap ${i + 1}`} className="h-1.5 flex-1 overflow-hidden rounded-full bg-on-ink/15">
-            <motion.span className="block h-full bg-butter" initial={false} animate={{ width: i < index ? "100%" : i === index ? "50%" : "0%" }} />
+          <button
+            key={i}
+            onClick={() => go(i)}
+            aria-label={`Ga naar stap ${i + 1}`}
+            aria-current={i === index ? "step" : undefined}
+            className="group flex-1 py-2"
+          >
+            <span className="block h-1.5 overflow-hidden rounded-full bg-on-ink/15 transition-colors group-hover:bg-on-ink/25">
+              <motion.span
+                className="block h-full origin-left bg-butter"
+                initial={false}
+                animate={{ scaleX: i <= index ? 1 : 0 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </span>
           </button>
         ))}
       </div>
