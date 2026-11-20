@@ -51,22 +51,20 @@ export default async function WelcomePage() {
 
         {/* Drie manieren */}
         <section className="mx-auto max-w-6xl px-5 py-24">
-          <Reveal className="text-center">
+          <Reveal>
             <h2 className="font-serif text-4xl font-semibold tracking-tight">Drie manieren om een recept toe te voegen</h2>
-            <p className="mx-auto mt-3 max-w-xl text-lg text-muted-foreground">Druk op de plus-knop en kies wat je hebt.</p>
+            <p className="mt-3 max-w-xl text-lg text-muted-foreground">Druk op de plus-knop en kies wat je hebt.</p>
           </Reveal>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+          <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
             {[
               { icon: ChefHat, title: "Zelf schrijven", text: "Typ je eigen recept of dat van je oma. Eén ingrediënt per regel, klaar." },
               { icon: Link2, title: "Plak een link", text: "Van Allerhande, Leukerecepten of een andere site. Wij vullen alles voor je in." },
               { icon: Video, title: "TikTok-video", text: "Bewaar de video bij je recept, zodat je hem terugvindt als je gaat koken." },
             ].map((f, i) => (
               <Reveal key={f.title} delay={i * 0.08}>
-                <div className="h-full rounded-3xl border border-border bg-card p-7">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary">
-                    <f.icon className="h-6 w-6" />
-                  </span>
-                  <h3 className="mt-5 text-xl font-semibold">{f.title}</h3>
+                <div className="h-full border-t-2 border-foreground pt-5">
+                  <f.icon className="h-6 w-6 text-primary" />
+                  <h3 className="mt-4 font-serif text-2xl font-bold">{f.title}</h3>
                   <p className="mt-2 leading-relaxed text-muted-foreground">{f.text}</p>
                 </div>
               </Reveal>
@@ -111,15 +109,15 @@ export default async function WelcomePage() {
                 Ingrediënten en stappen staan meteen bovenaan. Grote letters, stappen die je afvinkt en timers met één tik. Zet je telefoon tegen de broodtrommel en ga.
               </p>
             </Reveal>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-8">
               {[
                 { icon: Users, t: "Porties", d: "Van 4 naar 6 personen, alles rekent mee" },
                 { icon: Timer, t: "Timers", d: "Tik op '10 minuten' in een stap" },
                 { icon: Search, t: "Zoeken", d: "Vind op naam of ingrediënt" },
                 { icon: Sun, t: "Scherm blijft aan", d: "Ook met deeg aan je handen" },
-              ].map((x, i) => (
-                <Reveal key={x.t} delay={i * 0.06} className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.08] text-bake"><x.icon className="h-5 w-5" /></span>
+              ].map((x) => (
+                <Reveal key={x.t} className="border-t border-on-ink/20 pt-4">
+                  <x.icon className="h-5 w-5 text-bake" />
                   <p className="mt-3 font-semibold">{x.t}</p>
                   <p className="mt-1 text-sm text-on-ink/60">{x.d}</p>
                 </Reveal>

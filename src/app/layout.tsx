@@ -4,7 +4,7 @@ import "./globals.css";
 import { CookieNotice } from "@/components/CookieNotice";
 
 // Bricolage Grotesque: eigenwijze, smalle koppen. Atkinson Hyperlegible Next: tekst die je op armlengte in de keuken nog leest.
-const body = Atkinson_Hyperlegible_Next({ variable: "--font-body", subsets: ["latin"], display: "swap" });
+const body = Atkinson_Hyperlegible_Next({ variable: "--font-body", subsets: ["latin"], display: "swap", adjustFontFallback: false });
 const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], axes: ["opsz", "wdth"], display: "swap" });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
