@@ -1,6 +1,7 @@
+import { titleFor } from "@/lib/i18n-server";
 import { RecipeForm } from "@/components/RecipeForm";
 
-export const metadata = { title: "Nieuw recept — Kookboek" };
+export const generateMetadata = titleFor("Nieuw recept");
 
 export default async function NewRecipePage({ searchParams }: { searchParams: Promise<{ bron?: string; url?: string }> }) {
   const { bron, url } = await searchParams;

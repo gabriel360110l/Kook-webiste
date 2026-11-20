@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { parseIngredientLine } from "@/lib/recipe-parser";
 import { toDutch } from "@/lib/translator";
 import { translationNote } from "@/lib/translate";
+import { getLocale } from "@/lib/i18n-server";
+import { makeT } from "@/lib/i18n";
 
 export const runtime = "nodejs";
 
@@ -15,9 +17,11 @@ const BROWSER_HEADERS = {
 };
 
 export async function POST(request: Request) {
+  const locale = await getLocale();
+  const tr = makeT(locale);
   const body = await request.json().catch(() => null);
   const pasted = typeof body?.url === "string" ? normalizeTikTokUrl(body.url) : null;
-  if (!pasted) return NextResponse.json({ error: "Dit is geen TikTok-link." }, { status: 400 });
+  if (!pasted) return NextResponse.json({ error: tr("Dit is geen TikTok-link.") }, { status: 400 });
   // Links uit de TikTok-app zijn kort (vm.tiktok.com/…); die maken we eerst lang.
   const url = await resolveTikTokUrl(pasted).catch(() => pasted);
 
@@ -34,8 +38,8 @@ export async function POST(request: Request) {
 
   if (!item && !oembed) {
     return NextResponse.json({
-      recipe: { title: "TikTok-recept", source_type: "tiktok", source_url: canonical, ingredients: [], steps: [] },
-      warning: "TikTok gaf ons de video-info niet. De link is wel bewaard, vul de rest zelf aan.",
+      recipe: { title: tr("TikTok-recept"), source_type: "tiktok", source_url: canonical, ingredients: [], steps: [] },
+      warning: tr("TikTok gaf ons de video-info niet. De link is wel bewaard, vul de rest zelf aan."),
     });
   }
 
@@ -45,11 +49,11 @@ export async function POST(request: Request) {
 
   const notes: string[] = [];
   if (parsed.ingredients.length === 0 && parsed.steps.length === 0 && caption) notes.push(cleanCaption(caption));
-  if (transcript) notes.push(`Wat er in de video gezegd wordt:\n${transcript}`);
+  if (transcript) notes.push(`${tr("Wat er in de video gezegd wordt:")}\n${transcript}`);
 
   const image = cover ? await keepThumbnail(cover, id) : "";
   const raw = {
-    title: parsed.title || (item?.authorName ? `Recept van ${item.authorName}` : "TikTok-recept"),
+    title: parsed.title || (item?.authorName ? tr("Recept van {name}", { name: item.authorName }) : tr("TikTok-recept")),
     description: parsed.description,
     image_url: image,
     servings: parsed.servings,
@@ -61,17 +65,17 @@ export async function POST(request: Request) {
     steps: parsed.steps,
   };
   // Video in een andere taal? Dan vertalen we titel, ingrediënten, stappen en notities.
-  const t = await toDutch(raw);
+  const t = locale === "en" ? { recipe: raw, from: null } : await toDutch(raw);
   const recipe = t.recipe;
 
   const n = { ingredients: recipe.ingredients.length, steps: recipe.steps.length };
   let message: string;
-  if (n.ingredients && n.steps) message = `Gevonden: ${n.ingredients} ingrediënten en ${n.steps} stappen uit de beschrijving. Kijk ze even na.`;
-  else if (n.ingredients) message = `Gevonden: ${n.ingredients} ingrediënten. De stappen stonden niet in de beschrijving${transcript ? ", maar wat er in de video gezegd wordt staat bij de notities" : ""}.`;
-  else if (transcript) message = "Het recept staat niet in de beschrijving. Wat er in de video gezegd wordt, staat bij de notities. Vul de ingrediënten en stappen aan.";
-  else message = "Video gevonden, maar het recept staat niet in de beschrijving. Vul de ingrediënten en stappen zelf aan.";
+  if (n.ingredients && n.steps) message = tr("Gevonden: {i} ingrediënten en {s} stappen uit de beschrijving. Kijk ze even na.", { i: n.ingredients, s: n.steps });
+  else if (n.ingredients) message = transcript ? tr("Gevonden: {i} ingrediënten. De stappen stonden niet in de beschrijving, maar wat er in de video gezegd wordt staat bij de notities.", { i: n.ingredients }) : tr("Gevonden: {i} ingrediënten. De stappen stonden niet in de beschrijving.", { i: n.ingredients });
+  else if (transcript) message = tr("Het recept staat niet in de beschrijving. Wat er in de video gezegd wordt, staat bij de notities. Vul de ingrediënten en stappen aan.");
+  else message = tr("Video gevonden, maar het recept staat niet in de beschrijving. Vul de ingrediënten en stappen zelf aan.");
 
-  return NextResponse.json({ recipe, message, found: n, translation: translationNote(t) });
+  return NextResponse.json({ recipe, message, found: n, translation: translationNote(t, tr) });
 }
 
 async function fetchItem(url: string): Promise<TikTokItem | null> {
