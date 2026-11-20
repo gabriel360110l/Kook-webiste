@@ -113,8 +113,8 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
         <DatabaseNotice />
       ) : (
         <>
-          <div className="mt-6 flex flex-col gap-3 rounded-3xl bg-primary px-5 py-4 text-on-primary sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-on-primary/90">
+          <div className="mt-6 flex flex-col gap-3 rounded-3xl bg-panel px-5 py-4 text-on-panel sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-on-panel/90">
               {entries.length === 0
                 ? recipes.some((r) => r.category !== "bakken")
                   ? "Kies per dag wat je gaat eten, of laat de lege dagen voor je vullen. Daarna zet je alles in één keer op je lijst."
@@ -126,7 +126,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
               <button
                 onClick={fill}
                 disabled={filling}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-on-primary/30 px-4 py-2.5 font-semibold text-on-primary transition hover:bg-on-primary/10 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-on-panel/30 px-4 py-2.5 font-semibold text-on-panel transition hover:bg-on-panel/10 disabled:opacity-60"
               >
                 <Wand2 className="h-5 w-5" aria-hidden="true" /> {filling ? "Bezig…" : suggestions.length === 1 ? "Vul lege dag" : `Vul ${suggestions.length} lege dagen`}
               </button>
@@ -250,7 +250,7 @@ function Picker({ day, recipes, onPick, onClose }: { day: string; recipes: PickR
   }, [q, recipes]);
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-foreground/40 backdrop-blur-sm sm:items-center sm:p-5" onClick={onClose}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] flex items-end justify-center bg-ink-deep/40 backdrop-blur-sm sm:items-center sm:p-5" onClick={onClose}>
       <motion.div
         role="dialog"
         aria-modal="true"

@@ -226,7 +226,7 @@ function Row({ item, onToggle, onRemove }: { item: ShoppingItem; onToggle: () =>
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors duration-200 ${item.checked ? "border-accent bg-accent" : "border-border bg-card group-hover:border-primary/40"}`}
           >
-            <motion.svg viewBox="0 0 12 12" className="h-3.5 w-3.5 text-white">
+            <motion.svg viewBox="0 0 12 12" className="h-3.5 w-3.5 text-on-accent">
               <motion.path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ pathLength: item.checked ? 1 : 0 }} transition={{ duration: 0.2 }} />
             </motion.svg>
           </motion.span>

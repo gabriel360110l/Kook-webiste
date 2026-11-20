@@ -278,7 +278,7 @@ export function RecipeView({
                         onClick={() => toggle(doneSteps, setDoneSteps, i)}
                         aria-pressed={done}
                         aria-label={done ? `Stap ${i + 1} niet klaar` : `Stap ${i + 1} klaar`}
-                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-bold tabular-nums transition-all duration-300 ${done ? "bg-accent text-white" : "bg-primary/10 text-primary group-hover:bg-primary/15"}`}
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-bold tabular-nums transition-all duration-300 ${done ? "bg-accent text-on-accent" : "bg-primary/10 text-primary group-hover:bg-primary/15"}`}
                       >
                         <AnimatePresence mode="wait" initial={false}>
                           {done ? (
@@ -298,7 +298,7 @@ export function RecipeView({
                               <button
                                 key={j}
                                 onClick={() => start(`Stap ${i + 1}: ${d.label}`, d.seconds)}
-                                className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-sm font-semibold text-accent transition hover:bg-accent hover:text-white active:scale-95"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-sm font-semibold text-accent transition hover:bg-accent hover:text-on-accent active:scale-95"
                               >
                                 <Timer className="h-4 w-4" /> Timer {d.label}
                               </button>
@@ -312,9 +312,9 @@ export function RecipeView({
               </ol>
             )}
             {recipe.steps.length > 0 && doneSteps.size === recipe.steps.length && (
-              <motion.div initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="no-print mt-6 rounded-3xl bg-accent px-6 py-5 text-center text-white">
+              <motion.div initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="no-print mt-6 rounded-3xl bg-accent px-6 py-5 text-center text-on-accent">
                 <p className="font-serif text-2xl font-semibold">Eet smakelijk!</p>
-                <p className="mt-1 text-white/80">Alle stappen zijn klaar.</p>
+                <p className="mt-1 text-on-accent/80">Alle stappen zijn klaar.</p>
               </motion.div>
             )}
           </section>
@@ -329,8 +329,8 @@ export function RecipeView({
           )}
 
           {recipe.notes && (
-            <section className="rounded-3xl border border-dashed border-secondary/40 bg-secondary/5 p-6">
-              <h2 className="text-lg font-semibold text-secondary">Notities</h2>
+            <section className="rounded-3xl bg-bake/60 p-6">
+              <h2 className="text-lg font-semibold font-serif text-on-bake">Notities</h2>
               <p className="mt-2 whitespace-pre-line leading-relaxed">{recipe.notes}</p>
             </section>
           )}
@@ -410,7 +410,7 @@ function Meta({ label, value, strong }: { label: string; value: string; strong?:
 function Check({ on }: { on: boolean }) {
   return (
     <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 transition-colors duration-200 ${on ? "border-accent bg-accent" : "border-border bg-card"}`}>
-      <motion.svg viewBox="0 0 12 12" className="h-3.5 w-3.5 text-white">
+      <motion.svg viewBox="0 0 12 12" className="h-3.5 w-3.5 text-on-accent">
         <motion.path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ pathLength: on ? 1 : 0 }} transition={{ duration: 0.2 }} />
       </motion.svg>
     </span>
@@ -425,7 +425,7 @@ export function ConfirmDialog({ title, text, confirm, onCancel, onConfirm }: { t
     return () => document.removeEventListener("keydown", k);
   }, [onCancel]);
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] grid place-items-center bg-foreground/40 p-5 backdrop-blur-sm" onClick={onCancel}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] grid place-items-center bg-ink-deep/40 p-5 backdrop-blur-sm" onClick={onCancel}>
       <motion.div
         role="alertdialog"
         aria-modal="true"
