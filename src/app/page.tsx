@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, ChefHat, Link2, Search, Sun, Timer, Users, Video } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, ChefHat, Link2, Refrigerator, ShoppingBasket, Sun, Timer, Users, Video } from "lucide-react";
 import { HeroCard } from "@/components/HeroCard";
 import { HeroTitle } from "@/components/HeroTitle";
 import { PublicHeader } from "@/components/PublicHeader";
@@ -113,11 +113,13 @@ export default async function WelcomePage() {
               {[
                 { icon: Users, t: "Porties", d: "Van 4 naar 6 personen, alles rekent mee" },
                 { icon: Timer, t: "Timers", d: "Tik op '10 minuten' in een stap" },
-                { icon: Search, t: "Zoeken", d: "Vind op naam of ingrediënt" },
                 { icon: Sun, t: "Scherm blijft aan", d: "Ook met deeg aan je handen" },
+                { icon: CalendarDays, t: "Weekmenu", d: "Plan je week, of laat lege dagen vullen" },
+                { icon: ShoppingBasket, t: "Boodschappen", d: "Alles op één lijst, gesorteerd per schap" },
+                { icon: Refrigerator, t: "Wat kan ik maken?", d: "Typ wat je in huis hebt, zie wat past" },
               ].map((x) => (
                 <Reveal key={x.t} className="border-t border-on-ink/20 pt-4">
-                  <x.icon className="h-5 w-5 text-bake" />
+                  <x.icon className="h-5 w-5 text-butter" aria-hidden="true" />
                   <p className="mt-3 font-semibold">{x.t}</p>
                   <p className="mt-1 text-sm text-on-ink/60">{x.d}</p>
                 </Reveal>
