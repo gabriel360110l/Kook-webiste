@@ -1,19 +1,23 @@
 @import "tailwindcss";
 
-/* Kleuren uit de UI/UX Pro Max skill: "Recipe & Cooking App" (terracotta + fris groen + crème) */
+/* Palet "keukenkruiden": papier, inkt, basilicum en tomaat. Zie project-notities over het ontwerp. */
 :root {
-  --background: #fffbeb;
-  --foreground: #1f1a17;
+  --background: #f4f5f0;
+  --foreground: #1b211e;
   --card: #ffffff;
-  --primary: #9a3412;
-  --primary-hover: #7c2d12;
+  --primary: #2e5b3c;
+  --primary-hover: #234a30;
   --on-primary: #ffffff;
-  --secondary: #c2410c;
-  --accent: #059669;
-  --muted: #f8f2f0;
-  --muted-foreground: #6b5b51;
-  --border: #ebdcd4;
-  --destructive: #dc2626;
+  --secondary: #c8432b;
+  --accent: #3f7a4f;
+  --muted: #eaece5;
+  --muted-foreground: #58615b;
+  --border: #dce0d6;
+  --destructive: #c62828;
+  --bake: #f6e3a8;
+  --on-bake: #6f5210;
+  --ink-deep: #17201b;
+  --on-ink: #eef1ea;
 }
 
 @theme inline {
@@ -29,6 +33,10 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-bake: var(--bake);
+  --color-on-bake: var(--on-bake);
+  --color-ink-deep: var(--ink-deep);
+  --color-on-ink: var(--on-ink);
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
 }
@@ -37,7 +45,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 16.5px;
+  font-size: 17px;
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
   font-variant-numeric: tabular-nums;
@@ -48,6 +56,10 @@ body {
 }
 
 @theme {
+  /* Hoeken naar rangorde: grote vlakken iets ronder dan knoppen, nergens "pillen-soep". */
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.25rem;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
@@ -55,8 +67,8 @@ body {
 @layer base {
   /* Koppen: zachte Fraunces, nette regelverdeling */
   .font-serif {
-    font-variation-settings: "SOFT" 100;
-    letter-spacing: -0.015em;
+    font-variation-settings: "wdth" 84;
+    letter-spacing: -0.02em;
   }
   h1, h2, h3 {
     text-wrap: balance;

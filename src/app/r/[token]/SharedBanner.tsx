@@ -35,7 +35,7 @@ export function SharedBanner({ token, loggedIn, author }: { token: string; logge
             setError(res.error ?? "Dat lukte niet.");
           }
         }}
-        className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary shadow-lg shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-primary-hover disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-on-primary shadow-lg shadow-primary/20 transition hover:bg-primary-hover disabled:opacity-60"
       >
         <BookmarkPlus className="h-5 w-5" /> {busy ? "Bezig…" : "Bewaar in mijn kookboek"}
       </button>

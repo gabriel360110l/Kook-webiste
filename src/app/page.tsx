@@ -29,7 +29,7 @@ export default async function WelcomePage() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href={user ? "/recepten" : "/registreren"}
-                  className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-7 py-4 text-base font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-xl active:translate-y-0"
+                  className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-7 py-4 text-base font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:bg-primary-hover hover:shadow-xl"
                 >
                   {user ? "Naar mijn recepten" : "Maak gratis een account"}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -42,7 +42,7 @@ export default async function WelcomePage() {
                 </Link>
               </div>
               <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-                <Check className="h-4 w-4 text-accent" /> Gratis · Geen reclame · Je gegevens blijven van jou
+                <Check className="h-4 w-4 text-accent" /> Gratis, zonder reclame. Je gegevens blijven van jou.
               </p>
             </Reveal>
             <HeroCard />
@@ -82,19 +82,19 @@ export default async function WelcomePage() {
           </Reveal>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {[
-              { src: "/images/appeltaart.jpg", t: "Oma's appeltaart", m: "Bakken · 1 u 40 min" },
-              { src: "/images/shakshuka.jpg", t: "Shakshuka", m: "Koken · 30 min" },
-              { src: "/images/bananenbrood.jpg", t: "Bananenbrood", m: "Bakken · 1 u 10 min" },
-              { src: "/images/pasta.jpg", t: "Romige tomatenpasta", m: "Koken · 25 min" },
+              { src: "/images/appeltaart.jpg", t: "Oma's appeltaart", m: "Bakken", d: "1 u 40 min" },
+              { src: "/images/shakshuka.jpg", t: "Shakshuka", m: "Koken", d: "30 min" },
+              { src: "/images/bananenbrood.jpg", t: "Bananenbrood", m: "Bakken", d: "1 u 10 min" },
+              { src: "/images/pasta.jpg", t: "Romige tomatenpasta", m: "Koken", d: "25 min" },
             ].map((p, i) => (
               <Reveal key={p.t} delay={i * 0.08} >
-                <figure className="group overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-primary/10">
+                <figure className="overflow-hidden rounded-3xl border border-border bg-card">
                   <div className="aspect-[4/5] overflow-hidden">
-                    <img src={p.src} alt={p.t} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                    <img src={p.src} alt={p.t} loading="lazy" className="h-full w-full object-cover" />
                   </div>
                   <figcaption className="p-4">
                     <p className="font-serif text-lg font-semibold leading-tight">{p.t}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{p.m}</p>
+                    <p className="mt-1 flex gap-3 text-sm text-muted-foreground"><span>{p.m}</span><span>{p.d}</span></p>
                   </figcaption>
                 </figure>
               </Reveal>
@@ -103,11 +103,11 @@ export default async function WelcomePage() {
         </section>
 
         {/* Koken */}
-        <section className="bg-[#22150f] text-[#fbf3e8]">
+        <section className="bg-ink-deep text-on-ink">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-2 md:items-center">
             <Reveal>
               <h2 className="font-serif text-4xl font-semibold tracking-tight">Geen reclame. Geen levensverhaal. Alleen het recept.</h2>
-              <p className="mt-4 text-lg leading-relaxed text-[#fbf3e8]/70">
+              <p className="mt-4 text-lg leading-relaxed text-on-ink/70">
                 Ingrediënten en stappen staan meteen bovenaan. Grote letters, stappen die je afvinkt en timers met één tik. Zet je telefoon tegen de broodtrommel en ga.
               </p>
             </Reveal>
@@ -119,9 +119,9 @@ export default async function WelcomePage() {
                 { icon: Sun, t: "Scherm blijft aan", d: "Ook met deeg aan je handen" },
               ].map((x, i) => (
                 <Reveal key={x.t} delay={i * 0.06} className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.08] text-[#fbbf8c]"><x.icon className="h-5 w-5" /></span>
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.08] text-bake"><x.icon className="h-5 w-5" /></span>
                   <p className="mt-3 font-semibold">{x.t}</p>
-                  <p className="mt-1 text-sm text-[#fbf3e8]/60">{x.d}</p>
+                  <p className="mt-1 text-sm text-on-ink/60">{x.d}</p>
                 </Reveal>
               ))}
             </div>
@@ -135,7 +135,7 @@ export default async function WelcomePage() {
             <p className="relative mx-auto mt-3 max-w-md text-lg text-on-primary/80">Plak een link en je bent binnen een minuut klaar. Gratis, zonder reclame.</p>
             <Link
               href={user ? "/recepten" : "/registreren"}
-              className="relative mt-8 inline-flex items-center gap-2 rounded-2xl bg-card px-7 py-3.5 font-semibold text-primary shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
+              className="relative mt-8 inline-flex items-center gap-2 rounded-2xl bg-card px-7 py-3.5 font-semibold text-primary shadow-lg transition hover:shadow-xl"
             >
               {user ? "Naar mijn recepten" : "Account maken"} <ArrowRight className="h-4 w-4" />
             </Link>

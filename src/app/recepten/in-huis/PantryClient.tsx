@@ -149,7 +149,7 @@ export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
 
         {suggestions.length > 0 && (
           <div className="mt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Snel kiezen</p>
+            <p className="text-sm font-semibold text-muted-foreground">Snel kiezen</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {suggestions.map((s) => (
                 <button key={s} onClick={() => save([...have, s])} className="rounded-full border border-border bg-background px-3 py-1.5 text-sm font-medium transition hover:border-accent/50 hover:bg-accent/5 hover:text-accent active:scale-95">

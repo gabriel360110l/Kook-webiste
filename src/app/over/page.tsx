@@ -59,7 +59,7 @@ export default async function AboutPage() {
             ))}
           </div>
           <div className="mt-12 text-center">
-            <Link href={user ? "/recepten" : "/registreren"} className="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:bg-primary-hover">
+            <Link href={user ? "/recepten" : "/registreren"} className="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:bg-primary-hover">
               {user ? "Naar mijn recepten" : "Begin gratis"} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
