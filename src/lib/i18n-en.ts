@@ -592,4 +592,7 @@ export const EN: Record<string, string> = {
   "{ok} van {n} dagen gevuld. Probeer het nog eens.": "{ok} of {n} days filled. Try again.",
   "{title} uit weekmenu halen": "Remove {title} from meal plan",
   "“{title}” wordt voorgoed verwijderd. Dit kun je niet ongedaan maken.": "“{title}” will be deleted for good. This can't be undone.",
+  "Ontdek {n} recepten uit de hele wereld": "Discover {n} recipes from around the world",
+  "Uit Azië, het Midden-Oosten, Europa en Amerika. Allemaal in het Nederlands.": "From Asia, the Middle East, Europe and the Americas. All in Dutch.",
+  "Bekijk alle {n}": "See all {n}",
 };
