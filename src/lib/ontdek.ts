@@ -4,6 +4,7 @@ import { AZIE } from "./ontdek/azie";
 import { MIDDEN_OOSTEN } from "./ontdek/midden-oosten";
 import { EUROPA } from "./ontdek/europa";
 import { AMERIKA } from "./ontdek/amerika";
+import { FOTOS } from "./ontdek/fotos";
 
 /**
  * "Ontdek": een vaste verzameling recepten uit de hele wereld, voor iedereen.
@@ -37,6 +38,17 @@ export interface OntdekRecipe {
   description: string;
   ingredients: Ingredient[];
   steps: string[];
+  /** Foto van Wikimedia Commons met vrije licentie, of null. */
+  photo: OntdekPhoto | null;
+}
+
+export interface OntdekPhoto {
+  src: string;
+  artist: string;
+  license: string;
+  licenseUrl: string;
+  /** Pagina van de foto op Wikimedia Commons. */
+  page: string;
 }
 
 const DIET_SET = new Set<string>(["vlees", "vis", "vega", "vegan"]);
@@ -61,7 +73,7 @@ export function parseOntdek(source: string, region: Region): OntdekRecipe[] {
       if (category !== "koken" && category !== "bakken") throw new Error(`Ontdek: soort "${category}" bij ${slug}`);
       if (!DIET_SET.has(diet)) throw new Error(`Ontdek: dieet "${diet}" bij ${slug}`);
       const num = (v: string) => (v && Number(v) > 0 ? Number(v) : null);
-      cur = { slug, title, country, region, category, diet: diet as Diet, servings: num(servings) ?? 4, prep_minutes: num(prep), cook_minutes: num(cook), description: "", ingredients: [], steps: [] };
+      cur = { slug, title, country, region, category, diet: diet as Diet, servings: num(servings) ?? 4, prep_minutes: num(prep), cook_minutes: num(cook), description: "", ingredients: [], steps: [], photo: null };
       out.push(cur);
     } else if (!cur) {
       throw new Error(`Ontdek: tekst voor de eerste kop: "${line}"`);
@@ -81,7 +93,10 @@ export const ONTDEK: OntdekRecipe[] = [
   ...parseOntdek(MIDDEN_OOSTEN, "midden-oosten"),
   ...parseOntdek(EUROPA, "europa"),
   ...parseOntdek(AMERIKA, "amerika"),
-];
+].map((r) => {
+  const f = FOTOS[r.slug];
+  return f ? { ...r, photo: { src: `/ontdek-foto/${r.slug}`, artist: f.artist, license: f.license, licenseUrl: f.licenseUrl, page: f.page } } : r;
+});
 
 export function getOntdek(slug: string): OntdekRecipe | undefined {
   return ONTDEK.find((r) => r.slug === slug);

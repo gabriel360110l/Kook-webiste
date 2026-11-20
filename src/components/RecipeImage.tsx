@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CakeSlice, CookingPot } from "lucide-react";
 
 // Rustige, warme vlakken. Per recept altijd dezelfde kleur, zodat je hem herkent.
@@ -21,9 +21,15 @@ function hash(s: string) {
 /** Toont de foto, of een rustig kleurvlak met een icoon als er geen werkende foto is. */
 export function RecipeImage({ src, title, category = "koken", className = "" }: { src: string; title: string; category?: string; className?: string }) {
   const [failed, setFailed] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  // Mislukte de foto al vóór React klaar was met laden? Dan missen we onError; kijk het hier na.
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
+  }, [src]);
 
   if (src && !failed) {
-    return <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className={`h-full w-full object-cover ${className}`} />;
+    return <img ref={ref} src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className={`h-full w-full object-cover ${className}`} />;
   }
   const t = TONES[hash(title || "?") % TONES.length];
   const Icon = category === "bakken" ? CakeSlice : CookingPot;

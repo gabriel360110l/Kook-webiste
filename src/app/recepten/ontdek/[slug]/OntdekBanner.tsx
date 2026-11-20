@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, BookmarkPlus, Check, Loader2 } from "lucide-react";
 import { useT } from "@/components/I18nProvider";
+import type { OntdekPhoto } from "@/lib/ontdek";
 import { saveOntdekRecipe } from "../actions";
 
-export function OntdekBanner({ slug, country, savedId }: { slug: string; country: string; savedId: string | null }) {
+export function OntdekBanner({ slug, country, savedId, photo }: { slug: string; country: string; savedId: string | null; photo: OntdekPhoto | null }) {
   const t = useT();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -44,6 +45,31 @@ export function OntdekBanner({ slug, country, savedId }: { slug: string; country
         </button>
       )}
       {error && <p role="alert" className="mt-2 text-sm font-medium text-destructive">{error}</p>}
+      {photo && <PhotoCredit photo={photo} />}
     </div>
+  );
+}
+
+/** Naamsvermelding voor de foto, zoals de licentie vraagt. */
+export function PhotoCredit({ photo }: { photo: OntdekPhoto }) {
+  const t = useT();
+  return (
+    <p className="mt-4 text-xs text-muted-foreground">
+      {t("Foto")}:{" "}
+      <a href={photo.page} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-primary">
+        {photo.artist || "Wikimedia Commons"}
+      </a>
+      {photo.license && (
+        <>
+          {", "}
+          {photo.licenseUrl ? (
+            <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer license" className="underline underline-offset-2 hover:text-primary">{photo.license}</a>
+          ) : (
+            photo.license
+          )}
+        </>
+      )}
+      {", via Wikimedia Commons"}
+    </p>
   );
 }

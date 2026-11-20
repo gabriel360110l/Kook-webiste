@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
 import type { T } from "@/lib/i18n";
 import { ONTDEK } from "@/lib/ontdek";
+import { RecipeImage } from "./RecipeImage";
 
 /** Een handvol recepten uit Ontdek, elke dag andere, zodat je ziet dat ze er zijn. */
 export function OntdekTeaser({ t, count = 6 }: { t: T; count?: number }) {
@@ -21,12 +22,15 @@ export function OntdekTeaser({ t, count = 6 }: { t: T; count?: number }) {
           {t("Bekijk alle {n}", { n: ONTDEK.length })} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
-      <ul className="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
         {picks.map((r) => (
-          <li key={r.slug} className="border-b border-border">
-            <Link href={`/recepten/ontdek/${r.slug}`} className="group flex items-baseline justify-between gap-3 py-3">
-              <span className="font-semibold transition-colors group-hover:text-primary">{r.title}</span>
-              <span className="shrink-0 text-sm text-muted-foreground">{r.country}</span>
+          <li key={r.slug} className={count > 3 ? "" : "max-sm:[&:nth-child(3)]:hidden"}>
+            <Link href={`/recepten/ontdek/${r.slug}`} className="group block">
+              <span className="block aspect-[4/3] overflow-hidden rounded-2xl border border-border">
+                <RecipeImage src={r.photo?.src ?? ""} title={r.title} category={r.category} className="transition-transform duration-700 group-hover:scale-[1.04]" />
+              </span>
+              <span className="mt-2 block font-semibold leading-snug transition-colors group-hover:text-primary">{r.title}</span>
+              <span className="block text-sm text-muted-foreground">{r.country}</span>
             </Link>
           </li>
         ))}

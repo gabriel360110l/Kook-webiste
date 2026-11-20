@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Check, Clock, Fish, Leaf, Search, X } from "lucide-react";
 import { useT } from "@/components/I18nProvider";
+import { RecipeImage } from "@/components/RecipeImage";
 import { formatMinutes, totalMinutes } from "@/lib/format";
 import { REGIONS, type Diet, type Region } from "@/lib/ontdek";
 import { matchesSearch } from "@/lib/search";
@@ -21,6 +22,7 @@ export type OntdekItem = {
   cook_minutes: number | null;
   search: string;
   saved: boolean;
+  image: string;
 };
 
 type DietFilter = "alles" | "zonder-vlees" | "vega" | "vegan";
@@ -60,7 +62,7 @@ export function OntdekClient({ items }: { items: OntdekItem[] }) {
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-32 pt-10">
-      <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Ontdek")}</h1>
+      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{t("Ontdek")}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">
         {t("{n} recepten uit de hele wereld, allemaal in het Nederlands. Zie je iets lekkers? Bewaar het in je eigen kookboek.", { n: items.length })}
       </p>
@@ -90,44 +92,52 @@ export function OntdekClient({ items }: { items: OntdekItem[] }) {
 
       {groups.length === 0 ? (
         <div className="mt-14 max-w-md">
-          <p className="font-serif text-2xl">{t("Niks gevonden")}</p>
+          <p className="text-2xl font-bold">{t("Niks gevonden")}</p>
           <p className="mt-2 text-muted-foreground">{t("Probeer een ander woord, of zet een filter terug op Alles.")}</p>
         </div>
       ) : (
-        <div className="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-2">
+        <div className="mt-10 space-y-12">
           {groups.map((g) => (
-            <section key={g.id} aria-labelledby={`regio-${g.id}`} className="border-t-2 border-foreground pt-4">
-              <h2 id={`regio-${g.id}`} className="flex items-baseline justify-between font-serif text-2xl font-bold">
+            <section key={g.id} aria-labelledby={`regio-${g.id}`}>
+              <h2 id={`regio-${g.id}`} className="flex items-center gap-3 text-2xl font-bold tracking-tight">
                 {t(g.label)}
-                <span className="text-sm font-normal text-muted-foreground">{g.items.length}</span>
+                <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm font-semibold text-muted-foreground tabular-nums">{g.items.length}</span>
               </h2>
-              <ul className="mt-2">
+              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
                 {g.items.map((r) => {
                   const total = totalMinutes(r.prep_minutes, r.cook_minutes);
                   return (
-                    <li key={r.slug} className="border-b border-border last:border-b-0">
-                      <Link href={`/recepten/ontdek/${r.slug}`} className="group flex items-center justify-between gap-4 py-3">
-                        <span className="min-w-0">
-                          <span className="flex items-center gap-2 font-semibold transition-colors group-hover:text-primary">
-                            {r.title}
-                            {r.saved && (
-                              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-accent" title={t("Staat in je recepten")}>
-                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span className="sr-only">{t("Staat in je recepten")}</span>
+                    <li key={r.slug}>
+                      <Link
+                        href={`/recepten/ontdek/${r.slug}`}
+                        className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-300 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10"
+                      >
+                        <span className="relative block aspect-[4/3] overflow-hidden">
+                          <span className="block h-full w-full transition-transform duration-700 group-hover:scale-[1.05]">
+                            <RecipeImage src={r.image} title={r.title} category={r.category} />
+                          </span>
+                          {r.saved && (
+                            <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-card/95 text-accent shadow" title={t("Staat in je recepten")}>
+                              <Check className="h-4 w-4" aria-hidden="true" />
+                              <span className="sr-only">{t("Staat in je recepten")}</span>
+                            </span>
+                          )}
+                        </span>
+                        <span className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
+                          <span className="line-clamp-2 text-[15px] font-semibold leading-snug transition-colors group-hover:text-primary sm:text-base">{r.title}</span>
+                          <span className="mt-auto flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+                            <span className="flex min-w-0 items-center gap-1">
+                              <span className="truncate">{r.country}</span>
+                              {r.diet === "vis" && <Fish className="h-3.5 w-3.5 shrink-0" aria-label={t("Vis")} />}
+                              {(r.diet === "vega" || r.diet === "vegan") && <Leaf className="h-3.5 w-3.5 shrink-0 text-primary" aria-label={r.diet === "vegan" ? t("Veganistisch") : t("Vegetarisch")} />}
+                            </span>
+                            {total && (
+                              <span className="flex shrink-0 items-center gap-1 tabular-nums">
+                                <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {formatMinutes(total)}
                               </span>
                             )}
                           </span>
-                          <span className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
-                            {r.country}
-                            {r.diet === "vis" && <Fish className="h-3.5 w-3.5" aria-label={t("Vis")} />}
-                            {(r.diet === "vega" || r.diet === "vegan") && <Leaf className="h-3.5 w-3.5 text-primary" aria-label={r.diet === "vegan" ? t("Veganistisch") : t("Vegetarisch")} />}
-                          </span>
                         </span>
-                        {total && (
-                          <span className="flex shrink-0 items-center gap-1 text-sm tabular-nums text-muted-foreground">
-                            <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {formatMinutes(total)}
-                          </span>
-                        )}
                       </Link>
                     </li>
                   );
