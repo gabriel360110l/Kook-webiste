@@ -2,17 +2,34 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronLeft, ChevronRight, ListChecks, Sun, Timer, X } from "lucide-react";
-import { findDurations } from "@/lib/timers";
+import { Bell, BellRing, Cake, ChevronLeft, ChevronRight, CookingPot, Flame, Hourglass, ListChecks, Pause, Play, Refrigerator, Sun, Timer as TimerIcon, Volume2, X } from "lucide-react";
+import { findDurations, formatClock, secondsLeft } from "@/lib/timers";
+import { findPrepTasks, type PrepTask } from "@/lib/prep";
+import { ingredientsInStep } from "@/lib/highlight";
 import { StepText } from "./StepText";
+import { useTimers } from "./useTimers";
 import type { Ingredient } from "@/lib/types";
 import type { ViewRecipe } from "./RecipeView";
 
 type Scaled = Ingredient & { display: string };
 
-/** Volledig scherm: één stap tegelijk, grote letters, scherm blijft aan. */
+const PREP_ICON: Record<PrepTask["kind"], typeof Flame> = {
+  oven: Flame,
+  wachten: Hourglass,
+  water: CookingPot,
+  kamertemperatuur: Refrigerator,
+  bakvorm: Cake,
+};
+
+const amount = (ing: Scaled) => [ing.display, ing.unit].filter(Boolean).join(" ");
+
+/**
+ * Volledig scherm: eerst wat je vooraf moet doen (oven aan, water opzetten),
+ * dan één stap tegelijk met grote letters, en aan het eind een afsluitscherm.
+ * Het scherm blijft aan zolang de kookmodus open is.
+ */
 export function CookMode({
-  recipe, ingredients, servings, doneSteps, onToggleStep, onTimer, onClose,
+  recipe, ingredients, servings, doneSteps, onToggleStep, onTimer, onClose, onFinished, finishSlot,
 }: {
   recipe: ViewRecipe;
   ingredients: Scaled[];
@@ -21,20 +38,48 @@ export function CookMode({
   onToggleStep: (i: number) => void;
   onTimer: (label: string, seconds: number) => void;
   onClose: () => void;
+  /** Aangeroepen als je de laatste stap afrondt. */
+  onFinished?: () => void;
+  /** Extra inhoud op het eindscherm, zoals een "Gemaakt"-knop. */
+  finishSlot?: React.ReactNode;
 }) {
   const steps = recipe.steps;
+  const prep = useMemo(() => findPrepTasks(steps), [steps]);
+  const hasPrep = prep.length > 0;
   const firstOpen = steps.findIndex((_, i) => !doneSteps.has(i));
-  const [index, setIndex] = useState(firstOpen === -1 ? 0 : firstOpen);
+  // -1 = voorbereiden, steps.length = klaar.
+  const [index, setIndex] = useState(() => (doneSteps.size === 0 && hasPrep ? -1 : firstOpen === -1 ? 0 : firstOpen));
   const [dir, setDir] = useState(1);
   const [showIng, setShowIng] = useState(false);
   const [awake, setAwake] = useState(false);
+  const [prepDone, setPrepDone] = useState<Set<number>>(new Set());
   const touchX = useRef<number | null>(null);
+  const { timers, now, remove, togglePause, setHidden, notify, askNotify, testSound } = useTimers();
+  const min = hasPrep ? -1 : 0;
+  const finishedOnce = useRef(false);
 
   const go = (to: number) => {
-    if (to < 0 || to >= steps.length) return;
+    if (to < min || to > steps.length) return;
     setDir(to > index ? 1 : -1);
     setIndex(to);
   };
+  const goRef = useRef(go);
+  goRef.current = go;
+  const indexRef = useRef(index);
+  indexRef.current = index;
+
+  const finish = () => {
+    if (!finishedOnce.current) {
+      finishedOnce.current = true;
+      onFinished?.();
+    }
+  };
+
+  // De kookmodus toont de timers zelf, groot.
+  useEffect(() => {
+    setHidden(true);
+    return () => setHidden(false);
+  }, [setHidden]);
 
   // Scherm aan houden (Wake Lock API)
   useEffect(() => {
@@ -61,28 +106,33 @@ export function CookMode({
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight" || e.key === " ") {
+      if (e.key === "ArrowRight" || (e.key === " " && (e.target as HTMLElement).tagName !== "BUTTON")) {
         e.preventDefault();
-        setIndex((i) => {
-          setDir(1);
-          return Math.min(i + 1, steps.length - 1);
-        });
+        goRef.current(Math.min(indexRef.current + 1, steps.length - 1));
       }
-      if (e.key === "ArrowLeft") {
-        setIndex((i) => {
-          setDir(-1);
-          return Math.max(i - 1, 0);
-        });
-      }
+      if (e.key === "ArrowLeft") goRef.current(indexRef.current - 1);
     };
     document.addEventListener("keydown", k);
     return () => document.removeEventListener("keydown", k);
   }, [onClose, steps.length]);
 
   const ingredientNames = useMemo(() => ingredients.map((i) => i.name), [ingredients]);
-  const step = steps[index];
-  const durations = findDurations(step);
+  const isPrep = index === -1;
+  const isEnd = index === steps.length;
+  const step = !isPrep && !isEnd ? steps[index] : "";
+  const durations = step ? findDurations(step) : [];
+  const needed = step ? ingredientsInStep(step, ingredientNames).map((i) => ingredients[i]) : [];
   const isLast = index === steps.length - 1;
+  const next = !isPrep && !isEnd && !isLast ? steps[index + 1] : isPrep ? steps[0] : null;
+
+  const primary = () => {
+    if (isPrep) return go(0);
+    if (isEnd) return onClose();
+    if (!doneSteps.has(index)) onToggleStep(index);
+    if (isLast) finish();
+    go(index + 1);
+  };
+  const primaryLabel = isPrep ? "Begin met stap 1" : isEnd ? "Terug naar het recept" : isLast ? "Klaar met koken" : "Klaar, volgende stap";
 
   return (
     <motion.div
@@ -92,24 +142,25 @@ export function CookMode({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[70] flex flex-col bg-[var(--ink-deep)] text-[var(--on-ink)]"
+      className="fixed inset-0 z-[70] flex flex-col bg-ink-deep text-on-ink"
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
-        if (touchX.current === null) return;
+        if (touchX.current === null || showIng) return;
         const dx = e.changedTouches[0].clientX - touchX.current;
-        if (Math.abs(dx) > 60) go(index + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 60) go(Math.min(index + (dx < 0 ? 1 : -1), steps.length - 1 + (isEnd ? 1 : 0)));
         touchX.current = null;
       }}
     >
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
+      {/* kop */}
+      <div className="flex items-center justify-between gap-3 px-5 pt-4 sm:px-8">
         <div className="min-w-0">
-          <p className="truncate text-sm text-on-ink/60">{recipe.title}</p>
-          <p className="flex items-center gap-1.5 text-xs text-on-ink/50">
+          <p className="truncate font-serif text-lg font-semibold">{recipe.title}</p>
+          <p className="flex items-center gap-1.5 text-xs text-on-ink/60">
             <Sun className="h-3.5 w-3.5" /> {awake ? "Scherm blijft aan" : "Scherm kan uitgaan op dit apparaat"}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => setShowIng(true)} className="flex items-center gap-2 rounded-xl bg-on-ink/10 px-3.5 py-2.5 text-sm font-semibold transition hover:bg-on-ink/20">
+        <div className="flex shrink-0 items-center gap-2">
+          <button onClick={() => setShowIng(true)} aria-label="Ingrediënten" className="flex h-11 items-center gap-2 rounded-xl bg-on-ink/10 px-3.5 text-sm font-semibold transition hover:bg-on-ink/20">
             <ListChecks className="h-4 w-4" /> <span className="hidden sm:inline">Ingrediënten</span>
           </button>
           <button onClick={onClose} aria-label="Kookmodus sluiten" className="grid h-11 w-11 place-items-center rounded-xl bg-on-ink/10 transition hover:bg-on-ink/20">
@@ -118,16 +169,17 @@ export function CookMode({
         </div>
       </div>
 
-      {/* voortgang */}
-      <div className="flex gap-1.5 px-5">
+      {/* voortgang: eerst het voorbereiden, dan elke stap */}
+      <div className="mt-3 flex gap-1.5 px-5 sm:px-8">
+        {hasPrep && (
+          <button onClick={() => go(-1)} aria-label="Ga naar voorbereiden" aria-current={isPrep ? "step" : undefined} className="group w-8 py-2 sm:w-12">
+            <span className="flex h-1.5 overflow-hidden rounded-full bg-on-ink/15 group-hover:bg-on-ink/25">
+              <motion.span className="block h-full w-full origin-left bg-on-ink/70" initial={false} animate={{ scaleX: 1 }} />
+            </span>
+          </button>
+        )}
         {steps.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => go(i)}
-            aria-label={`Ga naar stap ${i + 1}`}
-            aria-current={i === index ? "step" : undefined}
-            className="group flex-1 py-2"
-          >
+          <button key={i} onClick={() => go(i)} aria-label={`Ga naar stap ${i + 1}`} aria-current={i === index ? "step" : undefined} className="group flex-1 py-2">
             <span className="block h-1.5 overflow-hidden rounded-full bg-on-ink/15 transition-colors group-hover:bg-on-ink/25">
               <motion.span
                 className="block h-full origin-left bg-butter"
@@ -140,7 +192,8 @@ export function CookMode({
         ))}
       </div>
 
-      <div className="relative flex flex-1 items-center overflow-hidden px-5">
+      {/* inhoud */}
+      <div className="relative flex-1 overflow-y-auto overflow-x-hidden px-5 sm:px-8">
         <AnimatePresence mode="wait" custom={dir} initial={false}>
           <motion.div
             key={index}
@@ -149,47 +202,114 @@ export function CookMode({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: dir * -60 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto w-full max-w-3xl"
+            className="mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center py-8"
           >
-            <p className="font-serif text-xl text-butter">Stap {index + 1} van {steps.length}</p>
-            <StepText text={step} names={ingredientNames} className="mt-4 text-3xl font-medium leading-snug sm:text-4xl md:text-5xl md:leading-tight [&_strong]:text-butter" />
-            {durations.length > 0 && (
-              <div className="mt-8 flex flex-wrap gap-3">
-                {durations.map((d, j) => (
-                  <button
-                    key={j}
-                    onClick={() => onTimer(`Stap ${index + 1}: ${d.label}`, d.seconds)}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-accent px-5 py-3 text-lg font-semibold text-on-accent transition hover:brightness-110 active:scale-95"
-                  >
-                    <Timer className="h-5 w-5" /> Start timer {d.label}
-                  </button>
-                ))}
+            {isPrep ? (
+              <PrepScreen
+                tasks={prep}
+                done={prepDone}
+                onToggle={(i) => setPrepDone((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })}
+                onTimer={onTimer}
+                ingredientCount={ingredients.length}
+                onShowIngredients={() => setShowIng(true)}
+              />
+            ) : isEnd ? (
+              <div className="max-w-3xl">
+                <p className="font-serif text-6xl font-bold leading-none text-butter sm:text-8xl">Eet smakelijk!</p>
+                <p className="mt-5 text-xl text-on-ink/75 sm:text-2xl">Alle {steps.length} stappen van {recipe.title} zijn klaar.</p>
+                {finishSlot && <div className="mt-8">{finishSlot}</div>}
+                {timers.some((t) => !t.done) && <p className="mt-8 text-on-ink/70">Er loopt nog een timer. Die blijft lopen als je de kookmodus sluit.</p>}
+              </div>
+            ) : (
+              <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_17rem] md:gap-14">
+                <div className="max-w-3xl">
+                  <p className="flex items-baseline gap-3 font-serif text-butter">
+                    <span className="text-7xl font-bold leading-none tabular-nums sm:text-8xl">{index + 1}</span>
+                    <span className="text-xl text-on-ink/60">van {steps.length}</span>
+                  </p>
+                  <StepText text={step} names={ingredientNames} className="mt-5 text-[1.75rem] font-medium leading-snug sm:text-4xl md:text-[2.75rem] md:leading-tight [&_strong]:text-butter" />
+                  {durations.length > 0 && (
+                    <div className="mt-8 flex flex-wrap gap-3">
+                      {durations.map((d, j) => (
+                        <button
+                          key={j}
+                          onClick={() => onTimer(`Stap ${index + 1}: ${d.label}`, d.seconds)}
+                          className="inline-flex h-14 items-center gap-2 rounded-2xl border-2 border-butter px-5 text-lg font-semibold text-butter transition hover:bg-butter hover:text-on-butter"
+                        >
+                          <TimerIcon className="h-5 w-5" /> Start timer {d.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {needed.length > 0 && (
+                  <aside className="self-start border-t-2 border-on-ink/25 pt-4">
+                    <h2 className="font-serif text-lg font-semibold">Nodig in deze stap</h2>
+                    <ul className="mt-2 divide-y divide-on-ink/10">
+                      {needed.map((ing, i) => (
+                        <li key={i} className="py-2.5 text-lg leading-snug">
+                          {amount(ing) && <b className="font-semibold text-butter">{amount(ing)} </b>}
+                          {ing.name}
+                        </li>
+                      ))}
+                    </ul>
+                  </aside>
+                )}
               </div>
             )}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      <div className="flex items-center gap-3 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
-        <button onClick={() => go(index - 1)} disabled={index === 0} className="flex h-16 items-center gap-2 rounded-2xl bg-on-ink/10 px-5 text-lg font-semibold transition hover:bg-on-ink/20 disabled:opacity-30">
-          <ChevronLeft className="h-6 w-6" /> <span className="hidden sm:inline">Vorige</span>
-        </button>
-        <button
-          onClick={() => {
-            if (!doneSteps.has(index)) onToggleStep(index);
-            if (isLast) onClose();
-            else go(index + 1);
-          }}
-          className="flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl bg-butter text-lg font-semibold text-on-butter transition hover:brightness-105 active:scale-[0.99]"
-        >
-          {isLast ? "Klaar, eet smakelijk!" : "Klaar, volgende stap"} {!isLast && <ChevronRight className="h-6 w-6" />}
-        </button>
+      {/* timers, groot en altijd in beeld */}
+      {timers.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto px-5 pb-1 pt-3 sm:px-8" aria-live="polite">
+          {timers.map((t) => {
+            const paused = t.pausedLeft !== null;
+            return (
+              <div key={t.id} className={`flex shrink-0 items-center gap-3 rounded-2xl py-2 pl-4 pr-2 ${t.done ? "animate-pulse bg-butter text-on-butter" : "bg-on-ink/10"}`}>
+                {t.done ? <BellRing className="h-6 w-6" /> : <span className={`text-2xl font-semibold tabular-nums ${paused ? "text-on-ink/50" : "text-butter"}`}>{formatClock(secondsLeft(t, now))}</span>}
+                <span className="max-w-[11rem] truncate text-sm font-medium">{t.done ? `Klaar: ${t.label}` : paused ? "Gepauzeerd" : t.label}</span>
+                {!t.done && (
+                  <button onClick={() => togglePause(t.id)} aria-label={paused ? "Timer verder laten lopen" : "Timer pauzeren"} aria-pressed={paused} className="grid h-10 w-10 place-items-center rounded-full bg-on-ink/10 hover:bg-on-ink/20">
+                    {paused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
+                  </button>
+                )}
+                <button onClick={() => remove(t.id)} aria-label={t.done ? "Wekker uitzetten" : "Timer stoppen"} className={`grid h-10 w-10 place-items-center rounded-full ${t.done ? "bg-on-butter/10 hover:bg-on-butter/20" : "hover:bg-on-ink/15"}`}>
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            );
+          })}
+          {notify === "default" && timers.some((t) => !t.done) && (
+            <button onClick={askNotify} className="flex shrink-0 items-center gap-2 rounded-2xl px-3 text-sm font-semibold text-on-ink/70 hover:text-on-ink">
+              <Bell className="h-4 w-4" /> Melding aanzetten
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* onderbalk */}
+      <div className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-8">
+        {next && (
+          <p className="mb-3 line-clamp-1 text-sm text-on-ink/60">
+            <span className="font-semibold text-on-ink/80">{isPrep ? "Stap 1:" : "Hierna:"}</span> {next}
+          </p>
+        )}
+        <div className="flex items-center gap-3">
+          <button onClick={() => go(index - 1)} disabled={index <= min} aria-label="Vorige" className="flex h-16 items-center gap-2 rounded-2xl bg-on-ink/10 px-5 text-lg font-semibold transition hover:bg-on-ink/20 disabled:opacity-30">
+            <ChevronLeft className="h-6 w-6" /> <span className="hidden sm:inline">Vorige</span>
+          </button>
+          <button onClick={primary} className="flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl bg-butter text-lg font-semibold text-on-butter transition hover:brightness-105">
+            {primaryLabel} {!isEnd && <ChevronRight className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
         {showIng && (
           <>
-            <motion.button aria-label="Sluiten" className="absolute inset-0 bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowIng(false)} />
+            <motion.button aria-label="Sluiten" className="absolute inset-0 bg-ink-deep/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowIng(false)} />
             <motion.aside
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
@@ -199,20 +319,69 @@ export function CookMode({
             >
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-2xl font-semibold">Ingrediënten</h2>
-                <button onClick={() => setShowIng(false)} aria-label="Sluiten" className="grid h-10 w-10 place-items-center rounded-xl hover:bg-muted"><X className="h-5 w-5" /></button>
+                <button onClick={() => setShowIng(false)} aria-label="Sluiten" className="grid h-11 w-11 place-items-center rounded-xl hover:bg-muted"><X className="h-5 w-5" /></button>
               </div>
               {servings && <p className="mt-1 text-sm text-muted-foreground">Voor {servings} {servings === 1 ? "persoon" : "personen"}</p>}
               <ul className="mt-4 divide-y divide-border">
                 {ingredients.map((ing, i) => (
                   <li key={i} className="py-3 text-lg">
-                    <b className="font-semibold">{[ing.display, ing.unit].filter(Boolean).join(" ")}</b> {ing.name}
+                    <b className="font-semibold">{amount(ing)}</b> {ing.name}
                   </li>
                 ))}
               </ul>
+              <button onClick={testSound} className="mt-6 flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
+                <Volume2 className="h-4 w-4" /> Test het timergeluid
+              </button>
             </motion.aside>
           </>
         )}
       </AnimatePresence>
     </motion.div>
+  );
+}
+
+function PrepScreen({ tasks, done, onToggle, onTimer, ingredientCount, onShowIngredients }: {
+  tasks: PrepTask[];
+  done: Set<number>;
+  onToggle: (i: number) => void;
+  onTimer: (label: string, seconds: number) => void;
+  ingredientCount: number;
+  onShowIngredients: () => void;
+}) {
+  return (
+    <div className="max-w-3xl">
+      <h2 className="font-serif text-5xl font-bold leading-none text-butter sm:text-7xl">Eerst dit</h2>
+      <p className="mt-4 text-lg text-on-ink/75 sm:text-xl">Doe dit vóór stap 1, dan staat alles klaar als je het nodig hebt.</p>
+      <ul className="mt-8 border-t-2 border-on-ink/25">
+        {tasks.map((t, i) => {
+          const Icon = PREP_ICON[t.kind];
+          const on = done.has(i);
+          return (
+            <li key={t.kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-on-ink/10 py-4">
+              <button onClick={() => onToggle(i)} aria-pressed={on} className="flex min-w-0 flex-1 items-center gap-4 text-left">
+                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 transition-colors ${on ? "border-butter bg-butter text-on-butter" : "border-on-ink/30 text-butter"}`}>
+                  {on ? (
+                    <svg viewBox="0 0 16 16" className="h-5 w-5" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  ) : (
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  )}
+                </span>
+                <span className={`text-xl leading-snug sm:text-2xl ${on ? "text-on-ink/50 line-through decoration-butter/60" : ""}`}>{t.text}</span>
+              </button>
+              {t.timer && !on && (
+                <button onClick={() => onTimer(t.timer!.label, t.timer!.seconds)} className="ml-15 inline-flex h-11 items-center gap-2 rounded-xl border-2 border-butter/70 px-4 font-semibold text-butter transition hover:bg-butter hover:text-on-butter sm:ml-0">
+                  <TimerIcon className="h-4 w-4" /> Timer {Math.round(t.timer.seconds / 60)} min
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {ingredientCount > 0 && (
+        <button onClick={onShowIngredients} className="mt-6 inline-flex items-center gap-2 font-semibold text-on-ink/80 underline decoration-on-ink/30 underline-offset-4 hover:text-on-ink">
+          <ListChecks className="h-5 w-5" /> Zet ook de {ingredientCount} ingrediënten klaar
+        </button>
+      )}
+    </div>
   );
 }

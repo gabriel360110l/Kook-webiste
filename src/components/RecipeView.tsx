@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ChefHat, FolderPlus, Clock, ExternalLink, Heart, Minus, Pencil, PlayCircle, Plus, Printer, RotateCcw, Timer, Trash2, Users } from "lucide-react";
@@ -16,8 +17,8 @@ import { useToast } from "./Toast";
 import { RecipeImage } from "./RecipeImage";
 import { TikTokEmbed } from "./TikTokEmbed";
 import { StepText } from "./StepText";
-import { TimerTray } from "./TimerTray";
-import { useTimers } from "./useTimers";
+import { DEFAULT_TRAY } from "./TimerTray";
+import { useTimerPlacement, useTimers } from "./useTimers";
 
 export type ViewRecipe = Omit<Recipe, "user_id" | "created_at"> & { ingredients: Ingredient[]; steps: string[] };
 
@@ -56,6 +57,8 @@ export function RecipeView({
   actions,
   library,
   shared,
+  onCookFinished,
+  finishSlot,
 }: {
   recipe: ViewRecipe;
   demo?: boolean;
@@ -68,6 +71,10 @@ export function RecipeView({
   library?: LibraryHandlers;
   /** Gedeeld recept van iemand anders (via een link). */
   shared?: { author: string; banner?: React.ReactNode };
+  /** Wordt aangeroepen als je in de kookmodus de laatste stap afrondt (bijv. voor "Gemaakt"). */
+  onCookFinished?: () => void;
+  /** Extra inhoud op het eindscherm van de kookmodus. */
+  finishSlot?: React.ReactNode;
 }) {
   const readOnly = demo || !!shared;
   const base = recipe.servings ?? null;
@@ -87,7 +94,15 @@ export function RecipeView({
   // Alleen vragen als je zelf de stappen hebt afgevinkt, en één keer per bezoek.
   const touchedSteps = useRef(false);
   const askedCooked = useRef(false);
-  const { timers, now, start, remove, togglePause } = useTimers();
+  const { start: startTimer } = useTimers();
+  const path = usePathname();
+  const start = (label: string, seconds: number) => startTimer(label, seconds, { title: recipe.title, href: path });
+  // Op de telefoon staat de kookknop onderin; de timers komen daarboven.
+  useTimerPlacement(
+    recipe.steps.length > 0
+      ? `${hasTabBar ? "bottom-[calc(9.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]"} md:bottom-5`
+      : DEFAULT_TRAY,
+  );
   const total = totalMinutes(recipe.prep_minutes, recipe.cook_minutes);
 
   const toggle = (set: Set<number>, update: (s: Set<number>) => void, i: number) => {
@@ -403,18 +418,6 @@ export function RecipeView({
           </button>
         </div>
       )}
-      <TimerTray
-        timers={timers}
-        now={now}
-        onRemove={remove}
-        onTogglePause={togglePause}
-        className={cooking ? "!bottom-auto top-24 z-[80]" : ""}
-        position={
-          recipe.steps.length > 0
-            ? `${hasTabBar ? "bottom-[calc(9.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]"} md:bottom-5`
-            : undefined
-        }
-      />
 
       <AnimatePresence>
         {cooking && (
@@ -426,6 +429,8 @@ export function RecipeView({
             onToggleStep={(i) => toggle(doneSteps, setDoneSteps, i)}
             onTimer={start}
             onClose={() => setCooking(false)}
+            onFinished={onCookFinished}
+            finishSlot={finishSlot}
           />
         )}
       </AnimatePresence>
