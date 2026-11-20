@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Link2, PenLine, Video } from "lucide-react";
 import type { T } from "@/lib/i18n";
 import { AddRecipeButton } from "@/components/AddRecipeButton";
+import { OntdekTeaser } from "@/components/OntdekTeaser";
 import { RecipeGrid } from "@/components/RecipeGrid";
 import { getT, titleFor } from "@/lib/i18n-server";
 import { getUserOrNull, listFolders, listRecipes } from "@/lib/recipes";
@@ -36,11 +37,18 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
           {t("Je recepten konden niet geladen worden. Ververs de pagina of probeer het later opnieuw.")}
         </p>
       ) : recipes.length === 0 ? (
-        <EmptyState t={t} />
+        <>
+          <EmptyState t={t} />
+          <OntdekTeaser t={t} />
+        </>
       ) : (
-        <div className="mt-8">
-          <RecipeGrid recipes={recipes} folders={folders} initialFolder={initialFolder} />
-        </div>
+        <>
+          {/* Nog weinig eigen recepten? Laat zien dat er 100 klaarstaan in Ontdek. */}
+          {recipes.length < 20 && <OntdekTeaser t={t} count={3} />}
+          <div className="mt-8">
+            <RecipeGrid recipes={recipes} folders={folders} initialFolder={initialFolder} />
+          </div>
+        </>
       )}
       <AddRecipeButton />
     </main>
