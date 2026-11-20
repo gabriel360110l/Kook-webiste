@@ -44,28 +44,37 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
 }
 
 function EmptyState() {
-  const items = [
-    { href: "/recepten/nieuw", icon: PenLine, title: "Zelf schrijven", text: "Je eigen favoriet of dat van je oma.", tone: "bg-primary/10 text-primary" },
-    { href: "/recepten/nieuw?bron=link", icon: Link2, title: "Plak een link", text: "Wij halen het recept voor je op.", tone: "bg-secondary/10 text-secondary" },
-    { href: "/recepten/nieuw?bron=tiktok", icon: Video, title: "TikTok-video", text: "Bewaar de video bij je recept.", tone: "bg-accent/10 text-accent" },
-  ];
   return (
-    <section className="mt-10 rounded-[32px] border-2 border-dashed border-border bg-card/60 px-6 py-14 text-center">
-      <svg viewBox="0 0 120 80" className="mx-auto h-24 w-36 text-primary" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-        <path d="M20 40h80a40 30 0 0 1-80 0Z" fill="var(--muted)" />
-        <path d="M10 40h100" />
-        <path d="M48 28c0-8 6-8 6-16M60 26c0-8 6-8 6-16M72 28c0-8 6-8 6-16" className="text-secondary" stroke="currentColor" opacity="0.6" />
-      </svg>
-      <h2 className="mt-4 font-serif text-3xl font-semibold">Je kookboek is nog leeg</h2>
-      <p className="mx-auto mt-2 max-w-md text-muted-foreground">Voeg je eerste recept toe. Kies hoe je wilt beginnen:</p>
-      <div className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
-        {items.map((i) => (
-          <Link key={i.href} href={i.href} className="group rounded-2xl border border-border bg-card p-5 text-left transition hover:shadow-lg hover:shadow-primary/10">
-            <span className={`grid h-11 w-11 place-items-center rounded-xl ${i.tone} transition-transform group-hover:scale-110`}><i.icon className="h-5 w-5" /></span>
-            <p className="mt-4 font-semibold">{i.title}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{i.text}</p>
-          </Link>
-        ))}
+    <section className="mt-12 max-w-2xl border-t-2 border-foreground pt-8">
+      <h2 className="font-serif text-3xl font-bold sm:text-4xl">Je kookboek is nog leeg.</h2>
+      <p className="mt-3 text-lg text-muted-foreground">
+        Begin met een recept dat je al kent. Plak de link van een receptensite of een TikTok-video, dan halen wij de ingrediënten en stappen op.
+      </p>
+      <form action="/recepten/nieuw" className="mt-8">
+        <input type="hidden" name="bron" value="link" />
+        <label htmlFor="eerste-link" className="text-sm font-semibold">Link naar een recept</label>
+        <div className="mt-1.5 flex flex-col gap-3 sm:flex-row">
+          <input
+            id="eerste-link"
+            name="url"
+            type="url"
+            inputMode="url"
+            required
+            placeholder="https://www.allerhande.nl/recept/…"
+            className="flex-1 rounded-2xl border border-border bg-card px-4 py-3.5 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+          />
+          <button className="flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary transition hover:bg-primary-hover">
+            <Link2 className="h-4 w-4" aria-hidden="true" /> Recept ophalen
+          </button>
+        </div>
+      </form>
+      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+        <Link href="/recepten/nieuw" className="flex items-center gap-2 font-semibold text-primary hover:underline">
+          <PenLine className="h-4 w-4" aria-hidden="true" /> Of schrijf er zelf een
+        </Link>
+        <Link href="/recepten/nieuw?bron=tiktok" className="flex items-center gap-2 font-semibold text-primary hover:underline">
+          <Video className="h-4 w-4" aria-hidden="true" /> Bewaar een TikTok-video
+        </Link>
       </div>
     </section>
   );
