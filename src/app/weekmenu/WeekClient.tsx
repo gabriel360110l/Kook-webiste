@@ -121,7 +121,7 @@ export function WeekClient({ monday, today, initial, recipes, missingTable }: { 
                   : "Kies per dag wat je gaat eten. Daarna zet je alles in één keer op je boodschappenlijst."
                 : `${entries.length} ${entries.length === 1 ? "recept" : "recepten"} gepland. Alles nodig voor deze week in één tik op je lijst.`}
             </p>
-            <div className="flex shrink-0 flex-wrap gap-2">
+            <div className="grid shrink-0 gap-2 sm:flex">
             {suggestions.length > 0 && (
               <button
                 onClick={fill}
