@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CheckCircle2 } from "lucide-react";
+import { useT } from "./I18nProvider";
 
 type ToastData = { id: number; text: string; href?: string; action?: string };
 const ToastContext = createContext<(t: Omit<ToastData, "id">) => void>(() => {});
@@ -14,6 +15,7 @@ export function useToast() {
 
 /** Klein meldingetje onderin ("6 dingen op je lijst"), verdwijnt vanzelf. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const t = useT();
   const [toast, setToast] = useState<ToastData | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const show = useCallback((t: Omit<ToastData, "id">) => {
@@ -39,7 +41,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <span className="text-sm font-medium">{toast.text}</span>
               {toast.href && (
                 <Link href={toast.href} className="rounded-lg bg-background/15 px-3 py-1.5 text-sm font-semibold transition hover:bg-background/25">
-                  {toast.action ?? "Bekijk"}
+                  {toast.action ?? t("Bekijk")}
                 </Link>
               )}
             </motion.div>

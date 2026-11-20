@@ -1,3 +1,5 @@
+import { intlLocale, type Locale } from "./i18n";
+
 // Datums als "2026-11-19" (zonder tijd), gerekend in Nederlandse tijd.
 
 export function todayNL(now = new Date()): string {
@@ -27,18 +29,18 @@ export function weekDays(monday: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
 }
 
-export function dayName(day: string, style: "long" | "short" = "long") {
-  return new Intl.DateTimeFormat("nl-NL", { weekday: style, timeZone: "UTC" }).format(toDate(day));
+export function dayName(day: string, style: "long" | "short" = "long", locale: Locale = "nl") {
+  return new Intl.DateTimeFormat(intlLocale(locale), { weekday: style, timeZone: "UTC" }).format(toDate(day));
 }
 
-export function dayNumber(day: string) {
-  return new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "short", timeZone: "UTC" }).format(toDate(day)).replace(".", "");
+export function dayNumber(day: string, locale: Locale = "nl") {
+  return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" }).format(toDate(day)).replace(".", "");
 }
 
-export function weekLabel(monday: string) {
+export function weekLabel(monday: string, locale: Locale = "nl") {
   const end = addDays(monday, 6);
   const f = (d: string, month: boolean) =>
-    new Intl.DateTimeFormat("nl-NL", { day: "numeric", ...(month ? { month: "short" } : {}), timeZone: "UTC" }).format(toDate(d)).replace(".", "");
+    new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", ...(month ? { month: "short" } : {}), timeZone: "UTC" }).format(toDate(d)).replace(".", "");
   const sameMonth = monday.slice(5, 7) === end.slice(5, 7);
   return `${f(monday, !sameMonth)} – ${f(end, true)}`;
 }
