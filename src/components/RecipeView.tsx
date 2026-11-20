@@ -448,7 +448,7 @@ export function ConfirmDialog({ title, text, confirm, onCancel, onConfirm }: { t
               await onConfirm();
               setBusy(false);
             }}
-            className="flex-1 rounded-xl bg-destructive px-4 py-3 font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+            className="flex-1 rounded-xl bg-destructive px-4 py-3 font-semibold text-on-destructive transition hover:opacity-90 disabled:opacity-60"
           >
             {busy ? "Bezig…" : confirm}
           </button>

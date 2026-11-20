@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SkipLink } from "@/components/SkipLink";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { CookieNotice } from "@/components/CookieNotice";
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="nl">
       <body className={`${body.variable} ${display.variable} antialiased min-h-screen`}>
+        <SkipLink />
         {children}
         <CookieNotice />
       </body>

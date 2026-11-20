@@ -88,7 +88,7 @@ export function AccountClient({ name: initialName, email }: { name: string; emai
       <section className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-destructive"><ShieldAlert className="h-5 w-5" /> Account verwijderen</h2>
         <p className="mt-1 text-muted-foreground">Je account, al je recepten en foto&apos;s worden direct en voorgoed gewist.</p>
-        <button onClick={() => setConfirm(true)} className="mt-4 rounded-xl bg-destructive px-5 py-3 font-semibold text-white transition hover:opacity-90">Account verwijderen</button>
+        <button onClick={() => setConfirm(true)} className="mt-4 rounded-xl bg-destructive px-5 py-3 font-semibold text-on-destructive transition hover:opacity-90">Account verwijderen</button>
         {error && <p role="alert" className="mt-3 text-sm font-medium text-destructive">{error}</p>}
       </section>
 
