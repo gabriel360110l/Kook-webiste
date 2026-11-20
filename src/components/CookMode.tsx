@@ -10,6 +10,7 @@ import { StepText } from "./StepText";
 import { useTimers } from "./useTimers";
 import type { Ingredient } from "@/lib/types";
 import type { ViewRecipe } from "./RecipeView";
+import { useT, type T } from "./I18nProvider";
 
 type Scaled = Ingredient & { display: string };
 
@@ -20,6 +21,23 @@ const PREP_ICON: Record<PrepTask["kind"], typeof Flame> = {
   kamertemperatuur: Refrigerator,
   bakvorm: Cake,
 };
+
+/** Tekst van een voorbereidingstaak in de gekozen taal. */
+function prepText(task: PrepTask, t: T) {
+  const fan = task.fan ? t(" (hetelucht)") : "";
+  switch (task.kind) {
+    case "oven":
+      return task.temp ? t("Verwarm de oven voor op {temp} °C", { temp: task.temp }) + fan : t("Verwarm de oven voor") + fan;
+    case "wachten":
+      return task.overnight
+        ? t("Let op: in stap {n} moet het een nacht wachten", { n: task.step + 1 })
+        : task.wait
+          ? t("Let op: in stap {n} moet het {wait} wachten", { n: task.step + 1, wait: task.wait })
+          : t(task.text);
+    default:
+      return t(task.text);
+  }
+}
 
 const amount = (ing: Scaled) => [ing.display, ing.unit].filter(Boolean).join(" ");
 
@@ -43,6 +61,8 @@ export function CookMode({
   /** Extra inhoud op het eindscherm, zoals een "Gemaakt"-knop. */
   finishSlot?: React.ReactNode;
 }) {
+  const t = useT();
+  const tr = t;
   const steps = recipe.steps;
   const prep = useMemo(() => findPrepTasks(steps), [steps]);
   const hasPrep = prep.length > 0;
@@ -132,13 +152,13 @@ export function CookMode({
     if (isLast) finish();
     go(index + 1);
   };
-  const primaryLabel = isPrep ? "Begin met stap 1" : isEnd ? "Terug naar het recept" : isLast ? "Klaar met koken" : "Klaar, volgende stap";
+  const primaryLabel = isPrep ? t("Begin met stap 1") : isEnd ? t("Terug naar het recept") : isLast ? t("Klaar met koken") : t("Klaar, volgende stap");
 
   return (
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label={`Kookmodus: ${recipe.title}`}
+      aria-label={t("Kookmodus: {title}", { title: recipe.title })}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -156,14 +176,14 @@ export function CookMode({
         <div className="min-w-0">
           <p className="truncate font-serif text-lg font-semibold">{recipe.title}</p>
           <p className="flex items-center gap-1.5 text-xs text-on-ink/60">
-            <Sun className="h-3.5 w-3.5" /> {awake ? "Scherm blijft aan" : "Scherm kan uitgaan op dit apparaat"}
+            <Sun className="h-3.5 w-3.5" /> {awake ? t("Scherm blijft aan") : t("Scherm kan uitgaan op dit apparaat")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button onClick={() => setShowIng(true)} aria-label="Ingrediënten" className="flex h-11 items-center gap-2 rounded-xl bg-on-ink/10 px-3.5 text-sm font-semibold transition hover:bg-on-ink/20">
-            <ListChecks className="h-4 w-4" /> <span className="hidden sm:inline">Ingrediënten</span>
+          <button onClick={() => setShowIng(true)} aria-label={t("Ingrediënten")} className="flex h-11 items-center gap-2 rounded-xl bg-on-ink/10 px-3.5 text-sm font-semibold transition hover:bg-on-ink/20">
+            <ListChecks className="h-4 w-4" /> <span className="hidden sm:inline">{t("Ingrediënten")}</span>
           </button>
-          <button onClick={onClose} aria-label="Kookmodus sluiten" className="grid h-11 w-11 place-items-center rounded-xl bg-on-ink/10 transition hover:bg-on-ink/20">
+          <button onClick={onClose} aria-label={t("Kookmodus sluiten")} className="grid h-11 w-11 place-items-center rounded-xl bg-on-ink/10 transition hover:bg-on-ink/20">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -172,14 +192,14 @@ export function CookMode({
       {/* voortgang: eerst het voorbereiden, dan elke stap */}
       <div className="mt-3 flex gap-1.5 px-5 sm:px-8">
         {hasPrep && (
-          <button onClick={() => go(-1)} aria-label="Ga naar voorbereiden" aria-current={isPrep ? "step" : undefined} className="group w-8 py-2 sm:w-12">
+          <button onClick={() => go(-1)} aria-label={t("Ga naar voorbereiden")} aria-current={isPrep ? "step" : undefined} className="group w-8 py-2 sm:w-12">
             <span className="flex h-1.5 overflow-hidden rounded-full bg-on-ink/15 group-hover:bg-on-ink/25">
               <motion.span className="block h-full w-full origin-left bg-on-ink/70" initial={false} animate={{ scaleX: 1 }} />
             </span>
           </button>
         )}
         {steps.map((_, i) => (
-          <button key={i} onClick={() => go(i)} aria-label={`Ga naar stap ${i + 1}`} aria-current={i === index ? "step" : undefined} className="group flex-1 py-2">
+          <button key={i} onClick={() => go(i)} aria-label={t("Ga naar stap {n}", { n: i + 1 })} aria-current={i === index ? "step" : undefined} className="group flex-1 py-2">
             <span className="block h-1.5 overflow-hidden rounded-full bg-on-ink/15 transition-colors group-hover:bg-on-ink/25">
               <motion.span
                 className="block h-full origin-left bg-butter"
@@ -215,17 +235,17 @@ export function CookMode({
               />
             ) : isEnd ? (
               <div className="max-w-3xl">
-                <p className="font-serif text-6xl font-bold leading-none text-butter sm:text-8xl">Eet smakelijk!</p>
-                <p className="mt-5 text-xl text-on-ink/75 sm:text-2xl">Alle {steps.length} stappen van {recipe.title} zijn klaar.</p>
+                <p className="font-serif text-6xl font-bold leading-none text-butter sm:text-8xl">{t("Eet smakelijk!")}</p>
+                <p className="mt-5 text-xl text-on-ink/75 sm:text-2xl">{t("Alle {n} stappen van {title} zijn klaar.", { n: steps.length, title: recipe.title })}</p>
                 {finishSlot && <div className="mt-8">{finishSlot}</div>}
-                {timers.some((t) => !t.done) && <p className="mt-8 text-on-ink/70">Er loopt nog een timer. Die blijft lopen als je de kookmodus sluit.</p>}
+                {timers.some((t) => !t.done) && <p className="mt-8 text-on-ink/70">{t("Er loopt nog een timer. Die blijft lopen als je de kookmodus sluit.")}</p>}
               </div>
             ) : (
               <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_17rem] md:gap-14">
                 <div className="max-w-3xl">
                   <p className="flex items-baseline gap-3 font-serif text-butter">
                     <span className="text-7xl font-bold leading-none tabular-nums sm:text-8xl">{index + 1}</span>
-                    <span className="text-xl text-on-ink/60">van {steps.length}</span>
+                    <span className="text-xl text-on-ink/60">{t("van {n}", { n: steps.length })}</span>
                   </p>
                   <StepText text={step} names={ingredientNames} className="mt-5 text-[1.75rem] font-medium leading-snug sm:text-4xl md:text-[2.75rem] md:leading-tight [&_strong]:text-butter" />
                   {durations.length > 0 && (
@@ -233,10 +253,10 @@ export function CookMode({
                       {durations.map((d, j) => (
                         <button
                           key={j}
-                          onClick={() => onTimer(`Stap ${index + 1}: ${d.label}`, d.seconds)}
+                          onClick={() => onTimer(t("Stap {n}: {label}", { n: index + 1, label: d.label }), d.seconds)}
                           className="inline-flex h-14 items-center gap-2 rounded-2xl border-2 border-butter px-5 text-lg font-semibold text-butter transition hover:bg-butter hover:text-on-butter"
                         >
-                          <TimerIcon className="h-5 w-5" /> Start timer {d.label}
+                          <TimerIcon className="h-5 w-5" /> {t("Start timer {label}", { label: d.label })}
                         </button>
                       ))}
                     </div>
@@ -244,7 +264,7 @@ export function CookMode({
                 </div>
                 {needed.length > 0 && (
                   <aside className="self-start border-t-2 border-on-ink/25 pt-4">
-                    <h2 className="font-serif text-lg font-semibold">Nodig in deze stap</h2>
+                    <h2 className="font-serif text-lg font-semibold">{t("Nodig in deze stap")}</h2>
                     <ul className="mt-2 divide-y divide-on-ink/10">
                       {needed.map((ing, i) => (
                         <li key={i} className="py-2.5 text-lg leading-snug">
@@ -269,13 +289,13 @@ export function CookMode({
             return (
               <div key={t.id} className={`flex shrink-0 items-center gap-3 rounded-2xl py-2 pl-4 pr-2 ${t.done ? "animate-pulse bg-butter text-on-butter" : "bg-on-ink/10"}`}>
                 {t.done ? <BellRing className="h-6 w-6" /> : <span className={`text-2xl font-semibold tabular-nums ${paused ? "text-on-ink/50" : "text-butter"}`}>{formatClock(secondsLeft(t, now))}</span>}
-                <span className="max-w-[11rem] truncate text-sm font-medium">{t.done ? `Klaar: ${t.label}` : paused ? "Gepauzeerd" : t.label}</span>
+                <span className="max-w-[11rem] truncate text-sm font-medium">{t.done ? tr("Klaar: {label}", { label: t.label }) : paused ? tr("Gepauzeerd") : t.label}</span>
                 {!t.done && (
-                  <button onClick={() => togglePause(t.id)} aria-label={paused ? "Timer verder laten lopen" : "Timer pauzeren"} aria-pressed={paused} className="grid h-10 w-10 place-items-center rounded-full bg-on-ink/10 hover:bg-on-ink/20">
+                  <button onClick={() => togglePause(t.id)} aria-label={paused ? tr("Timer verder laten lopen") : tr("Timer pauzeren")} aria-pressed={paused} className="grid h-10 w-10 place-items-center rounded-full bg-on-ink/10 hover:bg-on-ink/20">
                     {paused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
                   </button>
                 )}
-                <button onClick={() => remove(t.id)} aria-label={t.done ? "Wekker uitzetten" : "Timer stoppen"} className={`grid h-10 w-10 place-items-center rounded-full ${t.done ? "bg-on-butter/10 hover:bg-on-butter/20" : "hover:bg-on-ink/15"}`}>
+                <button onClick={() => remove(t.id)} aria-label={t.done ? tr("Wekker uitzetten") : tr("Timer stoppen")} className={`grid h-10 w-10 place-items-center rounded-full ${t.done ? "bg-on-butter/10 hover:bg-on-butter/20" : "hover:bg-on-ink/15"}`}>
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -283,7 +303,7 @@ export function CookMode({
           })}
           {notify === "default" && timers.some((t) => !t.done) && (
             <button onClick={askNotify} className="flex shrink-0 items-center gap-2 rounded-2xl px-3 text-sm font-semibold text-on-ink/70 hover:text-on-ink">
-              <Bell className="h-4 w-4" /> Melding aanzetten
+              <Bell className="h-4 w-4" /> {t("Melding aanzetten")}
             </button>
           )}
         </div>
@@ -293,12 +313,12 @@ export function CookMode({
       <div className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-8">
         {next && (
           <p className="mb-3 line-clamp-1 text-sm text-on-ink/60">
-            <span className="font-semibold text-on-ink/80">{isPrep ? "Stap 1:" : "Hierna:"}</span> {next}
+            <span className="font-semibold text-on-ink/80">{isPrep ? t("Stap 1:") : t("Hierna:")}</span> {next}
           </p>
         )}
         <div className="flex items-center gap-3">
-          <button onClick={() => go(index - 1)} disabled={index <= min} aria-label="Vorige" className="flex h-16 items-center gap-2 rounded-2xl bg-on-ink/10 px-5 text-lg font-semibold transition hover:bg-on-ink/20 disabled:opacity-30">
-            <ChevronLeft className="h-6 w-6" /> <span className="hidden sm:inline">Vorige</span>
+          <button onClick={() => go(index - 1)} disabled={index <= min} aria-label={t("Vorige")} className="flex h-16 items-center gap-2 rounded-2xl bg-on-ink/10 px-5 text-lg font-semibold transition hover:bg-on-ink/20 disabled:opacity-30">
+            <ChevronLeft className="h-6 w-6" /> <span className="hidden sm:inline">{t("Vorige")}</span>
           </button>
           <button onClick={primary} className="flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl bg-butter text-lg font-semibold text-on-butter transition hover:brightness-105">
             {primaryLabel} {!isEnd && <ChevronRight className="h-6 w-6" />}
@@ -309,7 +329,7 @@ export function CookMode({
       <AnimatePresence>
         {showIng && (
           <>
-            <motion.button aria-label="Sluiten" className="absolute inset-0 bg-ink-deep/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowIng(false)} />
+            <motion.button aria-label={t("Sluiten")} className="absolute inset-0 bg-ink-deep/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowIng(false)} />
             <motion.aside
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
@@ -318,10 +338,10 @@ export function CookMode({
               className="absolute inset-y-0 right-0 w-full max-w-sm overflow-y-auto bg-card p-6 text-foreground shadow-2xl"
             >
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-2xl font-semibold">Ingrediënten</h2>
-                <button onClick={() => setShowIng(false)} aria-label="Sluiten" className="grid h-11 w-11 place-items-center rounded-xl hover:bg-muted"><X className="h-5 w-5" /></button>
+                <h2 className="font-serif text-2xl font-semibold">{t("Ingrediënten")}</h2>
+                <button onClick={() => setShowIng(false)} aria-label={t("Sluiten")} className="grid h-11 w-11 place-items-center rounded-xl hover:bg-muted"><X className="h-5 w-5" /></button>
               </div>
-              {servings && <p className="mt-1 text-sm text-muted-foreground">Voor {servings} {servings === 1 ? "persoon" : "personen"}</p>}
+              {servings && <p className="mt-1 text-sm text-muted-foreground">{t(servings === 1 ? "Voor {n} persoon" : "Voor {n} personen", { n: servings })}</p>}
               <ul className="mt-4 divide-y divide-border">
                 {ingredients.map((ing, i) => (
                   <li key={i} className="py-3 text-lg">
@@ -330,7 +350,7 @@ export function CookMode({
                 ))}
               </ul>
               <button onClick={testSound} className="mt-6 flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-                <Volume2 className="h-4 w-4" /> Test het timergeluid
+                <Volume2 className="h-4 w-4" /> {t("Test het timergeluid")}
               </button>
             </motion.aside>
           </>
@@ -348,10 +368,11 @@ function PrepScreen({ tasks, done, onToggle, onTimer, ingredientCount, onShowIng
   ingredientCount: number;
   onShowIngredients: () => void;
 }) {
+  const tr = useT();
   return (
     <div className="max-w-3xl">
-      <h2 className="font-serif text-5xl font-bold leading-none text-butter sm:text-7xl">Eerst dit</h2>
-      <p className="mt-4 text-lg text-on-ink/75 sm:text-xl">Doe dit vóór stap 1, dan staat alles klaar als je het nodig hebt.</p>
+      <h2 className="font-serif text-5xl font-bold leading-none text-butter sm:text-7xl">{tr("Eerst dit")}</h2>
+      <p className="mt-4 text-lg text-on-ink/75 sm:text-xl">{tr("Doe dit vóór stap 1, dan staat alles klaar als je het nodig hebt.")}</p>
       <ul className="mt-8 border-t-2 border-on-ink/25">
         {tasks.map((t, i) => {
           const Icon = PREP_ICON[t.kind];
@@ -366,11 +387,11 @@ function PrepScreen({ tasks, done, onToggle, onTimer, ingredientCount, onShowIng
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   )}
                 </span>
-                <span className={`text-xl leading-snug sm:text-2xl ${on ? "text-on-ink/50 line-through decoration-butter/60" : ""}`}>{t.text}</span>
+                <span className={`text-xl leading-snug sm:text-2xl ${on ? "text-on-ink/50 line-through decoration-butter/60" : ""}`}>{prepText(t, tr)}</span>
               </button>
               {t.timer && !on && (
-                <button onClick={() => onTimer(t.timer!.label, t.timer!.seconds)} className="ml-15 inline-flex h-11 items-center gap-2 rounded-xl border-2 border-butter/70 px-4 font-semibold text-butter transition hover:bg-butter hover:text-on-butter sm:ml-0">
-                  <TimerIcon className="h-4 w-4" /> Timer {Math.round(t.timer.seconds / 60)} min
+                <button onClick={() => onTimer(tr(t.timer!.label), t.timer!.seconds)} className="ml-15 inline-flex h-11 items-center gap-2 rounded-xl border-2 border-butter/70 px-4 font-semibold text-butter transition hover:bg-butter hover:text-on-butter sm:ml-0">
+                  <TimerIcon className="h-4 w-4" /> {tr("Timer {n} min", { n: Math.round(t.timer.seconds / 60) })}
                 </button>
               )}
             </li>
@@ -379,7 +400,7 @@ function PrepScreen({ tasks, done, onToggle, onTimer, ingredientCount, onShowIng
       </ul>
       {ingredientCount > 0 && (
         <button onClick={onShowIngredients} className="mt-6 inline-flex items-center gap-2 font-semibold text-on-ink/80 underline decoration-on-ink/30 underline-offset-4 hover:text-on-ink">
-          <ListChecks className="h-5 w-5" /> Zet ook de {ingredientCount} ingrediënten klaar
+          <ListChecks className="h-5 w-5" /> {tr("Zet ook de {n} ingrediënten klaar", { n: ingredientCount })}
         </button>
       )}
     </div>

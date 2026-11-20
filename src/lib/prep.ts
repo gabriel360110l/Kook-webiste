@@ -8,6 +8,11 @@ export type PrepTask = {
   step: number;
   /** Voorstel voor een timer, in seconden. */
   timer?: { label: string; seconds: number };
+  /** Losse gegevens, zodat de tekst ook in een andere taal gemaakt kan worden. */
+  temp?: number | null;
+  fan?: boolean;
+  wait?: string;
+  overnight?: boolean;
 };
 
 const OVEN = /\boven\b|ovenschaal|preheat|voorverwarm/i;
@@ -54,6 +59,8 @@ export function findPrepTasks(steps: string[]): PrepTask[] {
       text: temp ? `Verwarm de oven voor op ${temp} °C${fan}` : `Verwarm de oven voor${fan}`,
       step: pick.i,
       timer: { label: "Oven voorverwarmen", seconds: 10 * 60 },
+      temp,
+      fan: !!fan,
     });
   }
 
@@ -68,6 +75,8 @@ export function findPrepTasks(steps: string[]): PrepTask[] {
             ? `Let op: in stap ${i + 1} moet het een nacht wachten`
             : `Let op: in stap ${i + 1} moet het ${longest.label} wachten`,
           step: i,
+          overnight,
+          wait: overnight ? undefined : longest.label,
         });
       }
     }
