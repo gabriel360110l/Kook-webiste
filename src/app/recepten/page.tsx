@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Link2, PenLine, Video } from "lucide-react";
 import { AddRecipeButton } from "@/components/AddRecipeButton";
 import { RecipeGrid } from "@/components/RecipeGrid";
-import { getUserOrNull, listRecipes } from "@/lib/recipes";
+import { getUserOrNull, listFolders, listRecipes } from "@/lib/recipes";
 
 export const metadata = { title: "Mijn recepten — Kookboek" };
 
@@ -14,8 +14,10 @@ function greeting() {
   return "Goedenavond";
 }
 
-export default async function RecipesPage({ searchParams }: { searchParams: Promise<{ favorieten?: string }> }) {
-  const [user, recipes, params] = await Promise.all([getUserOrNull(), listRecipes().catch(() => null), searchParams]);
+export default async function RecipesPage({ searchParams }: { searchParams: Promise<{ favorieten?: string; map?: string }> }) {
+  const [user, recipes, folders, params] = await Promise.all([getUserOrNull(), listRecipes().catch(() => null), listFolders(), searchParams]);
+  const map = String(params.map ?? "");
+  const initialFolder = params.favorieten ? "favorieten" : /^(gemaakt|favorieten)$|^[0-9a-f-]{36}$/i.test(map) ? map : "alle";
   const name = String(user?.user_metadata?.display_name ?? "").split(" ")[0];
 
   return (
@@ -35,7 +37,7 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
         <EmptyState />
       ) : (
         <div className="mt-8">
-          <RecipeGrid recipes={recipes} initialFilter={params.favorieten ? "favorieten" : "alles"} />
+          <RecipeGrid recipes={recipes} folders={folders} initialFolder={initialFolder} />
         </div>
       )}
       <AddRecipeButton />

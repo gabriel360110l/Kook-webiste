@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getRecipe } from "@/lib/recipes";
+import { getRecipe, listFolders, recipeFolderIds } from "@/lib/recipes";
 import { RecipeClient } from "./RecipeClient";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -8,7 +8,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
-  const recipe = await getRecipe((await params).id);
+  const { id } = await params;
+  const [recipe, folders, inFolders] = await Promise.all([getRecipe(id), listFolders(), recipeFolderIds(id)]);
   if (!recipe) notFound();
-  return <RecipeClient recipe={recipe} />;
+  return <RecipeClient recipe={recipe} folders={folders} inFolders={inFolders} />;
 }

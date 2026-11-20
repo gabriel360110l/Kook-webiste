@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ChefHat, Clock, ExternalLink, Heart, Minus, Pencil, PlayCircle, Plus, Printer, RotateCcw, Timer, Trash2, Users } from "lucide-react";
+import { ArrowLeft, ChefHat, FolderPlus, Clock, ExternalLink, Heart, Minus, Pencil, PlayCircle, Plus, Printer, RotateCcw, Timer, Trash2, Users } from "lucide-react";
 import { formatQuantity } from "@/lib/recipe-parser";
 import { formatMinutes, totalMinutes } from "@/lib/format";
 import { findDurations } from "@/lib/timers";
 import type { Ingredient, Recipe } from "@/lib/types";
 import { CookMode } from "./CookMode";
-import { RecipeActions, type RecipeActionHandlers } from "./RecipeActions";
+import { RecipeActions, Sheet, type RecipeActionHandlers } from "./RecipeActions";
+import { CookedQuestion, CookedToggle, FolderPicker, cookedText, type LibraryHandlers } from "./RecipeLibrary";
+import { useToast } from "./Toast";
 import { RecipeImage } from "./RecipeImage";
 import { TikTokEmbed } from "./TikTokEmbed";
 import { StepText } from "./StepText";
@@ -52,6 +54,7 @@ export function RecipeView({
   onFavorite,
   onDelete,
   actions,
+  library,
   shared,
   onCookFinished,
   finishSlot,
@@ -63,6 +66,8 @@ export function RecipeView({
   onFavorite?: (fav: boolean) => Promise<void>;
   onDelete?: () => Promise<void>;
   actions?: OwnActions;
+  /** Mappen en "Gemaakt" (alleen bij je eigen recepten). */
+  library?: LibraryHandlers;
   /** Gedeeld recept van iemand anders (via een link). */
   shared?: { author: string; banner?: React.ReactNode };
   /** Wordt aangeroepen als je in de kookmodus de laatste stap afrondt (bijv. voor "Gemaakt"). */
@@ -79,6 +84,13 @@ export function RecipeView({
   const [favorite, setFavorite] = useState(recipe.favorite);
   const [cooking, setCooking] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [cooked, setCooked] = useState({ count: library?.cookedCount ?? 0, last: library?.lastCookedAt ?? null });
+  const [inFolders, setInFolders] = useState(library?.inFolders ?? []);
+  const [libSheet, setLibSheet] = useState<"folders" | "cooked" | null>(null);
+  const toast = useToast();
+  // Alleen vragen als je zelf de stappen hebt afgevinkt, en één keer per bezoek.
+  const touchedSteps = useRef(false);
+  const askedCooked = useRef(false);
   const { start: startTimer } = useTimers();
   const path = usePathname();
   const start = (label: string, seconds: number) => startTimer(label, seconds, { title: recipe.title, href: path });
@@ -91,6 +103,7 @@ export function RecipeView({
   const total = totalMinutes(recipe.prep_minutes, recipe.cook_minutes);
 
   const toggle = (set: Set<number>, update: (s: Set<number>) => void, i: number) => {
+    if (set === doneSteps) touchedSteps.current = true;
     const next = new Set(set);
     if (next.has(i)) next.delete(i);
     else next.add(i);
@@ -100,6 +113,29 @@ export function RecipeView({
   const ingredientNames = useMemo(() => recipe.ingredients.map((i) => i.name), [recipe.ingredients]);
   const scaled = recipe.ingredients.map((i) => ({ ...i, display: formatQuantity(i.quantity, factor) }));
   const progress = recipe.steps.length ? doneSteps.size / recipe.steps.length : 0;
+  const allDone = recipe.steps.length > 0 && doneSteps.size === recipe.steps.length;
+
+  // Klaar met koken (alle stappen af en kookmodus dicht)? Vraag of je het gemaakt hebt.
+  useEffect(() => {
+    if (!library || cooking || !allDone || !touchedSteps.current || askedCooked.current) return;
+    askedCooked.current = true;
+    const t = setTimeout(() => setLibSheet("cooked"), 350);
+    return () => clearTimeout(t);
+  }, [library, cooking, allDone]);
+
+  const markCooked = async (on: boolean) => {
+    if (!library) return;
+    const before = cooked;
+    setCooked(on ? { count: before.count + 1, last: new Date().toISOString() } : { count: 0, last: null });
+    const res = await library.onCooked(on);
+    if (res.error) {
+      setCooked(before);
+      toast({ text: res.error });
+      return;
+    }
+    setCooked({ count: res.count ?? 0, last: res.last ?? null });
+    toast(on ? { text: "Staat in je map Gemaakt", href: "/recepten?map=gemaakt", action: "Bekijk" } : { text: "Niet meer gemaakt" });
+  };
 
   return (
     <article className={recipe.steps.length > 0 ? "pb-40 md:pb-24" : "pb-24"}>
@@ -151,6 +187,11 @@ export function RecipeView({
             <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${recipe.category === "bakken" ? "bg-bake text-on-bake" : "bg-primary/10 text-primary"}`}>
               {recipe.category === "bakken" ? "Bakken" : "Koken"}
             </span>
+            {library && (
+              <span className="ml-2 inline-block align-top">
+                <CookedToggle count={cooked.count} onToggle={() => markCooked(cooked.count === 0)} />
+              </span>
+            )}
             <h1 className="mt-3 font-serif text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-5xl">{recipe.title}</h1>
             {recipe.description && <p className="mt-3 line-clamp-2 max-w-xl leading-relaxed text-muted-foreground md:mt-4 md:line-clamp-none md:text-lg">{recipe.description}</p>}
             {total ? (
@@ -180,8 +221,18 @@ export function RecipeView({
                   onAddToList: () => actions.onAddToList(factor),
                   onPlan: (day) => actions.onPlan(day, base ? servings : null),
                 }}
+                extra={
+                  library
+                    ? (pill) => (
+                        <button onClick={() => setLibSheet("folders")} className={`${pill} ${inFolders.length ? "border-primary/40 text-primary" : ""}`}>
+                          <FolderPlus className="h-4 w-4" /> {inFolders.length ? `In ${inFolders.length === 1 ? "1 map" : `${inFolders.length} mappen`}` : "In map"}
+                        </button>
+                      )
+                    : undefined
+                }
               />
             )}
+            {library && cooked.count > 0 && <p className="no-print mt-3 text-sm text-muted-foreground">{cookedText(cooked.count, cooked.last)}</p>}
             {shared?.banner}
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className={`order-first aspect-[5/2] overflow-hidden rounded-3xl border border-border shadow-xl shadow-primary/10 print:hidden md:order-none md:block md:aspect-[4/3] md:rounded-[28px] ${recipe.image_url ? "" : "hidden"}`}>
@@ -378,6 +429,26 @@ export function RecipeView({
             onFinished={onCookFinished}
             finishSlot={finishSlot}
           />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {library && libSheet === "folders" && (
+          <Sheet title="In welke map?" onClose={() => setLibSheet(null)}>
+            <FolderPicker handlers={library} inFolders={inFolders} setInFolders={setInFolders} />
+          </Sheet>
+        )}
+        {library && libSheet === "cooked" && (
+          <Sheet title="Heb je dit gemaakt?" onClose={() => setLibSheet(null)}>
+            <CookedQuestion
+              count={cooked.count}
+              onNo={() => setLibSheet(null)}
+              onYes={async () => {
+                await markCooked(true);
+                setLibSheet(null);
+              }}
+            />
+          </Sheet>
         )}
       </AnimatePresence>
 
