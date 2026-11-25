@@ -3,19 +3,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { adminBlockUser, adminDismiss, adminHideRecipe, adminRestoreRecipe } from "@/app/kok/actions";
+import { adminBlockUser, adminDismiss, adminHideRecipe, adminHideReview, adminRestoreRecipe, adminRestoreReview } from "@/app/kok/actions";
 import { useLocale, useT } from "@/components/I18nProvider";
 import { intlLocale } from "@/lib/i18n";
 import { REPORT_REASONS } from "@/lib/openbaar";
 
 export interface ReportGroup {
-  target_type: "recept" | "profiel";
+  target_type: "recept" | "profiel" | "review";
   target_id: string;
   first_at: string;
   count: number;
   reports: { reason: string; details: string; at: string }[];
   recipe: { title: string; hidden_at: string | null; author: string | null; author_id: string } | null;
   profile: { username: string | null; bio: string; blocked_at: string | null } | null;
+  review?: { stars: number; body: string; hidden_at: string | null; author: string | null; author_id: string; recipe_id: string; recipe_title: string } | null;
 }
 
 export function ReportsClient({ groups }: { groups: ReportGroup[] }) {
@@ -52,13 +53,17 @@ function Group({ group: g }: { group: ReportGroup }) {
     router.refresh();
   };
 
-  const authorId = g.target_type === "profiel" ? g.target_id : g.recipe?.author_id;
+  const authorId = g.target_type === "profiel" ? g.target_id : g.target_type === "review" ? g.review?.author_id : g.recipe?.author_id;
   const btn = "rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60";
 
   return (
     <li className="rounded-3xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        {g.target_type === "recept" ? (
+        {g.target_type === "review" ? (
+          <h2 className="text-lg font-semibold">
+            {t("Review van @{author}", { author: g.review?.author ?? "?" })}
+          </h2>
+        ) : g.target_type === "recept" ? (
           <h2 className="text-lg font-semibold">
             <Link href={`/recept/${g.target_id}`} className="underline-offset-4 hover:underline">{g.recipe?.title ?? t("Verwijderd recept")}</Link>
           </h2>
@@ -70,6 +75,17 @@ function Group({ group: g }: { group: ReportGroup }) {
         <span className="text-sm text-muted-foreground">{g.count === 1 ? t("1 melding") : t("{n} meldingen", { n: g.count })}</span>
       </div>
       {g.target_type === "recept" && g.recipe?.author && <p className="mt-1 text-sm text-muted-foreground">{t("Recept van")} @{g.recipe.author}</p>}
+      {g.review && (
+        <>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("Bij")}{" "}
+            <Link href={`/recept/${g.review.recipe_id}#reviews`} className="underline-offset-4 hover:underline">{g.review.recipe_title}</Link>
+          </p>
+          <p className="mt-2 text-sm font-semibold">{g.review.stars === 1 ? t("1 ster") : t("{n} sterren", { n: g.review.stars })}</p>
+          {g.review.body && <p className="mt-1 whitespace-pre-line text-sm">{g.review.body}</p>}
+          {g.review.hidden_at && <p className="mt-2 text-sm font-semibold text-destructive">{t("Nu verborgen")}</p>}
+        </>
+      )}
       {g.recipe?.hidden_at && <p className="mt-2 text-sm font-semibold text-destructive">{t("Nu verborgen")}</p>}
       {g.profile?.bio && <p className="mt-2 whitespace-pre-line text-sm">{g.profile.bio}</p>}
 
@@ -88,7 +104,16 @@ function Group({ group: g }: { group: ReportGroup }) {
       </label>
       {error && <p role="alert" className="mt-2 text-sm font-medium text-destructive">{error}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
-        {g.target_type === "recept" ? (
+        {g.target_type === "review" ? (
+          <>
+            <button disabled={busy} onClick={() => run(() => adminRestoreReview(g.target_id))} className={`${btn} border border-border hover:bg-muted`}>
+              {t("Klopt niet, laten staan")}
+            </button>
+            <button disabled={busy} onClick={() => run(() => adminHideReview(g.target_id, why), true)} className={`${btn} bg-primary text-on-primary hover:bg-primary-hover`}>
+              {t("Review verbergen")}
+            </button>
+          </>
+        ) : g.target_type === "recept" ? (
           <>
             <button disabled={busy} onClick={() => run(() => adminRestoreRecipe(g.target_id))} className={`${btn} border border-border hover:bg-muted`}>
               {t("Klopt niet, laten staan")}

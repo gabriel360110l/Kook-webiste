@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock, Search } from "lucide-react";
+import { Stars } from "@/components/openbaar/Stars";
+import { formatRating } from "@/lib/reviews";
 import { PublicHeader } from "@/components/PublicHeader";
 import { RecipeImage } from "@/components/RecipeImage";
 import { SiteFooter } from "@/components/SiteFooter";
 import { formatMinutes } from "@/lib/format";
 import { getLocale, getT } from "@/lib/i18n-server";
 import { getUserOrNull } from "@/lib/recipes";
-import { searchGroups } from "@/lib/zoeken";
+import { bestRated, searchGroups } from "@/lib/zoeken";
 import { getDishGroups } from "@/lib/zoeken-data";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -59,6 +61,7 @@ export default async function ZoekenPage({ searchParams }: { searchParams: Promi
               const image = g.items.find((i) => i.image)?.image ?? "";
               const fastest = g.items.reduce<number | null>((m, i) => (i.minutes && (!m || i.minutes < m) ? i.minutes : m), null);
               const n = g.items.length;
+              const best = bestRated(g.items);
               return (
                 <li key={g.key}>
                   <Link
@@ -70,6 +73,13 @@ export default async function ZoekenPage({ searchParams }: { searchParams: Promi
                     </span>
                     <span className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
                       <span className="line-clamp-2 text-[15px] font-semibold leading-snug transition-colors group-hover:text-primary sm:text-base">{g.name}</span>
+                      {best?.rating ? (
+                        <span className="flex items-center gap-1.5 text-[13px]">
+                          <Stars value={best.rating} className="h-3.5 w-3.5" />
+                          <span className="font-semibold tabular-nums">{formatRating(best.rating, locale)}</span>
+                          <span className="sr-only">{t("beste variant, {n} van de 5 sterren", { n: formatRating(best.rating, locale) })}</span>
+                        </span>
+                      ) : null}
                       <span className="mt-auto flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
                         <span className={n > 1 ? "font-semibold text-primary" : ""}>{n === 1 ? t("1 variant") : t("{n} varianten", { n })}</span>
                         {fastest ? (

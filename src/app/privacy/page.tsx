@@ -52,7 +52,11 @@ export default function PrivacyPage() {
           notities, de inhoud van het recept en je foto&apos;s komen er nooit in. Wil je dit niet? Zet het uit bij{" "}
           <Link href="/account">Account en privacy</Link>.
         </li>
-        <li>Iemand kan een openbaar recept melden. De maker ziet niet wie er gemeld heeft. Verbergen we iets, dan zie je de reden bij je recept.</li>
+        <li>
+          Schrijf je een review bij een openbaar recept, dan is die openbaar met je gebruikersnaam: je sterren, je tekst, de datum en of je het
+          gemaakt hebt. Je kunt je review altijd aanpassen of verwijderen. Verwijder je je account, dan verdwijnen je reviews ook.
+        </li>
+        <li>Iemand kan een openbaar recept of review melden. De maker ziet niet wie er gemeld heeft. Verbergen we iets, dan zie je de reden bij je recept.</li>
       </ul>
 
       <h2>Met wie delen we gegevens?</h2>

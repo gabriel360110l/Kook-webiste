@@ -15,6 +15,11 @@ export interface PublicRecipeCard {
   published_at: string;
   author: string;
   author_noindex: boolean;
+  /** Gemiddeld aantal sterren (null zonder reviews; ontbreekt zolang de database-update er niet is). */
+  rating?: number | null;
+  reviews?: number;
+  /** Hoeveel reviewers zeggen dat ze het gemaakt hebben. */
+  made?: number;
 }
 
 export interface PublicRecipe extends PublicRecipeCard {
@@ -80,6 +85,44 @@ export async function listPublicRecipes(limit = 24): Promise<PublicRecipeCard[]>
   if (error || !data) return [];
   return data as PublicRecipeCard[];
 }
+
+export async function listTopRecipes(limit = 24): Promise<PublicRecipeCard[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("list_top_recipes", { lim: limit });
+  if (error || !data) return [];
+  return data as PublicRecipeCard[];
+}
+
+export interface Review {
+  id: string;
+  author: string;
+  stars: number;
+  body: string;
+  made_it: boolean;
+  created_at: string;
+  updated_at: string;
+  reply: string;
+  reply_at: string | null;
+  is_mine: boolean;
+}
+
+export interface RecipeReviews {
+  reviews: Review[];
+  mine: { stars: number; body: string; made_it: boolean; hidden: boolean; hidden_reason: string } | null;
+  can_reply: boolean;
+  /** Null als je een review mag schrijven, anders de reden (zie REVIEW_BLOCKED). */
+  blocked: string | null;
+}
+
+/** Reviews bij een openbaar recept. Null zolang de database-update er niet is. */
+export const getRecipeReviews = cache(async (id: string): Promise<RecipeReviews | null> => {
+  if (!UUID.test(id)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_recipe_reviews", { rid: id });
+  if (error || !data) return null;
+  const r = data as RecipeReviews;
+  return { ...r, reviews: r.reviews ?? [] };
+});
 
 export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   const supabase = await createClient();

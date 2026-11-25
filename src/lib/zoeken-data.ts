@@ -22,6 +22,6 @@ export const getDishGroups = unstable_cache(
     }
     return dishGroups(buildIndex(raw, ONTDEK));
   },
-  ["zoek-index-v1"],
+  ["zoek-index-v2"],
   { revalidate: 300, tags: ["zoek-index"] },
 );

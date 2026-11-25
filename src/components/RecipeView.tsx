@@ -70,7 +70,7 @@ export function RecipeView({
   /** Mappen en "Gemaakt" (alleen bij je eigen recepten). */
   library?: LibraryHandlers;
   /** Gedeeld recept van iemand anders (via een link). */
-  shared?: { author: string; authorHref?: string; banner?: React.ReactNode; back?: { href: string; label: string } };
+  shared?: { author: string; authorHref?: string; banner?: React.ReactNode; back?: { href: string; label: string }; rating?: React.ReactNode; after?: React.ReactNode };
   /** Wordt aangeroepen als je in de kookmodus de laatste stap afrondt (bijv. voor "Gemaakt"). */
   onCookFinished?: () => void;
   /** Extra inhoud op het eindscherm van de kookmodus. */
@@ -205,6 +205,7 @@ export function RecipeView({
               </span>
             )}
             <h1 className="mt-3 font-serif text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-5xl">{recipe.title}</h1>
+            {shared?.rating}
             {recipe.description && <p className="mt-3 line-clamp-2 max-w-xl leading-relaxed text-muted-foreground md:mt-4 md:line-clamp-none md:text-lg">{recipe.description}</p>}
             {total ? (
               <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground md:hidden">
@@ -416,6 +417,8 @@ export function RecipeView({
           )}
         </div>
       </div>
+
+      {shared?.after && <div className="mx-auto mt-16 max-w-6xl px-5">{shared.after}</div>}
 
       {recipe.steps.length > 0 && !cooking && (
         <div className={`no-print fixed inset-x-0 z-30 px-4 pb-3 md:hidden ${hasTabBar ? "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]" : "bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"}`}>

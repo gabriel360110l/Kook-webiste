@@ -38,11 +38,13 @@ export default function TermsPage() {
         <li>Geen gevaarlijke recepten, bijvoorbeeld met giftige planten of paddenstoelen of onveilige bewaartips.</li>
         <li>Je geeft ons toestemming om je openbare recepten op Kookboek te tonen, zolang ze openbaar zijn. Ze blijven van jou.</li>
         <li>Je kunt een recept altijd weer privé maken of verwijderen.</li>
+        <li>Een review gaat over het recept: eerlijk, zonder scheldwoorden, links of reclame. Geen reviews op je eigen recepten of voor vrienden die je erom vragen.</li>
+        <li>De maker van een recept mag één keer kort antwoorden op een review.</li>
       </ul>
 
       <h2>5. Melden en verwijderen</h2>
       <ul>
-        <li>Zie je iets dat niet klopt? Gebruik de knop &ldquo;Melden&rdquo; bij het recept of profiel, of mail naar {SITE.contactEmail}.</li>
+        <li>Zie je iets dat niet klopt? Gebruik de knop &ldquo;Melden&rdquo; bij het recept, profiel of de review, of mail naar {SITE.contactEmail}.</li>
         <li>Na meerdere meldingen kan een recept vanzelf tijdelijk verborgen worden, tot de beheerder ernaar kijkt.</li>
         <li>We mogen openbare inhoud verbergen die tegen deze regels ingaat. Bij herhaling kunnen we je account blokkeren voor openbare recepten. Je ziet altijd de reden.</li>
         <li>Ben je het niet eens met een beslissing? Mail ons, dan kijken we er opnieuw naar.</li>

@@ -9,8 +9,10 @@ import { useT } from "@/components/I18nProvider";
 import { Sheet } from "@/components/RecipeActions";
 import { REPORT_REASONS } from "@/lib/openbaar";
 
-/** "Melden": iedereen met een account kan een recept of profiel melden bij de beheerder. */
-export function ReportButton({ targetType, targetId, loggedIn }: { targetType: "recept" | "profiel"; targetId: string; loggedIn: boolean }) {
+/** "Melden": iedereen met een account kan een recept, profiel of review melden bij de beheerder. */
+const TITLE = { recept: "Recept melden", profiel: "Profiel melden", review: "Review melden" } as const;
+
+export function ReportButton({ targetType, targetId, loggedIn }: { targetType: "recept" | "profiel" | "review"; targetId: string; loggedIn: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -33,11 +35,11 @@ export function ReportButton({ targetType, targetId, loggedIn }: { targetType: "
   return (
     <>
       <button onClick={() => setOpen(true)} className="no-print inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-destructive">
-        <Flag className="h-4 w-4" /> {targetType === "recept" ? t("Recept melden") : t("Profiel melden")}
+        <Flag className="h-4 w-4" /> {targetType === "review" ? t("Melden") : t(TITLE[targetType])}
       </button>
       <AnimatePresence>
         {open && (
-          <Sheet title={targetType === "recept" ? t("Recept melden") : t("Profiel melden")} onClose={() => setOpen(false)}>
+          <Sheet title={t(TITLE[targetType])} onClose={() => setOpen(false)}>
             <div className="p-5 pt-1">
               {!loggedIn ? (
                 <>

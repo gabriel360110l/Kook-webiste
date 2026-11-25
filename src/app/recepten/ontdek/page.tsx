@@ -1,15 +1,17 @@
 import { titleFor } from "@/lib/i18n-server";
 import { ONTDEK } from "@/lib/ontdek";
 import { listRecipes } from "@/lib/recipes";
-import { getT } from "@/lib/i18n-server";
-import { listPublicRecipes } from "@/lib/openbaar-data";
+import { listPublicRecipes, listTopRecipes } from "@/lib/openbaar-data";
+import { CommunityTabs } from "@/components/openbaar/CommunityTabs";
 import { PublicRecipeCards } from "@/components/openbaar/PublicRecipeCards";
 import { OntdekClient, type OntdekItem } from "./OntdekClient";
 
 export const generateMetadata = titleFor("Ontdek");
 
 export default async function OntdekPage() {
-  const [own, community, t] = await Promise.all([listRecipes().catch(() => []), listPublicRecipes(8), getT()]);
+  const [own, community, top] = await Promise.all([listRecipes().catch(() => []), listPublicRecipes(8), listTopRecipes(8)]);
+  // Alleen een "Best beoordeeld"-tab als er echt reviews zijn.
+  const hasRated = top.some((r) => (r.reviews ?? 0) > 0);
   const saved = new Map(own.map((r) => [r.title.trim().toLowerCase(), r]));
   const items: OntdekItem[] = ONTDEK.map((r) => ({
     slug: r.slug,
@@ -31,11 +33,7 @@ export default async function OntdekPage() {
       items={items}
       community={
         community.length > 0 ? (
-          <section aria-labelledby="koks-kop" className="mt-10 border-t-2 border-foreground pt-5">
-            <h2 id="koks-kop" className="font-serif text-2xl font-semibold">{t("Nieuw van andere koks")}</h2>
-            <p className="mt-1 max-w-xl text-muted-foreground">{t("Recepten die mensen zelf hebben geschreven en openbaar hebben gemaakt.")}</p>
-            <div className="mt-5"><PublicRecipeCards recipes={community} /></div>
-          </section>
+          <CommunityTabs best={hasRated ? <PublicRecipeCards recipes={top} /> : null} nieuw={<PublicRecipeCards recipes={community} />} />
         ) : null
       }
     />
