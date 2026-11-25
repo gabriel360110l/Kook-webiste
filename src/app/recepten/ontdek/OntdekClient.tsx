@@ -44,7 +44,7 @@ function dietOk(d: Diet, f: DietFilter) {
   return true;
 }
 
-export function OntdekClient({ items }: { items: OntdekItem[] }) {
+export function OntdekClient({ items, community }: { items: OntdekItem[]; community?: React.ReactNode }) {
   const t = useT();
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState<Region | "alles">("alles");
@@ -70,6 +70,7 @@ export function OntdekClient({ items }: { items: OntdekItem[] }) {
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">
         {t("{n} recepten uit de hele wereld, allemaal in het Nederlands. Zie je iets lekkers? Bewaar het in je eigen kookboek.", { n: items.length })}
       </p>
+      {community}
 
       <div className="mt-8 space-y-4">
         <div className="relative max-w-md">

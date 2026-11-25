@@ -12,6 +12,7 @@ import type { Category, Ingredient, RecipeInput, SourceType } from "@/lib/types"
 import { RecipeImage } from "./RecipeImage";
 import { TranslateBar } from "./TranslateBar";
 import { useT } from "./I18nProvider";
+import { fitWithin } from "@/lib/openbaar";
 
 type Draft = Omit<RecipeInput, "ingredients" | "steps"> & { ingredientsText: string; stepsText: string };
 
@@ -295,6 +296,29 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
   );
 }
 
+/**
+ * Tekent de foto opnieuw: kleiner (max 1600 px) en zonder verborgen gegevens zoals
+ * de GPS-plek waar hij gemaakt is. Lukt dat niet (heel oude browser), dan de originele foto.
+ */
+async function shrinkPhoto(file: File): Promise<Blob> {
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const { width, height } = fitWithin(bitmap.width, bitmap.height, 1600);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+    const type = file.type === "image/jpeg" ? "image/jpeg" : "image/webp";
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.85));
+    return blob && blob.type === type ? blob : file;
+  } catch {
+    return file;
+  }
+}
+
 function PhotoPicker({ value, title, onChange }: { value: string; title: string; onChange: (v: string) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const t = useT();
@@ -309,9 +333,10 @@ function PhotoPicker({ value, title, onChange }: { value: string; title: string;
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return setUploading(false);
-    const ext = file.type.split("/")[1].replace("jpeg", "jpg");
+    const clean = await shrinkPhoto(file);
+    const ext = clean.type.split("/")[1].replace("jpeg", "jpg");
     const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("recipe-images").upload(path, file, { contentType: file.type });
+    const { error } = await supabase.storage.from("recipe-images").upload(path, clean, { contentType: clean.type });
     setUploading(false);
     if (error) return setErr(t("Uploaden lukte niet."));
     onChange(supabase.storage.from("recipe-images").getPublicUrl(path).data.publicUrl);

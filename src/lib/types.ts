@@ -32,4 +32,9 @@ export interface Recipe extends Omit<RecipeInput, "ingredients" | "steps"> {
   /** Hoe vaak je dit hebt gemaakt (alleen als je het zelf aanvinkt). */
   cooked_count?: number;
   last_cooked_at?: string | null;
+  /** Openbaar voor iedereen (alleen eigen, zelf geschreven recepten). */
+  is_public?: boolean;
+  /** Door de beheerder verborgen, met de reden die de maker ziet. */
+  hidden_at?: string | null;
+  hidden_reason?: string;
 }

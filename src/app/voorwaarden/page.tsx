@@ -25,15 +25,35 @@ export default function TermsPage() {
         <li>Wat je zelf schrijft, blijft van jou.</li>
         <li>Recepten die je via een link of TikTok bewaart, zijn alleen voor eigen gebruik. De originele tekst, foto&apos;s en video&apos;s blijven van de maker. We tonen daarom altijd de bron.</li>
         <li>Zet geen inhoud op de site die illegaal is of rechten van anderen schendt.</li>
+        <li>Je recepten zijn privé, tot je er zelf één openbaar maakt.</li>
       </ul>
 
-      <h2>4. Aansprakelijkheid</h2>
+      <h2 id="openbaar">4. Openbare recepten</h2>
+      <p>Je kunt eigen recepten openbaar maken. Daarvoor gelden deze regels:</p>
+      <ul>
+        <li>Je bent 16 jaar of ouder.</li>
+        <li>Je maakt alleen recepten openbaar die je zelf hebt geschreven, met je eigen foto&apos;s. Recepten van een link of TikTok kunnen niet openbaar.</li>
+        <li>Geen scheldwoorden, haat, reclame, spam of persoonlijke gegevens van anderen.</li>
+        <li>Geen gevaarlijke recepten, bijvoorbeeld met giftige planten of paddenstoelen of onveilige bewaartips.</li>
+        <li>Je geeft ons toestemming om je openbare recepten op Kookboek te tonen, zolang ze openbaar zijn. Ze blijven van jou.</li>
+        <li>Je kunt een recept altijd weer privé maken of verwijderen.</li>
+      </ul>
+
+      <h2>5. Melden en verwijderen</h2>
+      <ul>
+        <li>Zie je iets dat niet klopt? Gebruik de knop &ldquo;Melden&rdquo; bij het recept of profiel, of mail naar {SITE.contactEmail}.</li>
+        <li>Na meerdere meldingen kan een recept vanzelf tijdelijk verborgen worden, tot de beheerder ernaar kijkt.</li>
+        <li>We mogen openbare inhoud verbergen die tegen deze regels ingaat. Bij herhaling kunnen we je account blokkeren voor openbare recepten. Je ziet altijd de reden.</li>
+        <li>Ben je het niet eens met een beslissing? Mail ons, dan kijken we er opnieuw naar.</li>
+      </ul>
+
+      <h2>6. Aansprakelijkheid</h2>
       <p>Recepten worden gebruikt op eigen risico. Let zelf op allergieën, houdbaarheid en hygiëne. We zijn niet aansprakelijk voor schade door het gebruik van de site, behalve als de wet dat verplicht.</p>
 
-      <h2>5. Wijzigingen</h2>
+      <h2>7. Wijzigingen</h2>
       <p>We kunnen deze voorwaarden aanpassen. Bij grote wijzigingen laten we het je weten.</p>
 
-      <h2>6. Contact en recht</h2>
+      <h2>8. Contact en recht</h2>
       <p>Vragen? Mail naar {SITE.contactEmail}. Op deze voorwaarden is Nederlands recht van toepassing.</p>
     </LegalPage>
   );

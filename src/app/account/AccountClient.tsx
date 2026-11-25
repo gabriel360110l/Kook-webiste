@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
@@ -8,8 +9,10 @@ import { ConfirmDialog } from "@/components/RecipeView";
 import { CookieSettingsButton } from "@/components/CookieNotice";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/I18nProvider";
+import type { MyProfile } from "@/lib/openbaar-data";
+import { PublicProfileForm } from "./PublicProfileForm";
 
-export function AccountClient({ name: initialName, email }: { name: string; email: string }) {
+export function AccountClient({ name: initialName, email, profile }: { name: string; email: string; profile: MyProfile | null }) {
   const router = useRouter();
   const t = useT();
   const [name, setName] = useState(initialName);
@@ -73,6 +76,16 @@ export function AccountClient({ name: initialName, email }: { name: string; emai
         </form>
       </section>
 
+      {profile && <PublicProfileForm profile={profile} />}
+
+      {profile?.is_admin && (
+        <section className="rounded-3xl border border-border bg-card p-6">
+          <h2 className="text-lg font-semibold">{t("Beheer")}</h2>
+          <p className="mt-1 text-muted-foreground">{t("Bekijk wat anderen hebben gemeld.")}</p>
+          <Link href="/beheer" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-border px-5 py-3 font-semibold transition hover:bg-muted">{t("Naar meldingen")}</Link>
+        </section>
+      )}
+
       <section className="rounded-3xl border border-border bg-card p-6">
         <h2 className="text-lg font-semibold">{t("Je gegevens downloaden")}</h2>
         <p className="mt-1 text-muted-foreground">{t("Een bestand met je account en al je recepten. Handig als back-up of om mee te nemen.")}</p>
@@ -89,7 +102,7 @@ export function AccountClient({ name: initialName, email }: { name: string; emai
 
       <section className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-destructive"><ShieldAlert className="h-5 w-5" /> {t("Account verwijderen")}</h2>
-        <p className="mt-1 text-muted-foreground">{t("Je account, al je recepten en foto's worden direct en voorgoed gewist.")}</p>
+        <p className="mt-1 text-muted-foreground">{t("Je account, al je recepten (ook openbare), je profiel en foto's worden direct en voorgoed gewist.")}</p>
         <button onClick={() => setConfirm(true)} className="mt-4 rounded-xl bg-destructive px-5 py-3 font-semibold text-on-destructive transition hover:opacity-90">{t("Account verwijderen")}</button>
         {error && <p role="alert" className="mt-3 text-sm font-medium text-destructive">{error}</p>}
       </section>
