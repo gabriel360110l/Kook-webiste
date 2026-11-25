@@ -3,5 +3,5 @@ export const SITE = {
   name: "Kookboek",
   owner: "Gabriel",
   contactEmail: "info.gab36@gmail.com",
-  legalUpdated: "19 november 2026",
+  legalUpdated: "25 november 2026",
 };

@@ -70,7 +70,7 @@ export function RecipeView({
   /** Mappen en "Gemaakt" (alleen bij je eigen recepten). */
   library?: LibraryHandlers;
   /** Gedeeld recept van iemand anders (via een link). */
-  shared?: { author: string; banner?: React.ReactNode; back?: { href: string; label: string } };
+  shared?: { author: string; authorHref?: string; banner?: React.ReactNode; back?: { href: string; label: string } };
   /** Wordt aangeroepen als je in de kookmodus de laatste stap afrondt (bijv. voor "Gemaakt"). */
   onCookFinished?: () => void;
   /** Extra inhoud op het eindscherm van de kookmodus. */
@@ -149,6 +149,11 @@ export function RecipeView({
             <Link href={shared.back.href} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-primary">
               <ArrowLeft className="h-4 w-4" /> {shared.back.label}
             </Link>
+          ) : shared?.authorHref ? (
+            <p className="text-sm font-semibold text-muted-foreground">
+              {t("Recept van")}{" "}
+              <Link href={shared.authorHref} className="text-primary underline-offset-4 hover:underline">@{shared.author}</Link>
+            </p>
           ) : shared ? (
             <p className="text-sm font-semibold text-muted-foreground">{t("Gedeeld door {author}", { author: shared.author })}</p>
           ) : (

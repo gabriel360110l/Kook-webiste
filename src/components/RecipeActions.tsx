@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { CalendarPlus, Check, Copy, Link2, Share2, ShoppingBasket, X } from "lucide-react";
 import { addDays, dayName, dayNumber, todayNL } from "@/lib/week";
 import { useLocale, useT } from "./I18nProvider";
+import { PublishBox, type PublishInfo } from "./openbaar/PublishBox";
 import { useToast } from "./Toast";
 
 const spring = { type: "spring" as const, stiffness: 420, damping: 32 };
@@ -15,6 +16,8 @@ export interface RecipeActionHandlers {
   shareToken: string | null;
   onShare: () => Promise<{ token?: string; error?: string }>;
   onStopShare: () => Promise<void>;
+  /** Openbaar maken (alleen bij je eigen recepten). */
+  publish?: PublishInfo;
 }
 
 /** De knoppen onder een recept: op de lijst, in het weekmenu, delen. */
@@ -73,6 +76,7 @@ export function RecipeActions({ title, ingredientCount, handlers, extra }: { tit
         {dialog === "share" && (
           <Sheet title={t("Recept delen")} onClose={() => setDialog(null)}>
             <ShareBox title={title} handlers={handlers} />
+            {handlers.publish && <PublishBox info={handlers.publish} />}
           </Sheet>
         )}
       </AnimatePresence>
@@ -183,7 +187,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         exit={{ y: 30, opacity: 0 }}
         transition={spring}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-[28px] bg-card pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-[28px] sm:pb-0"
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-card pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-[28px] sm:pb-0"
       >
         <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-border sm:hidden" />
         <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">

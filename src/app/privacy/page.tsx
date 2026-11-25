@@ -26,6 +26,8 @@ export default function PrivacyPage() {
           <tr><td>Je naam (optioneel)</td><td>Om je te begroeten</td><td>Uitvoering overeenkomst</td></tr>
           <tr><td>Je recepten, foto&apos;s, notities en links</td><td>Dat is de dienst zelf</td><td>Uitvoering overeenkomst</td></tr>
           <tr><td>Je boodschappenlijst en weekmenu</td><td>Dat is de dienst zelf</td><td>Uitvoering overeenkomst</td></tr>
+          <tr><td>Je gebruikersnaam en korte tekst (alleen als je een openbaar profiel maakt)</td><td>Zodat anderen zien van wie een openbaar recept is</td><td>Uitvoering overeenkomst</td></tr>
+          <tr><td>Meldingen die je doet, en meldingen over jouw openbare recepten</td><td>Misbruik tegengaan, verplicht volgens de Europese DSA</td><td>Wettelijke plicht en gerechtvaardigd belang</td></tr>
           <tr><td>Technische gegevens (IP-adres, tijdstip) in serverlogs</td><td>Beveiliging en storingen oplossen</td><td>Gerechtvaardigd belang</td></tr>
         </tbody>
       </table>
@@ -33,6 +35,19 @@ export default function PrivacyPage() {
         Je recepten zijn privé. Alleen jij kunt ze zien, tenzij je zelf een deellink maakt. Wie die link heeft, kan dan dat ene recept lezen
         (met je voornaam erbij, zonder je notities). Je kunt het delen altijd weer stoppen, dan werkt de link niet meer.
       </p>
+
+      <h2>Openbare recepten en je profiel</h2>
+      <p>
+        Je kunt zelf kiezen om een recept openbaar te maken. Dan kan iedereen het zien, ook zonder account, en kunnen zoekmachines zoals Google
+        het vinden. Openbaar zijn alleen: je gebruikersnaam, je korte tekst, je openbare recepten en hun foto&apos;s. Nooit openbaar zijn je
+        e-mailadres, je privérecepten, je notities, je boodschappenlijst, je weekmenu, je mappen en wat je hebt gemaakt.
+      </p>
+      <ul>
+        <li>Kies liever een bijnaam dan je volledige echte naam.</li>
+        <li>Foto&apos;s worden voor het uploaden verkleind. Daarbij halen we verborgen gegevens weg, zoals de plek waar de foto is gemaakt.</li>
+        <li>Wil je niet gevonden worden via Google? Zet dat uit bij <Link href="/account#openbaar">Account en privacy</Link>.</li>
+        <li>Iemand kan een openbaar recept melden. De maker ziet niet wie er gemeld heeft. Verbergen we iets, dan zie je de reden bij je recept.</li>
+      </ul>
 
       <h2>Met wie delen we gegevens?</h2>
       <p>We delen niets met adverteerders. We gebruiken deze diensten om de website te laten werken (verwerkers):</p>
@@ -48,7 +63,9 @@ export default function PrivacyPage() {
 
       <h2>Hoe lang bewaren we je gegevens?</h2>
       <p>
-        Zolang je een account hebt. Verwijder je je account, dan wissen we direct je profiel, recepten en foto&apos;s.
+        Zolang je een account hebt. Verwijder je je account, dan wissen we direct je profiel, recepten (ook openbare), foto&apos;s, je meldingen
+        en de meldingen over jou. Maak je een recept weer privé, dan is het meteen niet meer te zien. Zoekmachines kunnen een oude versie
+        nog even laten zien, tot ze de pagina opnieuw bekijken.
         Back-ups worden binnen 30 dagen overschreven. Serverlogs bewaren we maximaal 90 dagen.
       </p>
 
@@ -67,11 +84,14 @@ export default function PrivacyPage() {
       <h2>Beveiliging</h2>
       <p>
         Alle verbindingen zijn versleuteld (https). Wachtwoorden worden nooit leesbaar opgeslagen. Elke gebruiker kan
-        technisch alleen bij zijn eigen recepten.
+        technisch alleen bij zijn eigen recepten. Openbare recepten worden gelezen via een aparte weg die alleen de openbare velden doorgeeft.
       </p>
 
       <h2>Leeftijd</h2>
-      <p>Ben je jonger dan 16? Vraag dan toestemming aan je ouder of verzorger voordat je een account maakt.</p>
+      <p>
+        Ben je jonger dan 16? Vraag dan toestemming aan je ouder of verzorger voordat je een account maakt. Een openbaar profiel en openbare
+        recepten kan je pas maken als je 16 jaar of ouder bent.
+      </p>
 
       <h2>Cookies</h2>
       <p>Lees hierover meer op onze <Link href="/cookies">cookiepagina</Link>.</p>
