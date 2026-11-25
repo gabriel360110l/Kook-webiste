@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bookmark, Check, ChefHat, Clock, ExternalLink, EyeOff, Users, X } from "lucide-react";
+import { Bookmark, Check, ChefHat, Clock, ExternalLink, EyeOff, Star, Users, X } from "lucide-react";
 import { adminHideLink } from "@/app/kok/actions";
 import { useLocale, useT } from "@/components/I18nProvider";
 import { formatMinutes } from "@/lib/format";
+import { Stars } from "@/components/openbaar/Stars";
 import { ingredientDiff } from "@/lib/gerecht";
-import type { IndexItem } from "@/lib/zoeken";
+import { formatRating } from "@/lib/reviews";
+import { sortByTime, type IndexItem } from "@/lib/zoeken";
 
 const MAX = 3;
 
@@ -17,14 +19,35 @@ export function VariantsClient({ items, isAdmin }: { items: IndexItem[]; isAdmin
   const t = useT();
   const [picked, setPicked] = useState<string[]>([]);
   const [comparing, setComparing] = useState(false);
+  const [sort, setSort] = useState<"beste" | "snelste">("beste");
+  const shown = sort === "snelste" ? sortByTime(items) : items;
   const chosen = picked.map((id) => items.find((i) => i.id === id)).filter((i): i is IndexItem => !!i);
 
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= MAX ? p : [...p, id]));
 
   return (
     <>
-      <ul className="mt-8 divide-y divide-border border-y border-border">
-        {items.map((item) => (
+      {items.length > 2 && (
+        <div className="mt-6 flex gap-2" role="group" aria-label={t("Volgorde")}>
+          {(
+            [
+              ["beste", t("Beste eerst")],
+              ["snelste", t("Snelste eerst")],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setSort(id)}
+              aria-pressed={sort === id}
+              className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${sort === id ? "border-primary bg-primary text-on-primary" : "border-border hover:bg-muted"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className="mt-6 divide-y divide-border border-y border-border">
+        {shown.map((item) => (
           <VariantRow key={item.id} item={item} picked={picked.includes(item.id)} full={picked.length >= MAX} onToggle={() => toggle(item.id)} canCompare={items.length > 1} isAdmin={isAdmin} />
         ))}
       </ul>
@@ -88,6 +111,13 @@ function VariantRow({ item, picked, full, onToggle, canCompare, isAdmin }: { ite
         <p className="text-sm text-muted-foreground">{kindLabel(item, t)}</p>
         <p className="mt-0.5 text-lg font-semibold leading-snug">{item.title}</p>
         <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          {item.rating && item.reviews ? (
+            <span className="flex items-center gap-1.5">
+              <Stars value={item.rating} className="h-3.5 w-3.5" />
+              <span className="font-semibold text-foreground tabular-nums">{formatRating(item.rating, locale)}</span>
+              <span>({item.reviews === 1 ? t("1 review") : t("{n} reviews", { n: item.reviews })})</span>
+            </span>
+          ) : null}
           {item.minutes ? <span className="flex items-center gap-1 tabular-nums"><Clock className="h-3.5 w-3.5" aria-hidden="true" /> {formatMinutes(item.minutes, locale)}</span> : null}
           {item.ingredients ? <span>{t("{n} ingrediënten", { n: item.ingredients.length })}</span> : null}
           {item.kind === "link" ? <span className="flex items-center gap-1"><Bookmark className="h-3.5 w-3.5" aria-hidden="true" /> {item.saves === 1 ? t("1 keer bewaard") : t("{n} keer bewaard", { n: item.saves })}</span> : null}
@@ -150,6 +180,7 @@ function Compare({ items, onClose }: { items: IndexItem[]; onClose: () => void }
               <h3 className="mt-0.5 text-lg font-semibold leading-snug">{item.title}</h3>
               <dl className="mt-3 space-y-1 text-sm">
                 <div className="flex gap-2"><dt className="flex items-center gap-1 text-muted-foreground"><Clock className="h-3.5 w-3.5" aria-hidden="true" /> {t("Tijd")}</dt><dd className="font-semibold">{item.minutes ? formatMinutes(item.minutes, locale) : t("onbekend")}</dd></div>
+                <div className="flex gap-2"><dt className="flex items-center gap-1 text-muted-foreground"><Star className="h-3.5 w-3.5" aria-hidden="true" /> {t("Sterren")}</dt><dd className="font-semibold">{item.rating && item.reviews ? `${formatRating(item.rating, locale)} (${item.reviews})` : t("nog geen")}</dd></div>
                 <div className="flex gap-2"><dt className="flex items-center gap-1 text-muted-foreground"><Users className="h-3.5 w-3.5" aria-hidden="true" /> {t("Personen")}</dt><dd className="font-semibold">{item.servings ?? t("onbekend")}</dd></div>
               </dl>
               {item.ingredients ? (

@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { bioProblem, isReportReason, normalizeUsername, publishProblems, usernameProblem } from "@/lib/openbaar";
+import { REVIEW_BLOCKED, replyProblem, reviewProblem } from "@/lib/reviews";
 import { saveRecipe } from "@/app/recepten/actions";
 import type { RecipeInput } from "@/lib/types";
 
@@ -86,8 +87,8 @@ export async function setRecipePublic(id: string, makePublic: boolean): Promise<
 }
 
 /** Iets melden bij de beheerder. */
-export async function report(targetType: "recept" | "profiel", targetId: string, reason: string, details: string): Promise<{ error?: string }> {
-  if (!UUID.test(targetId) || !["recept", "profiel"].includes(targetType) || !isReportReason(reason)) return { error: "Dat lukte niet." };
+export async function report(targetType: "recept" | "profiel" | "review", targetId: string, reason: string, details: string): Promise<{ error?: string }> {
+  if (!UUID.test(targetId) || !["recept", "profiel", "review"].includes(targetType) || !isReportReason(reason)) return { error: "Dat lukte niet." };
   const supabase = await createClient();
   const {
     data: { user },
@@ -118,6 +119,51 @@ export async function copyPublicRecipe(id: string, pageUrl: string): Promise<{ i
   });
 }
 
+// ── Reviews ─────────────────────────────────────────────────────────────
+
+function reviewsChanged(recipeId: string) {
+  revalidatePath(`/recept/${recipeId}`);
+  revalidateTag("zoek-index");
+}
+
+/** Een review schrijven of aanpassen (één per persoon per recept). */
+export async function saveReview(recipeId: string, stars: number, body: string, madeIt: boolean): Promise<{ error?: string }> {
+  if (!UUID.test(recipeId)) return { error: "Onbekend recept." };
+  const text = String(body ?? "").trim();
+  const problem = reviewProblem(Number(stars), text);
+  if (problem) return { error: problem };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_review", { rid: recipeId, stars: Number(stars), body: text, made_it: !!madeIt });
+  if (error) {
+    if (dbMissing(error.code)) return { error: "Reviews werken pas na de database-update." };
+    return { error: REVIEW_BLOCKED[error.hint ?? ""] ?? "Opslaan lukte niet." };
+  }
+  reviewsChanged(recipeId);
+  return {};
+}
+
+export async function deleteReview(recipeId: string): Promise<{ error?: string }> {
+  if (!UUID.test(recipeId)) return { error: "Onbekend recept." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_my_review", { rid: recipeId });
+  if (error) return { error: "Verwijderen lukte niet." };
+  reviewsChanged(recipeId);
+  return {};
+}
+
+/** De maker van het recept antwoordt op een review (leeg = antwoord weghalen). */
+export async function replyToReview(reviewId: string, recipeId: string, text: string): Promise<{ error?: string }> {
+  if (!UUID.test(reviewId) || !UUID.test(recipeId)) return { error: "Onbekend." };
+  const reply = String(text ?? "").trim();
+  const problem = replyProblem(reply);
+  if (problem) return { error: problem };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reply_review", { review: reviewId, txt: reply });
+  if (error) return { error: error.code === "42501" ? "Alleen de maker van het recept kan antwoorden." : "Opslaan lukte niet." };
+  revalidatePath(`/recept/${recipeId}`);
+  return {};
+}
+
 // ── Beheer ──────────────────────────────────────────────────────────────
 
 async function adminCall(fn: string, args: Record<string, unknown>): Promise<{ error?: string }> {
@@ -139,6 +185,20 @@ export async function adminRestoreRecipe(id: string) {
   if (!UUID.test(id)) return { error: "Onbekend recept." };
   const res = await adminCall("admin_set_recipe_hidden", { rid: id, hide: false, why: "" });
   revalidatePath(`/recept/${id}`);
+  return res;
+}
+
+export async function adminHideReview(id: string, why: string) {
+  if (!UUID.test(id)) return { error: "Onbekend." };
+  const res = await adminCall("admin_set_review_hidden", { review: id, hide: true, why: String(why ?? "").slice(0, 500) });
+  revalidateTag("zoek-index");
+  return res;
+}
+
+export async function adminRestoreReview(id: string) {
+  if (!UUID.test(id)) return { error: "Onbekend." };
+  const res = await adminCall("admin_set_review_hidden", { review: id, hide: false, why: "" });
+  revalidateTag("zoek-index");
   return res;
 }
 

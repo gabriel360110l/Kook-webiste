@@ -3,9 +3,13 @@ import { notFound } from "next/navigation";
 import { PublicHeader } from "@/components/PublicHeader";
 import { RecipeView } from "@/components/RecipeView";
 import { SiteFooter } from "@/components/SiteFooter";
+import Link from "next/link";
 import { PublicBanner } from "@/components/openbaar/PublicBanner";
-import { getT } from "@/lib/i18n-server";
-import { getPublicRecipe } from "@/lib/openbaar-data";
+import { Reviews } from "@/components/openbaar/Reviews";
+import { Stars } from "@/components/openbaar/Stars";
+import { getLocale, getT } from "@/lib/i18n-server";
+import { getMyProfile, getPublicRecipe, getRecipeReviews } from "@/lib/openbaar-data";
+import { formatRating } from "@/lib/reviews";
 import { getUserOrNull } from "@/lib/recipes";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -38,13 +42,29 @@ function recipeJsonLd(r: NonNullable<Awaited<ReturnType<typeof getPublicRecipe>>
     cookTime: iso(r.cook_minutes),
     recipeIngredient: r.ingredients.map((i) => [i.quantity ?? "", i.unit, i.name].join(" ").replace(/\s+/g, " ").trim()),
     recipeInstructions: r.steps.map((text) => ({ "@type": "HowToStep", text })),
+    aggregateRating: r.rating && r.reviews ? { "@type": "AggregateRating", ratingValue: Number(r.rating), reviewCount: r.reviews, bestRating: 5, worstRating: 1 } : undefined,
   };
 }
 
 export default async function PublicRecipePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [recipe, user] = await Promise.all([getPublicRecipe(id), getUserOrNull()]);
+  const [recipe, user, reviews, profile, t, locale] = await Promise.all([getPublicRecipe(id), getUserOrNull(), getRecipeReviews(id), getMyProfile(), getT(), getLocale()]);
   if (!recipe) notFound();
+  const count = recipe.reviews ?? 0;
+  const rating = (
+    <Link href="#reviews" className="no-print mt-3 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition hover:text-primary">
+      {count > 0 && recipe.rating ? (
+        <>
+          <Stars value={Number(recipe.rating)} />
+          <span className="text-foreground tabular-nums">{formatRating(Number(recipe.rating), locale)}</span>
+          <span className="sr-only">{t("van de 5 sterren")}</span>
+          <span>({count === 1 ? t("1 review") : t("{n} reviews", { n: count })})</span>
+        </>
+      ) : (
+        t("Nog geen reviews")
+      )}
+    </Link>
+  );
   // "<" escapen zodat tekst uit een recept het script-blok niet kan afsluiten.
   const jsonLd = JSON.stringify(recipeJsonLd(recipe)).replace(/</g, "\\u003c");
   return (
@@ -57,6 +77,8 @@ export default async function PublicRecipePage({ params }: { params: Promise<{ i
           author: recipe.author,
           authorHref: `/kok/${recipe.author}`,
           banner: <PublicBanner id={recipe.id} loggedIn={!!user} isOwner={recipe.is_owner} />,
+          rating: reviews ? rating : undefined,
+          after: reviews ? <Reviews recipeId={recipe.id} author={recipe.author} data={reviews} loggedIn={!!user} isAdmin={!!profile?.is_admin} /> : undefined,
         }}
       />
       <SiteFooter />

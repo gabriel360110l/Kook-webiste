@@ -22,6 +22,11 @@ export interface IndexItem {
   image: string;
   /** Hoe vaak bewaard (alleen bij linkkaartjes). */
   saves: number;
+  /** Gemiddeld aantal sterren en aantal reviews (alleen openbare recepten). */
+  rating: number | null;
+  reviews: number;
+  /** Bayesiaanse score uit de database: hoger = beter. 0 als die er (nog) niet is. */
+  score: number;
 }
 
 export interface RawIndex {
@@ -35,6 +40,9 @@ export interface RawIndex {
     image_url: string;
     author: string;
     ingredients: string[];
+    rating?: number | string | null;
+    reviews?: number;
+    score?: number | string | null;
   }[];
   links: { url: string; title: string; source_type: string; tiktok_author: string | null; saves: number }[];
 }
@@ -65,6 +73,9 @@ export function buildIndex(raw: RawIndex, ontdek: OntdekLike[]): IndexItem[] {
     ingredients: r.ingredients ?? [],
     image: r.image_url,
     saves: 0,
+    rating: r.reviews && r.rating != null ? Number(r.rating) : null,
+    reviews: Number(r.reviews ?? 0),
+    score: Number(r.score ?? 0) || 0,
   }));
   const own: IndexItem[] = ontdek.map((r) => ({
     kind: "kookboek",
@@ -79,6 +90,9 @@ export function buildIndex(raw: RawIndex, ontdek: OntdekLike[]): IndexItem[] {
     ingredients: r.ingredients.map((i) => i.name),
     image: r.photo?.src ?? "",
     saves: 0,
+    rating: null,
+    reviews: 0,
+    score: 0,
   }));
   const links: IndexItem[] = raw.links
     .filter((l) => /^https:\/\//.test(l.url) && l.title?.trim())
@@ -98,6 +112,9 @@ export function buildIndex(raw: RawIndex, ontdek: OntdekLike[]): IndexItem[] {
         ingredients: null,
         image: "",
         saves: Math.max(1, Number(l.saves) || 1),
+        rating: null,
+        reviews: 0,
+        score: 0,
       };
     });
   return [...recipes, ...own, ...links];
@@ -105,9 +122,24 @@ export function buildIndex(raw: RawIndex, ontdek: OntdekLike[]): IndexItem[] {
 
 const KIND_ORDER = { recept: 0, kookboek: 1, link: 2 } as const;
 
-/** Volgorde binnen een gerecht: eerst volledige recepten, dan links die vaak bewaard zijn. */
+/**
+ * Volgorde binnen een gerecht: eerst recepten van koks (best beoordeeld bovenaan),
+ * dan Kookboek-recepten, dan links die vaak bewaard zijn.
+ */
 export function sortVariants(items: IndexItem[]): IndexItem[] {
-  return [...items].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || b.saves - a.saves || a.title.localeCompare(b.title, "nl"));
+  return [...items].sort(
+    (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || b.score - a.score || b.reviews - a.reviews || b.saves - a.saves || a.title.localeCompare(b.title, "nl"),
+  );
+}
+
+/** Snelste eerst; zonder tijd achteraan. */
+export function sortByTime(items: IndexItem[]): IndexItem[] {
+  return [...items].sort((a, b) => (a.minutes ?? Infinity) - (b.minutes ?? Infinity) || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
+}
+
+/** De best beoordeelde variant van een gerecht (alleen als er reviews zijn). */
+export function bestRated(items: IndexItem[]): IndexItem | null {
+  return items.filter((i) => i.reviews > 0 && i.rating).sort((a, b) => b.score - a.score)[0] ?? null;
 }
 
 export type SearchGroup = DishGroup<IndexItem>;

@@ -9,7 +9,7 @@ export async function GET() {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 });
 
-  const [{ data: profile }, { data: publicProfile }, { data: recipes }, { data: shopping }, { data: plan }, { data: folders }, { data: reports }] = await Promise.all([
+  const [{ data: profile }, { data: publicProfile }, { data: recipes }, { data: shopping }, { data: plan }, { data: folders }, { data: reports }, { data: reviews }] = await Promise.all([
     supabase.from("profiles").select("display_name, created_at").eq("id", user.id).maybeSingle(),
     // Los opgehaald: werkt ook als de database-update voor openbare profielen nog niet is gedaan.
     supabase.from("profiles").select("username, bio, hide_from_search, public_terms_at").eq("id", user.id).maybeSingle(),
@@ -21,6 +21,8 @@ export async function GET() {
     supabase.from("meal_plan").select("day, servings, recipe_id, created_at").order("day"),
     supabase.from("collections").select("name, created_at, collection_recipes(recipe_id, added_at)").order("created_at"),
     supabase.from("reports").select("target_type, target_id, reason, details, status, created_at").order("created_at"),
+    // Leeg zolang de database-update voor reviews er niet is.
+    supabase.from("reviews").select("recipe_id, stars, body, made_it, reply, created_at, updated_at").eq("user_id", user.id).order("created_at"),
   ]);
 
   const body = {
@@ -32,6 +34,7 @@ export async function GET() {
     meal_plan: plan ?? [],
     folders: folders ?? [],
     reports_made: reports ?? [],
+    reviews_written: reviews ?? [],
   };
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {
