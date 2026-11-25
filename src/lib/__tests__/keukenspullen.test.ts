@@ -33,3 +33,20 @@ describe("keukenspullen", () => {
     expect(list.every((n) => n.tool.basic && n.recipes.length === 0)).toBe(true);
   });
 });
+
+import { SHOP, shopLink } from "../winkel";
+
+describe("winkel", () => {
+  it("heeft kopjes met spullen en unieke namen", () => {
+    expect(SHOP.length).toBeGreaterThanOrEqual(5);
+    const ids = SHOP.flatMap((c) => c.items.map((i) => i.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("laat alleen echte https-links toe", () => {
+    expect(shopLink({ id: "a", name: "A", tip: "" })).toBeNull();
+    expect(shopLink({ id: "a", name: "A", tip: "", link: "javascript:alert(1)" })).toBeNull();
+    expect(shopLink({ id: "a", name: "A", tip: "", link: "http://example.com" })).toBeNull();
+    expect(shopLink({ id: "a", name: "A", tip: "", link: "https://example.com/pan" })).toBe("https://example.com/pan");
+  });
+});

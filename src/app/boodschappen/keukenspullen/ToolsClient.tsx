@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useT } from "@/components/I18nProvider";
+import { ExternalLink } from "lucide-react";
+import { SHOP, shopLink, type ShopItem } from "@/lib/winkel";
 import { AankoopTabs } from "../AankoopTabs";
 
 type Need = { id: string; name: string; recipes: { id: string; title: string }[] };
@@ -41,16 +43,26 @@ export function ToolsClient({ needs, hasRecipes }: { needs: Need[]; hasRecipes: 
     <main className="mx-auto max-w-2xl px-5 pb-36 pt-10">
       <AankoopTabs />
       <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Keukenspullen")}</h1>
-      <p className="mt-2 max-w-xl text-muted-foreground">
-        {hasRecipes
-          ? t("Dit hebben je recepten nodig. Vink aan wat je al hebt, dan zie je wat je nog mist.")
-          : t("Dit hoort in elke keuken. Bewaar recepten, dan zie je hier wat jouw recepten nodig hebben.")}
-      </p>
+      <p className="mt-2 max-w-xl text-muted-foreground">{t("Alles om lekker te koken. Eerst wat jouw recepten nodig hebben, daarna alles per kopje.")}</p>
 
-      <section className="mt-8 border-t-2 border-foreground pt-5" aria-labelledby="mist-kop">
-        <h2 id="mist-kop" className="font-serif text-2xl font-bold">
+      <nav aria-label={t("Kopjes")} className="mt-5 flex flex-wrap gap-2">
+        {[{ id: "recepten", name: "Voor jouw recepten" }, ...SHOP].map((c) => (
+          <a key={c.id} href={`#${c.id}`} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium transition hover:border-primary/40 hover:text-primary">
+            {t(c.name)}
+          </a>
+        ))}
+      </nav>
+
+      <section id="recepten" className="mt-8 scroll-mt-24 border-t-2 border-foreground pt-5" aria-labelledby="mist-kop">
+        <h2 className="font-serif text-2xl font-bold">{t("Voor jouw recepten")}</h2>
+        <p className="mt-1 max-w-xl text-muted-foreground">
+          {hasRecipes
+            ? t("Dit hebben je recepten nodig. Vink aan wat je al hebt, dan zie je wat je nog mist.")
+            : t("Dit hoort in elke keuken. Bewaar recepten, dan zie je hier wat jouw recepten nodig hebben.")}
+        </p>
+        <h3 id="mist-kop" className="mt-4 text-sm font-semibold text-muted-foreground">
           {missing.length ? t("Nog niet in huis ({n})", { n: missing.length }) : t("Je hebt alles!")}
-        </h2>
+        </h3>
         <ul className="mt-3">
           <AnimatePresence initial={false}>
             {missing.map((n) => (
@@ -58,19 +70,33 @@ export function ToolsClient({ needs, hasRecipes }: { needs: Need[]; hasRecipes: 
             ))}
           </AnimatePresence>
         </ul>
+        {got.length > 0 && (
+          <>
+            <h3 className="mt-6 text-sm font-semibold text-muted-foreground">{t("Heb ik al ({n})", { n: got.length })}</h3>
+            <ul className="mt-2">
+              <AnimatePresence initial={false}>
+                {got.map((n) => (
+                  <ToolRow key={n.id} need={n} checked onToggle={() => toggle(n.id)} />
+                ))}
+              </AnimatePresence>
+            </ul>
+          </>
+        )}
       </section>
 
-      {got.length > 0 && (
-        <section className="mt-8 border-t border-border pt-5" aria-labelledby="heb-kop">
-          <h2 id="heb-kop" className="text-sm font-semibold text-muted-foreground">{t("Heb ik al ({n})", { n: got.length })}</h2>
+      {SHOP.map((c) => (
+        <section key={c.id} id={c.id} className="mt-10 scroll-mt-24 border-t-2 border-foreground pt-5" aria-labelledby={`kop-${c.id}`}>
+          <h2 id={`kop-${c.id}`} className="font-serif text-2xl font-bold">{t(c.name)}</h2>
           <ul className="mt-2">
-            <AnimatePresence initial={false}>
-              {got.map((n) => (
-                <ToolRow key={n.id} need={n} checked onToggle={() => toggle(n.id)} />
-              ))}
-            </AnimatePresence>
+            {c.items.map((item) => (
+              <ShopRow key={item.id} item={item} />
+            ))}
           </ul>
         </section>
+      ))}
+
+      {SHOP.some((c) => c.items.some((i) => shopLink(i))) && (
+        <p className="mt-10 max-w-xl text-sm text-muted-foreground">{t("Staat er een winkellink bij, dan kan Kookboek een kleine vergoeding krijgen als je via die link iets koopt. Jij betaalt niks extra.")}</p>
       )}
     </main>
   );
@@ -105,5 +131,26 @@ function ToolRow({ need, checked, onToggle }: { need: Need; checked: boolean; on
         </div>
       </div>
     </motion.li>
+  );
+}
+
+function ShopRow({ item }: { item: ShopItem }) {
+  const t = useT();
+  const href = shopLink(item);
+  return (
+    <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-border/60 py-3.5 last:border-0">
+      <div className="min-w-0 max-w-md">
+        <p className="text-[16px] font-semibold">{t(item.name)}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{t(item.tip)}</p>
+      </div>
+      {href && (
+        <div className="shrink-0 text-right">
+          <a href={href} target="_blank" rel="sponsored nofollow noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold transition hover:border-primary/40 hover:text-primary">
+            {item.shop ? t("Bekijk bij {shop}", { shop: item.shop }) : t("Bekijk in de winkel")} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <p className="mt-1 text-xs text-muted-foreground">{t("Advertentie")}</p>
+        </div>
+      )}
+    </li>
   );
 }
