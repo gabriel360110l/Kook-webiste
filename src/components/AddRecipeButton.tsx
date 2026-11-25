@@ -9,7 +9,7 @@ import { useT } from "./I18nProvider";
 const options = [
   { href: "/recepten/nieuw", icon: PenLine, title: "Zelf schrijven", text: "Typ je eigen recept", tone: "bg-primary/10 text-primary" },
   { href: "/recepten/nieuw?bron=link", icon: Link2, title: "Plak een link", text: "Van een receptensite", tone: "bg-secondary/10 text-secondary" },
-  { href: "/recepten/nieuw?bron=tiktok", icon: Video, title: "TikTok-video", text: "Bewaar video + recept", tone: "bg-accent/10 text-accent" },
+  { href: "/recepten/nieuw?bron=tiktok", icon: Video, title: "Video-link", text: "TikTok, Instagram, YouTube…", tone: "bg-accent/10 text-accent" },
 ];
 
 /** De ronde plus-knop rechtsonder, met drie keuzes. */
