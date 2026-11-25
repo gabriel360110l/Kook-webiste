@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { cleanFolderName } from "@/lib/recipe-filter";
 import type { RecipeInput } from "@/lib/types";
@@ -75,6 +75,7 @@ export async function saveRecipe(input: RecipeInput, id?: string): Promise<{ id?
 
   revalidatePath("/recepten");
   revalidatePath(`/recepten/${recipeId}`);
+  revalidateTag("zoek-index");
   return { id: recipeId };
 }
 
@@ -83,6 +84,7 @@ export async function deleteRecipe(id: string): Promise<{ error?: string }> {
   const { error } = await supabase.from("recipes").delete().eq("id", id);
   if (error) return { error: "Verwijderen lukte niet." };
   revalidatePath("/recepten");
+  revalidateTag("zoek-index");
   return {};
 }
 

@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/I18nProvider";
 import type { MyProfile } from "@/lib/openbaar-data";
 import { PublicProfileForm } from "./PublicProfileForm";
+import { ShareLinksToggle } from "./ShareLinksToggle";
 
 export function AccountClient({ name: initialName, email, profile }: { name: string; email: string; profile: MyProfile | null }) {
   const router = useRouter();
@@ -77,6 +78,8 @@ export function AccountClient({ name: initialName, email, profile }: { name: str
       </section>
 
       {profile && <PublicProfileForm profile={profile} />}
+
+      {profile?.share_links !== undefined && <ShareLinksToggle initial={profile.share_links} />}
 
       {profile?.is_admin && (
         <section className="rounded-3xl border border-border bg-card p-6">
