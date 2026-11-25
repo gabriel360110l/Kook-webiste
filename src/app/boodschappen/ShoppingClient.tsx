@@ -10,6 +10,7 @@ import { formatQuantity } from "@/lib/recipe-parser";
 import { AISLES, type ShoppingItem } from "@/lib/shopping";
 import { formatAmount, leftovers, planPack, type PackPlan } from "@/lib/verpakking";
 import { useT, type T } from "@/components/I18nProvider";
+import { AankoopTabs } from "./AankoopTabs";
 import { addTypedItem, clearShopping, removeItem, setChecked } from "./actions";
 
 const AISLE_ICONS: Record<string, LucideIcon> = {
@@ -91,6 +92,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
 
   return (
     <main className="mx-auto max-w-2xl px-5 pb-36 pt-10">
+      <AankoopTabs />
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Boodschappen")}</h1>
