@@ -47,6 +47,8 @@ export interface MyProfile {
   is_admin: boolean;
   blocked_at: string | null;
   blocked_reason: string;
+  /** Bewaarde links anoniem in Zoeken (undefined zolang de database-update er niet is). */
+  share_links?: boolean;
 }
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -91,5 +93,7 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
     .eq("id", user.id)
     .maybeSingle();
   if (error || !data) return null;
-  return data as MyProfile;
+  // Los opgehaald: werkt ook als de update voor Zoeken nog niet is gedaan.
+  const links = await supabase.from("profiles").select("share_links").eq("id", user.id).maybeSingle();
+  return { ...(data as MyProfile), share_links: links.error ? undefined : Boolean(links.data?.share_links) };
 });

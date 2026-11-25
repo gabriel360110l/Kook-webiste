@@ -10,6 +10,7 @@ export async function PublicHeader({ loggedIn = false }: { loggedIn?: boolean })
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Logo />
         <nav className="flex items-center gap-1 text-sm font-medium sm:gap-2">
+          <Link href="/zoeken" className="rounded-lg px-3 py-2 transition hover:bg-muted">{t("Zoeken")}</Link>
           <Link href="/over" className="hidden rounded-lg px-3 py-2 transition hover:bg-muted sm:block">{t("Over")}</Link>
           <Link href="/voorbeeld" className="hidden rounded-lg px-3 py-2 transition hover:bg-muted sm:block">{t("Voorbeeld")}</Link>
           {loggedIn ? (

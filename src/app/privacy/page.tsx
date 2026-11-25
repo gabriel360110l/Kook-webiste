@@ -46,6 +46,12 @@ export default function PrivacyPage() {
         <li>Kies liever een bijnaam dan je volledige echte naam.</li>
         <li>Foto&apos;s worden voor het uploaden verkleind. Daarbij halen we verborgen gegevens weg, zoals de plek waar de foto is gemaakt.</li>
         <li>Wil je niet gevonden worden via Google? Zet dat uit bij <Link href="/account#openbaar">Account en privacy</Link>.</li>
+        <li>
+          Links en TikToks die je bewaart, tellen anoniem mee in <Link href="/zoeken">Zoeken</Link>. Daar staan alleen de naam van het recept,
+          de website (of het TikTok-account van de maker) en hoe vaak de link is bewaard. Niemand kan zien wie hem heeft bewaard. Je
+          notities, de inhoud van het recept en je foto&apos;s komen er nooit in. Wil je dit niet? Zet het uit bij{" "}
+          <Link href="/account">Account en privacy</Link>.
+        </li>
         <li>Iemand kan een openbaar recept melden. De maker ziet niet wie er gemeld heeft. Verbergen we iets, dan zie je de reden bij je recept.</li>
       </ul>
 

@@ -70,6 +70,16 @@ export function OntdekClient({ items, community }: { items: OntdekItem[]; commun
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">
         {t("{n} recepten uit de hele wereld, allemaal in het Nederlands. Zie je iets lekkers? Bewaar het in je eigen kookboek.", { n: items.length })}
       </p>
+      <form action="/zoeken" role="search" className="mt-6 flex max-w-xl gap-2">
+        <input
+          type="search"
+          name="q"
+          placeholder={t("Zoek in alle recepten, ook van anderen")}
+          aria-label={t("Zoek in alle recepten, ook van anderen")}
+          className="min-w-0 flex-1 rounded-2xl border border-border bg-card px-4 py-3 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+        />
+        <button className="rounded-2xl bg-primary px-5 py-3 font-semibold text-on-primary transition hover:bg-primary-hover">{t("Zoek")}</button>
+      </form>
       {community}
 
       <div className="mt-8 space-y-4">

@@ -24,6 +24,7 @@ export default function TermsPage() {
       <ul>
         <li>Wat je zelf schrijft, blijft van jou.</li>
         <li>Recepten die je via een link of TikTok bewaart, zijn alleen voor eigen gebruik. De originele tekst, foto&apos;s en video&apos;s blijven van de maker. We tonen daarom altijd de bron.</li>
+        <li>In Zoeken tonen we van bewaarde links alleen de naam, de bron en een link naar het origineel, anoniem. Zo krijgt de maker zelf de bezoekers.</li>
         <li>Zet geen inhoud op de site die illegaal is of rechten van anderen schendt.</li>
         <li>Je recepten zijn privé, tot je er zelf één openbaar maakt.</li>
       </ul>

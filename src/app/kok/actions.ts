@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { bioProblem, isReportReason, normalizeUsername, publishProblems, usernameProblem } from "@/lib/openbaar";
 import { saveRecipe } from "@/app/recepten/actions";
@@ -81,6 +81,7 @@ export async function setRecipePublic(id: string, makePublic: boolean): Promise<
   revalidatePath(`/recepten/${id}`);
   revalidatePath(`/recept/${id}`);
   revalidatePath("/recepten/ontdek");
+  revalidateTag("zoek-index");
   return {};
 }
 
@@ -149,4 +150,24 @@ export async function adminDismiss(targetType: "recept" | "profiel", id: string)
 export async function adminBlockUser(userId: string, why: string) {
   if (!UUID.test(userId)) return { error: "Onbekend account." };
   return adminCall("admin_set_blocked", { uid: userId, block: true, why: String(why ?? "").slice(0, 500) });
+}
+
+/** Bewaarde links anoniem laten meetellen in Zoeken, of niet. */
+export async function setShareLinks(on: boolean): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Je bent niet ingelogd." };
+  const { error } = await supabase.from("profiles").update({ share_links: !!on }).eq("id", user.id);
+  if (error) return { error: dbMissing(error.code) ? "Dit werkt pas na de database-update." : "Opslaan lukte niet." };
+  revalidateTag("zoek-index");
+  return {};
+}
+
+export async function adminHideLink(url: string, why: string) {
+  if (!/^https:\/\//.test(url) || url.length > 2000) return { error: "Onbekend." };
+  const res = await adminCall("admin_set_link_hidden", { link: url, hide: true, why: String(why ?? "").slice(0, 500) });
+  revalidateTag("zoek-index");
+  return res;
 }
