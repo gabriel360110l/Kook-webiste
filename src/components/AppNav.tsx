@@ -11,7 +11,7 @@ const ITEMS = [
   { href: "/recepten/ontdek", label: "Ontdek", short: "Ontdek", icon: Compass },
   { href: "/recepten/in-huis", label: "Wat kan ik maken?", short: "In huis", icon: Refrigerator },
   { href: "/weekmenu", label: "Weekmenu", short: "Weekmenu", icon: CalendarDays },
-  { href: "/boodschappen", label: "Boodschappen", short: "Lijst", icon: ShoppingBasket },
+  { href: "/boodschappen", label: "Aankoop", short: "Aankoop", icon: ShoppingBasket },
 ];
 
 function activeHref(path: string) {

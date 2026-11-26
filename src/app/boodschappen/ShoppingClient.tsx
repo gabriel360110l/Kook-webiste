@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CalendarDays, Carrot, ChevronDown, Croissant, CupSoda, Drumstick, Leaf, Milk, Package, Plus, Share2, ShoppingBasket, Snowflake, Trash2, X, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChefHat, Carrot, ChevronDown, Croissant, CupSoda, Drumstick, Leaf, Milk, Package, Plus, Share2, ShoppingBasket, Snowflake, Trash2, X, type LucideIcon } from "lucide-react";
 import { ConfirmDialog } from "@/components/RecipeView";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { formatQuantity } from "@/lib/recipe-parser";
 import { AISLES, type ShoppingItem } from "@/lib/shopping";
+import { formatAmount, leftovers, planPack, type PackPlan } from "@/lib/verpakking";
 import { useT, type T } from "@/components/I18nProvider";
+import { AankoopTabs } from "./AankoopTabs";
 import { addTypedItem, clearShopping, removeItem, setChecked } from "./actions";
 
 const AISLE_ICONS: Record<string, LucideIcon> = {
@@ -47,6 +49,8 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
     [open],
   );
 
+  const rest = useMemo(() => leftovers(open), [open]);
+
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
     const value = text.trim();
@@ -72,7 +76,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
   };
 
   const share = async () => {
-    const lines = groups.flatMap((g) => [`${g.emoji} ${t(g.label)}`, ...g.items.map((i) => `- ${label(i)}`), ""]);
+    const lines = groups.flatMap((g) => [`${g.emoji} ${t(g.label)}`, ...g.items.map((i) => `- ${label(i, t)}`), ""]);
     const body = `${t("Boodschappen")}\n\n${lines.join("\n")}`.trim();
     try {
       if (navigator.share) await navigator.share({ title: t("Boodschappen"), text: body });
@@ -88,6 +92,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
 
   return (
     <main className="mx-auto max-w-2xl px-5 pb-36 pt-10">
+      <AankoopTabs />
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Boodschappen")}</h1>
@@ -143,6 +148,8 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
                   </motion.section>
                 ))}
               </AnimatePresence>
+
+              {rest.length > 0 && <Restjes rest={rest} />}
 
               {done.length > 0 && (
                 <motion.section layout transition={spring} className="rounded-3xl border border-dashed border-border bg-card/50">
@@ -204,13 +211,21 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
   );
 }
 
-function label(i: ShoppingItem) {
+function label(i: ShoppingItem, t: T) {
   const q = formatQuantity(i.quantity);
-  return [q, i.unit, i.name].filter(Boolean).join(" ");
+  const text = [q, i.unit, i.name].filter(Boolean).join(" ");
+  const plan = planPack(i.name, i.quantity, i.unit);
+  return plan ? `${text} (${buyText(plan, t)})` : text;
+}
+
+/** "Koop 1 pak van 500 g" */
+function buyText(plan: PackPlan, t: T) {
+  return t("koop {n} {word} van {size}", { n: plan.count, word: t(plan.word), size: formatAmount(plan.size, plan.base, t) });
 }
 
 function Row({ item, t, onToggle, onRemove }: { item: ShoppingItem; t: T; onToggle: () => void; onRemove: () => void }) {
   const q = formatQuantity(item.quantity);
+  const plan = planPack(item.name, item.quantity, item.unit);
   return (
     <motion.li
       layout
@@ -237,6 +252,12 @@ function Row({ item, t, onToggle, onRemove }: { item: ShoppingItem; t: T; onTogg
               {(q || item.unit) && <b className="font-semibold tabular-nums">{[q, item.unit].filter(Boolean).join(" ")} </b>}
               {item.name}
             </span>
+            {plan && !item.checked && (
+              <span className="mt-0.5 block text-sm text-muted-foreground">
+                <span className="font-semibold text-foreground/80">{buyText(plan, t)}</span>
+                {plan.leftover > 0 && <>{", "}{t("{amount} blijft over", { amount: formatAmount(plan.leftover, plan.base, t) })}</>}
+              </span>
+            )}
             {item.recipe_title && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{t("voor {title}", { title: item.recipe_title })}</span>}
           </span>
         </button>
@@ -245,6 +266,39 @@ function Row({ item, t, onToggle, onRemove }: { item: ShoppingItem; t: T; onTogg
         </button>
       </div>
     </motion.li>
+  );
+}
+
+function Restjes({ rest }: { rest: ReturnType<typeof leftovers> }) {
+  const t = useT();
+  const fresh = rest.filter((r) => r.fresh);
+  const kast = rest.filter((r) => !r.fresh);
+  const met = (fresh.length ? fresh : rest).map((r) => t(r.product)).join(",");
+  return (
+    <motion.section layout transition={spring} className="border-t-2 border-foreground pt-5" aria-labelledby="restjes-kop">
+      <h2 id="restjes-kop" className="font-serif text-2xl font-bold">{t("Wat je overhoudt")}</h2>
+      <p className="mt-1 max-w-xl text-muted-foreground">{t("Je koopt hele verpakkingen, dus er blijft wat over. Zo maak je het op.")}</p>
+      {fresh.length > 0 && (
+        <ul className="mt-4 space-y-3">
+          {fresh.map((r) => (
+            <li key={r.product}>
+              <p className="font-semibold">
+                <span className="tabular-nums">{r.base === "stuk" ? r.amount : formatAmount(r.amount, r.base, t)}</span> {t(r.product)}
+              </p>
+              <p className="text-sm text-muted-foreground">{t(r.tip)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {kast.length > 0 && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {t("Blijft lang goed: {list}.", { list: kast.map((r) => `${r.base === "stuk" ? r.amount : formatAmount(r.amount, r.base, t)} ${t(r.product)}`).join(", ") })}
+        </p>
+      )}
+      <Link href={`/recepten/in-huis?met=${encodeURIComponent(met)}`} className="mt-5 inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold transition hover:border-primary/40 hover:text-primary">
+        <ChefHat className="h-4 w-4" aria-hidden="true" /> {t("Recepten met je restjes")}
+      </Link>
+    </motion.section>
   );
 }
 

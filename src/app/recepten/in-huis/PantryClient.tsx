@@ -38,12 +38,21 @@ export function PantryClient({ recipes }: { recipes: PantryRecipe[] }) {
   const locale = useLocale();
 
   useEffect(() => {
+    let start: string[] = [];
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-      if (Array.isArray(saved)) setHave(saved.filter((s) => typeof s === "string").slice(0, 40));
+      if (Array.isArray(saved)) start = saved.filter((s) => typeof s === "string").slice(0, 40);
     } catch {
       /* geen opslag */
     }
+    // Van de boodschappenlijst: /recepten/in-huis?met=kookroom,tomatenpuree (je restjes).
+    const met = new URLSearchParams(window.location.search).get("met");
+    const extra = (met ?? "")
+      .split(",")
+      .map((w) => w.trim().toLowerCase().slice(0, 40))
+      .filter((w) => w.length > 1 && !start.includes(w))
+      .slice(0, 10);
+    setHave([...start, ...extra].slice(0, 40));
   }, []);
   const save = (next: string[]) => {
     setHave(next);
