@@ -84,7 +84,7 @@ export function formatQuantity(quantity: number | null, factor = 1): string {
   return String(rounded).replace(".", ",");
 }
 
-function decodeEntities(s: string): string {
+export function decodeEntities(s: string): string {
   const once = (t: string) =>
     t
       .replace(/&nbsp;/g, " ")

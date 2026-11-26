@@ -172,7 +172,7 @@ export function RecipeForm({ initial, id, mode, initialUrl }: { initial?: Partia
               <Section title={t("Notities en bron")}>
                 <TextArea label={t("Eigen notities")} hint={t("Optioneel")} value={draft.notes} onChange={(v) => set("notes", v)} rows={3} placeholder={t("Bijv. iets minder suiker, lekker met parmezaan")} />
                 {draft.source_type === "zelf" ? null : (
-                  <Input label={draft.source_type === "tiktok" ? t("TikTok-link") : t("Link naar het origineel")} value={draft.source_url} onChange={(v) => set("source_url", v)} type="url" />
+                  <Input label={draft.source_type === "tiktok" ? t("Video-link") : t("Link naar het origineel")} value={draft.source_url} onChange={(v) => set("source_url", v)} type="url" />
                 )}
               </Section>
             </div>
@@ -227,7 +227,7 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
     if (!url.trim()) return setError(t("Plak eerst een link."));
     setLoading(true);
     try {
-      const res = await fetch(tiktok ? "/api/tiktok" : "/api/import", {
+      const res = await fetch(tiktok ? "/api/video" : "/api/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: url.trim() }),
@@ -240,7 +240,7 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
           ? t("Recept gevonden! Kijk alles even na en sla het op.")
           : t("We vonden geen volledig recept op deze pagina. Titel en foto staan erin, vul de rest zelf aan.");
       const full = data.translation?.text ? `${msg} ${t(data.translation.text)}` : msg;
-      onDone({ ...data.recipe, source_type: tiktok ? "tiktok" : "link", source_url: data.recipe.source_url || url.trim() }, full);
+      onDone({ ...data.recipe, source_type: data.recipe.source_type ?? (tiktok ? "tiktok" : "link"), source_url: data.recipe.source_url || url.trim() }, full);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("Dat lukte niet."));
       setLoading(false);
@@ -252,10 +252,10 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
       <span className={`grid h-14 w-14 place-items-center rounded-2xl ${tiktok ? "bg-accent/10 text-accent" : "bg-secondary/10 text-secondary"}`}>
         {tiktok ? <Video className="h-7 w-7" /> : <Link2 className="h-7 w-7" />}
       </span>
-      <h1 className="mt-5 font-serif text-4xl font-semibold tracking-tight">{tiktok ? t("TikTok-video bewaren") : t("Recept van een link")}</h1>
+      <h1 className="mt-5 font-serif text-4xl font-semibold tracking-tight">{tiktok ? t("Video-link toevoegen") : t("Recept van een link")}</h1>
       <p className="mt-2 max-w-xl text-lg text-muted-foreground">
         {tiktok
-          ? t("Plak de link van de TikTok-video. Staat het recept in de beschrijving, dan halen we de ingrediënten en stappen eruit. De video bewaren we bij je recept.")
+          ? t("Plak de link van een kookvideo van TikTok, Instagram, YouTube, Facebook of Pinterest. Wij lezen de beschrijving uit en maken er een recept van.")
           : t("Plak de link van een recept op een andere website. Wij halen de ingrediënten, stappen en tijden voor je op.")}
       </p>
       <form onSubmit={go} className="mt-8">
@@ -268,7 +268,7 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
             autoFocus
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder={tiktok ? "https://www.tiktok.com/@kok/video/…" : "https://www.allerhande.nl/recept/…"}
+            placeholder={tiktok ? "https://www.instagram.com/reel/…" : "https://www.allerhande.nl/recept/…"}
             className="flex-1 rounded-2xl border border-border bg-card px-4 py-3.5 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
           />
           <button disabled={loading} className="flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/20 transition hover:bg-primary-hover disabled:opacity-70">
@@ -287,11 +287,35 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
       <button onClick={onSkip} className="mt-6 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-primary hover:underline">
         {t("Liever alles zelf invullen")}
       </button>
-      {tiktok && (
-        <p className="mt-10 max-w-xl rounded-2xl bg-muted px-5 py-4 text-sm leading-relaxed text-muted-foreground">
-          {t("We downloaden de video niet; die blijft van de maker en wordt via TikTok afgespeeld. Schrijf het recept daarom ook even uit, dan heb je het altijd, ook als de video ooit verdwijnt.")}
-        </p>
-      )}
+      {tiktok && <VideoExplainer />}
+    </div>
+  );
+}
+
+/** Uitleg bij "Video-link toevoegen": hoe we een video uitlezen en waarom je het moet nakijken. */
+function VideoExplainer() {
+  const t = useT();
+  const points = [
+    t("We kijken de video niet zelf. We lezen de tekst die bij de video staat: de beschrijving (caption) van de maker."),
+    t("Staan de ingrediënten en stappen in die beschrijving? Dan zetten we ze netjes in je recept. Dat werkt het best."),
+    t("Bij TikTok lezen we ook de ondertiteling, als die er is. Wat er in de video gezegd wordt, komt dan bij de notities."),
+    t("Is de video in een andere taal? Dan vertalen we het recept naar het Nederlands."),
+    t("Instagram en Facebook laten niet altijd alles zien. Lukt het niet, dan bewaren we de link en vul je de rest zelf aan."),
+  ];
+  return (
+    <div className="mt-10 max-w-xl space-y-4">
+      <div className="rounded-2xl border border-border bg-card px-5 py-4">
+        <h2 className="font-semibold">{t("Zo lezen we een video uit")}</h2>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
+          {points.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+      </div>
+      <p role="note" className="rounded-2xl bg-accent/10 px-5 py-4 text-sm font-medium leading-relaxed text-foreground">
+        {t("Let op: dit is niet 100% nauwkeurig. Kijk de hoeveelheden en stappen altijd even na met de video voordat je gaat koken.")}
+      </p>
+      <p className="rounded-2xl bg-muted px-5 py-4 text-sm leading-relaxed text-muted-foreground">
+        {t("We downloaden de video niet; die blijft van de maker. Schrijf het recept daarom ook even uit, dan heb je het altijd, ook als de video ooit verdwijnt.")}
+      </p>
     </div>
   );
 }
