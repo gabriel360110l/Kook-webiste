@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,6 +20,9 @@ import { TikTokEmbed } from "./TikTokEmbed";
 import { StepText } from "./StepText";
 import { DEFAULT_TRAY } from "./TimerTray";
 import { useTimerPlacement, useTimers } from "./useTimers";
+
+// Apart geladen: hier hangt de hele productlijst aan.
+const Voedingswaarde = dynamic(() => import("./Voedingswaarde"));
 
 export type ViewRecipe = Omit<Recipe, "user_id" | "created_at"> & { ingredients: Ingredient[]; steps: string[] };
 
@@ -329,6 +333,7 @@ export function RecipeView({
               </ul>
             )}
           </section>
+          <Voedingswaarde ingredients={recipe.ingredients} servings={base} />
         </aside>
 
         <div className="space-y-10">
