@@ -131,7 +131,16 @@ export function WeekClient({ monday, today, initial, recipes, missingTable, hasL
         <DatabaseNotice />
       ) : (
         <>
-          <div className="mt-6 flex flex-col gap-3 rounded-3xl bg-panel px-5 py-4 text-on-panel sm:flex-row sm:items-center sm:justify-between">
+          {addDays(monday, 6) >= today && (
+            <Link href={`/weekmenu/vullen?week=${monday}`} className="group mt-6 flex items-center gap-4 rounded-3xl bg-tag p-5 text-on-tag">
+              <span className="min-w-0 flex-1">
+                <span className="block font-serif text-2xl font-bold leading-tight">{t("Vul mijn week met prijzen")}</span>
+                <span className="mt-1 block">{t("Kies je winkel en budget. Wij zoeken gerechten die daarbij passen.")}</span>
+              </span>
+              <ChevronRight className="h-7 w-7 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
+          )}
+          <div className="mt-3 flex flex-col gap-3 rounded-3xl bg-panel px-5 py-4 text-on-panel sm:flex-row sm:items-center sm:justify-between">
             <p className="text-on-panel/90">
               {entries.length === 0
                 ? recipes.some((r) => r.category !== "bakken")

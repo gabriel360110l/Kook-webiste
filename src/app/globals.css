@@ -25,6 +25,11 @@
   /* Vaste kleur voor de kookmodus, die altijd donker is. */
   --butter: #f6e3a8;
   --on-butter: #5c440c;
+  /* Het gele prijskaartje uit het schap: in licht en donker hetzelfde. */
+  --tag: #ffd83d;
+  --on-tag: #1b211e;
+  --receipt: #fffdf4;
+  --on-receipt: #1b211e;
   color-scheme: light;
 }
 
@@ -104,6 +109,10 @@
   --color-on-panel: var(--on-panel);
   --color-butter: var(--butter);
   --color-on-butter: var(--on-butter);
+  --color-tag: var(--tag);
+  --color-on-tag: var(--on-tag);
+  --color-receipt: var(--receipt);
+  --color-on-receipt: var(--on-receipt);
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
 }
@@ -166,6 +175,33 @@ body {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Week vullen: foto's die voorbijschuiven, de rand en het printen van de kassabon. */
+@keyframes schuif-rij {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.schuif-rij {
+  animation: schuif-rij 18s linear infinite;
+}
+.schuif-rij-terug {
+  animation-direction: reverse;
+}
+@keyframes bon-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 -20px 0);
+  }
+}
+.bon-print {
+  animation: bon-print 1s steps(14);
+}
+.bon-rand {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
 }
 
 @media print {
