@@ -1,5 +1,5 @@
 import { isDay } from "../week";
-import { MAX_BUDGET, MAX_PERSONEN, MIN_BUDGET, STANDAARD, WINKELS, type Voorkeuren } from "./types";
+import { MAX_BUDGET, MAX_PERSONEN, MIN_BUDGET, STANDAARD, WINKELS, type Voorkeuren, type WinkelId } from "./types";
 
 /** Voorkeuren (ook allergieën) blijven op je eigen apparaat en gaan niet naar de server. */
 export const VOORKEUREN_KEY = "kookboek-week";
@@ -17,6 +17,24 @@ export interface BewaardeWeek {
   /** Id's van de gekozen gerechten, op volgorde. */
   gerechten: string[];
   vast: string[];
+}
+
+/** Voor Vul mijn week en de boodschappenlijst samen, zodat je je winkel maar één keer kiest. */
+export function leesWinkel(): WinkelId | null {
+  try {
+    return leesBewaard(localStorage.getItem(VOORKEUREN_KEY))?.voorkeuren.winkel ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function bewaarWinkel(winkel: WinkelId) {
+  try {
+    const b = leesBewaard(localStorage.getItem(VOORKEUREN_KEY));
+    localStorage.setItem(VOORKEUREN_KEY, JSON.stringify({ voorkeuren: { ...(b?.voorkeuren ?? STANDAARD), winkel }, week: b?.week ?? null } satisfies Bewaard));
+  } catch {
+    /* geen opslag */
+  }
 }
 
 const lijst = <T extends string>(v: unknown, mag: readonly T[], anders: T[]): T[] => (Array.isArray(v) ? mag.filter((x) => v.includes(x)) : anders);

@@ -1,16 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CalendarDays, ChefHat, Carrot, ChevronDown, Croissant, CupSoda, Drumstick, Leaf, Milk, Package, Plus, Share2, ShoppingBasket, Snowflake, Trash2, X, type LucideIcon } from "lucide-react";
 import { ConfirmDialog } from "@/components/RecipeView";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
+import { prijsLijst, restjesBij, type RijPrijs } from "@/lib/budget/lijst";
+import { PRIJS_DATUM } from "@/lib/budget/producten";
+import { euro, maat, over, perStuk } from "@/lib/budget/reken";
+import type { WinkelId } from "@/lib/budget/types";
+import { bewaarWinkel, leesWinkel } from "@/lib/budget/voorkeuren";
 import { formatQuantity } from "@/lib/recipe-parser";
 import { AISLES, type ShoppingItem } from "@/lib/shopping";
-import { formatAmount, leftovers, planPack, type PackPlan } from "@/lib/verpakking";
-import { useT, type T } from "@/components/I18nProvider";
+import { findPack, formatAmount, leftovers, planPack, type PackPlan } from "@/lib/verpakking";
+import { useLocale, useT, type T } from "@/components/I18nProvider";
 import { AankoopTabs } from "./AankoopTabs";
+import { WinkelPrijs } from "./WinkelPrijs";
 import { addTypedItem, clearShopping, removeItem, setChecked } from "./actions";
 
 const AISLE_ICONS: Record<string, LucideIcon> = {
@@ -34,6 +40,8 @@ const spring = { type: "spring" as const, stiffness: 500, damping: 38 };
 
 export function ShoppingClient({ initial, missingTable }: { initial: ShoppingItem[]; missingTable: boolean }) {
   const t = useT();
+  const locale = useLocale();
+  const [winkel, setWinkel] = useState<WinkelId | null>(null);
   const [items, setItems] = useState(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -49,7 +57,10 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
     [open],
   );
 
-  const rest = useMemo(() => leftovers(open), [open]);
+  // De winkel staat op dit apparaat, dus de server kent hem niet.
+  useEffect(() => setWinkel(leesWinkel()), []);
+  const prijs = useMemo(() => (winkel ? prijsLijst(items, winkel) : null), [items, winkel]);
+  const rest = useMemo(() => (prijs ? restjesBij(open, prijs) : leftovers(open)), [open, prijs]);
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +87,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
   };
 
   const share = async () => {
-    const lines = groups.flatMap((g) => [`${g.emoji} ${t(g.label)}`, ...g.items.map((i) => `- ${label(i, t)}`), ""]);
+    const lines = groups.flatMap((g) => [`${g.emoji} ${t(g.label)}`, ...g.items.map((i) => `- ${label(i, t, prijs?.rijen.get(i.id))}`), ""]);
     const body = `${t("Boodschappen")}\n\n${lines.join("\n")}`.trim();
     try {
       if (navigator.share) await navigator.share({ title: t("Boodschappen"), text: body });
@@ -93,15 +104,15 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
   return (
     <main className="mx-auto max-w-2xl px-5 pb-36 pt-10">
       <AankoopTabs />
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Boodschappen")}</h1>
+          <h1 className="font-serif text-[clamp(1.6rem,11vw,2.25rem)] font-semibold leading-tight tracking-tight sm:text-5xl">{t("Boodschappen")}</h1>
           <p className="mt-2 text-muted-foreground tabular-nums">
             {open.length ? t(open.length === 1 ? "Nog {n} ding te halen" : "Nog {n} dingen te halen", { n: open.length }) : t("Je hebt alles in huis")}
           </p>
         </div>
         {open.length > 0 && (
-          <button onClick={share} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-semibold transition hover:border-primary/40 hover:text-primary">
+          <button onClick={share} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-[15px] font-semibold transition hover:border-primary/40 hover:text-primary">
             <Share2 className="h-4 w-4" /> {copied ? t("Gekopieerd!") : t("Delen")}
           </button>
         )}
@@ -111,6 +122,17 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
         <DatabaseNotice />
       ) : (
         <>
+          {items.length > 0 && (
+            <WinkelPrijs
+              items={items}
+              prijs={prijs}
+              winkel={winkel}
+              onWinkel={(w) => {
+                setWinkel(w);
+                bewaarWinkel(w);
+              }}
+            />
+          )}
           <form onSubmit={add} className="sticky top-[72px] z-20 mt-6">
             <div className="flex items-center gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-lg shadow-primary/5 focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10">
               <input
@@ -141,7 +163,7 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
                     <ul>
                       <AnimatePresence initial={false}>
                         {g.items.map((i) => (
-                          <Row key={i.id} item={i} t={t} onToggle={() => toggle(i)} onRemove={() => remove(i)} />
+                          <Row key={i.id} item={i} prijs={prijs?.rijen.get(i.id)} t={t} onToggle={() => toggle(i)} onRemove={() => remove(i)} />
                         ))}
                       </AnimatePresence>
                     </ul>
@@ -173,13 +195,21 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
                       <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                         <AnimatePresence initial={false}>
                           {done.map((i) => (
-                            <Row key={i.id} item={i} t={t} onToggle={() => toggle(i)} onRemove={() => remove(i)} />
+                            <Row key={i.id} item={i} prijs={prijs?.rijen.get(i.id)} t={t} onToggle={() => toggle(i)} onRemove={() => remove(i)} />
                           ))}
                         </AnimatePresence>
                       </motion.ul>
                     )}
                   </AnimatePresence>
                 </motion.section>
+              )}
+
+              {prijs && prijs.rijen.size > 0 && (
+                <p className="text-[15px] text-muted-foreground">
+                  {t("Prijzen zijn een schatting van {datum}, uit een open prijslijst. In de winkel kan het anders zijn.", {
+                    datum: new Date(`${PRIJS_DATUM}T12:00:00Z`).toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", { day: "numeric", month: "long", year: "numeric" }),
+                  })}
+                </p>
               )}
 
               <div className="flex justify-center pt-2">
@@ -211,9 +241,13 @@ export function ShoppingClient({ initial, missingTable }: { initial: ShoppingIte
   );
 }
 
-function label(i: ShoppingItem, t: T) {
+function label(i: ShoppingItem, t: T, prijs?: RijPrijs) {
   const q = formatQuantity(i.quantity);
   const text = [q, i.unit, i.name].filter(Boolean).join(" ");
+  if (prijs) {
+    const koop = koopText(i, prijs, t);
+    return koop ? `${text} (${koop})` : text;
+  }
   const plan = planPack(i.name, i.quantity, i.unit);
   return plan ? `${text} (${buyText(plan, t)})` : text;
 }
@@ -223,9 +257,27 @@ function buyText(plan: PackPlan, t: T) {
   return t("koop {n} {word} van {size}", { n: plan.count, word: t(plan.word), size: formatAmount(plan.size, plan.base, t) });
 }
 
-function Row({ item, t, onToggle, onRemove }: { item: ShoppingItem; t: T; onToggle: () => void; onRemove: () => void }) {
+/** Hetzelfde, maar dan met de verpakking van de gekozen winkel. Leeg bij losse stuks. */
+function koopText(i: ShoppingItem, { regel, bij }: RijPrijs, t: T) {
+  if (bij) return t("zit al bij {name}", { name: bij });
+  const { product, aantal, inhoud } = regel;
+  if (perStuk(product)) return "";
+  const pak = findPack(i.name);
+  const size = maat(inhoud, product.id);
+  if (!pak) return aantal === 1 ? t("koop {size}", { size }) : t("koop {n} x {size}", { n: aantal, size });
+  const word = t(aantal === 1 ? pak.one : pak.many);
+  // Eieren en wraps tel je, die weeg je niet.
+  return pak.base === "stuk" ? t("koop {n} {word}", { n: aantal, word }) : t("koop {n} {word} van {size}", { n: aantal, word, size });
+}
+
+/** Houdt een getal en zijn maat op dezelfde regel: "500 g". */
+const samen = (s: string) => s.replace(/(\d) (?=\p{L})/gu, "$1\u00a0");
+
+function Row({ item, prijs, t, onToggle, onRemove }: { item: ShoppingItem; prijs?: RijPrijs; t: T; onToggle: () => void; onRemove: () => void }) {
   const q = formatQuantity(item.quantity);
-  const plan = planPack(item.name, item.quantity, item.unit);
+  const plan = prijs ? null : planPack(item.name, item.quantity, item.unit);
+  const koop = prijs ? koopText(item, prijs, t) : plan ? buyText(plan, t) : "";
+  const blijft = prijs ? !prijs.bij && over(prijs.regel) : plan && plan.leftover > 0 && formatAmount(plan.leftover, plan.base, t);
   return (
     <motion.li
       layout
@@ -236,7 +288,7 @@ function Row({ item, t, onToggle, onRemove }: { item: ShoppingItem; t: T; onTogg
       className="group border-b border-border/60 last:border-0"
     >
       <div className="flex items-center gap-1 pr-2">
-        <button onClick={onToggle} aria-pressed={item.checked} className="flex min-w-0 flex-1 items-center gap-3.5 px-5 py-3.5 text-left">
+        <button onClick={onToggle} aria-pressed={item.checked} className="flex min-w-0 flex-1 items-center gap-3.5 py-3.5 pl-[clamp(0.5rem,5vw,1.25rem)] pr-1 text-left">
           <motion.span
             initial={false}
             animate={{ scale: item.checked ? [1, 1.2, 1] : 1 }}
@@ -247,21 +299,24 @@ function Row({ item, t, onToggle, onRemove }: { item: ShoppingItem; t: T; onTogg
               <motion.path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ pathLength: item.checked ? 1 : 0 }} transition={{ duration: 0.2 }} />
             </motion.svg>
           </motion.span>
-          <span className="min-w-0">
-            <span className={`block text-[16px] leading-snug transition-colors ${item.checked ? "text-muted-foreground line-through decoration-accent/50" : ""}`}>
-              {(q || item.unit) && <b className="font-semibold tabular-nums">{[q, item.unit].filter(Boolean).join(" ")} </b>}
-              {item.name}
+          <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+            <span className={`flex flex-wrap justify-between gap-x-3 text-[17px] leading-snug transition-colors ${item.checked ? "text-muted-foreground" : ""}`}>
+              <span className={`min-w-0 flex-1 basis-20 ${item.checked ? "line-through decoration-accent/50" : ""}`}>
+                {(q || item.unit) && <b className="font-semibold tabular-nums">{[q, item.unit].filter(Boolean).join(" ")} </b>}
+                {item.name}
+              </span>
+              {prijs && !prijs.bij && <span className={`shrink-0 tabular-nums ${item.checked ? "" : "font-semibold"}`}>€&nbsp;{euro(prijs.regel.prijs)}</span>}
             </span>
-            {plan && !item.checked && (
-              <span className="mt-0.5 block text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground/80">{buyText(plan, t)}</span>
-                {plan.leftover > 0 && <>{", "}{t("{amount} blijft over", { amount: formatAmount(plan.leftover, plan.base, t) })}</>}
+            {koop && !item.checked && (
+              <span className="mt-0.5 block text-[15px] text-muted-foreground">
+                <span className="font-semibold text-foreground/80">{samen(koop)}</span>
+                {blijft && <>{", "}{samen(t("{amount} blijft over", { amount: blijft }))}</>}
               </span>
             )}
-            {item.recipe_title && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{t("voor {title}", { title: item.recipe_title })}</span>}
+            {item.recipe_title && <span className="mt-0.5 block truncate text-sm text-muted-foreground">{t("voor {title}", { title: item.recipe_title })}</span>}
           </span>
         </button>
-        <button onClick={onRemove} aria-label={t("{name} verwijderen", { name: item.name })} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground/60 transition hover:bg-muted hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100">
+        <button onClick={onRemove} aria-label={t("{name} verwijderen", { name: item.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100">
           <X className="h-4 w-4" />
         </button>
       </div>
