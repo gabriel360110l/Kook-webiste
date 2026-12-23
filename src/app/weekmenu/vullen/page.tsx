@@ -1,7 +1,9 @@
 import { ONTDEK_GERECHTEN } from "@/lib/budget";
 import { maakGerecht } from "@/lib/budget/gerecht";
+import { WINKELS } from "@/lib/budget/types";
 import { totalMinutes } from "@/lib/format";
 import { titleFor } from "@/lib/i18n-server";
+import { getUserOrNull } from "@/lib/recipes";
 import { createClient } from "@/lib/supabase/server";
 import type { Ingredient } from "@/lib/types";
 import { isDay, mondayOf, todayNL } from "@/lib/week";
@@ -21,15 +23,17 @@ type Rij = {
   steps: { text: string }[];
 };
 
-export default async function VulPage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
-  const { week } = await searchParams;
+export default async function VulPage({ searchParams }: { searchParams: Promise<{ week?: string; winkel?: string }> }) {
+  const [{ week, winkel }, user] = await Promise.all([searchParams, getUserOrNull()]);
   const today = todayNL();
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("recipes")
-    .select("id, title, image_url, servings, prep_minutes, cook_minutes, favorite, ingredients(quantity, unit, name, position), steps(text)")
-    .neq("category", "bakken")
-    .limit(500);
+  const { data } = user
+    ? await supabase
+        .from("recipes")
+        .select("id, title, image_url, servings, prep_minutes, cook_minutes, favorite, ingredients(quantity, unit, name, position), steps(text)")
+        .neq("category", "bakken")
+        .limit(500)
+    : { data: [] };
 
   // Alleen eigen recepten waarvan we elk ingrediënt kennen; anders klopt de prijs niet.
   const rijen = (data ?? []) as unknown as Rij[];
@@ -52,5 +56,13 @@ export default async function VulPage({ searchParams }: { searchParams: Promise<
   const dubbel = new Set(metOud.map((g) => g.ook));
   const gerechten = [...metOud, ...ONTDEK_GERECHTEN.filter((g) => !dubbel.has(g.id))];
 
-  return <VulClient gerechten={gerechten} today={today} gevraagd={isDay(week) ? mondayOf(week) : null} />;
+  return (
+    <VulClient
+      gerechten={gerechten}
+      today={today}
+      gevraagd={isDay(week) ? mondayOf(week) : null}
+      winkel={WINKELS.find((w) => w.id === winkel)?.id ?? null}
+      gast={!user}
+    />
+  );
 }

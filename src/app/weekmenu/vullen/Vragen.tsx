@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Ban, Beef, Bean, Check, Drumstick, Egg, Fish, Ham, Leaf, Milk, Minus, Nut, Plus, Salad, Shrimp, Sprout, Wheat, X, type LucideIcon } from "lucide-react";
 import { useLocale, useT } from "@/components/I18nProvider";
+import { Prijskaartje } from "@/components/Prijskaartje";
+import { Tafel } from "@/components/Tafel";
 import { aanbevolen, aantalGerechten, kandidaten, laagste } from "@/lib/budget/reken";
 import { MAX_BUDGET, MAX_PERSONEN, MIN_BUDGET, WINKELS, winkelNaam, type Allergeen, type Dieet, type Gerecht, type Soort, type Voorkeuren } from "@/lib/budget/types";
 import { addDays, dayName, weekLabel } from "@/lib/week";
 import { Keuken } from "./Keuken";
-import { Prijskaartje, veer } from "./delen";
+import { veer } from "./delen";
 
 type Stap = "winkel" | "dagen" | "koken" | "personen" | "dieet" | "zonder" | "soorten" | "keuken" | "budget";
 
@@ -68,33 +70,6 @@ function Teller({ waarde, min, max, onZet, minder, meer }: { waarde: number; min
   );
 }
 
-/** Voor elke persoon een bord aan tafel, met een gerecht erop. */
-function Tafel({ personen, fotos }: { personen: number; fotos: string[] }) {
-  return (
-    <div aria-hidden="true" className="relative mx-auto mt-2 aspect-square w-full max-w-[290px] rounded-full bg-tag">
-      <AnimatePresence initial={false}>
-        {Array.from({ length: personen }, (_, i) => {
-          const hoek = (i / personen) * Math.PI * 2 - Math.PI / 2;
-          const straal = personen === 1 ? 0 : 33;
-          return (
-            <motion.span
-              key={i}
-              initial={{ scale: 0, rotate: -90, left: `${50 + Math.cos(hoek) * straal}%`, top: `${50 + Math.sin(hoek) * straal}%` }}
-              animate={{ scale: 1, rotate: 0, left: `${50 + Math.cos(hoek) * straal}%`, top: `${50 + Math.sin(hoek) * straal}%` }}
-              exit={{ scale: 0, opacity: 0 }}
-              transition={veer}
-              className="absolute -ml-[10.5%] -mt-[10.5%] grid h-[21%] w-[21%] place-items-center rounded-full bg-receipt shadow-md"
-            >
-              { }
-              {fotos[i % fotos.length] && <img src={fotos[i % fotos.length]} alt="" className="h-[64%] w-[64%] rounded-full object-cover" />}
-            </motion.span>
-          );
-        })}
-      </AnimatePresence>
-    </div>
-  );
-}
-
 export function Vragen({
   v,
   zet,
@@ -106,6 +81,8 @@ export function Vragen({
   onKlaar,
   onVegen,
   begin,
+  sluiten,
+  eersteKeer,
 }: {
   /** Voorkeuren, met alleen de dagen die nog niet voorbij zijn. */
   v: Voorkeuren;
@@ -115,27 +92,38 @@ export function Vragen({
   dezeMaandag: string;
   vandaagIndex: number;
   onMaandag: (m: string) => void;
-  onKlaar: () => void;
+  /** Met een bedrag als de vragen zijn overgeslagen. */
+  onKlaar: (budget?: number) => void;
   onVegen: () => void;
-  begin: "winkel" | "budget";
+  begin: "winkel" | "dagen" | "budget";
+  /** Waar het kruisje heen gaat. */
+  sluiten: string;
+  /** Nog nooit een bedrag gekozen: dan zetten we ons advies vast klaar. */
+  eersteKeer: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
   const [stap, setStap] = useState<Stap>(begin);
   const [richting, setRichting] = useState(1);
-  const kop = useRef<HTMLHeadingElement>(null);
+  // De nieuwe vraag komt pas in beeld als de oude weg is; dan gaat de focus erheen, zodat voorleessoftware hem leest.
   const eerste = useRef(true);
+  const kop = useCallback((el: HTMLHeadingElement | null) => {
+    if (!el) return;
+    if (eerste.current) eerste.current = false;
+    else el.focus({ preventScroll: true });
+  }, []);
   const vleesvrij = v.dieet === "vega" || v.dieet === "vegan" || v.dieet === "pesco";
   const stappen: Stap[] = ["winkel", "dagen", "koken", "personen", "dieet", "zonder", ...(vleesvrij ? [] : (["soorten"] as Stap[])), "keuken", "budget"];
   const nr = stappen.indexOf(stap);
 
-  useEffect(() => {
-    if (eerste.current) eerste.current = false;
-    else kop.current?.focus({ preventScroll: true });
-  }, [stap]);
-
+  const adviesNodig = useRef(eersteKeer);
   const ga = (n: number) => {
     setRichting(n);
+    if (stappen[nr + n] === "budget" && adviesNodig.current) {
+      adviesNodig.current = false;
+      const bedrag = aanbevolen(gerechten, v);
+      if (bedrag) zet({ budget: Math.min(bedrag, MAX_BUDGET) });
+    }
     setStap(stappen[nr + n]);
   };
   const wissel = <T,>(lijst: T[], x: T) => (lijst.includes(x) ? lijst.filter((y) => y !== x) : [...lijst, x]);
@@ -186,7 +174,7 @@ export function Vragen({
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-on-panel/20" role="progressbar" aria-label={t("Vraag {n} van {m}", { n: nr + 1, m: stappen.length })} aria-valuemin={1} aria-valuemax={stappen.length} aria-valuenow={nr + 1}>
           <motion.div className="h-full rounded-full bg-tag" initial={false} animate={{ width: `${((nr + 1) / stappen.length) * 100}%` }} transition={{ duration: 0.4 }} />
         </div>
-        <Link href="/weekmenu" aria-label={t("Sluiten")} className="grid h-11 w-11 place-items-center rounded-xl transition hover:bg-on-panel/10"><X className="h-6 w-6" /></Link>
+        <Link href={sluiten} aria-label={t("Sluiten")} className="grid h-11 w-11 place-items-center rounded-xl transition hover:bg-on-panel/10"><X className="h-6 w-6" /></Link>
       </header>
 
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
@@ -211,7 +199,7 @@ export function Vragen({
 
             {stap === "dagen" && (
               <>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(8.25rem,1fr))] gap-2.5">
                   {[dezeMaandag, volgende].map((m, i) => (
                     <Keuze key={m} aan={maandag === m} onClick={() => onMaandag(m)} uitleg={weekLabel(m, locale)}>{i ? t("Volgende week") : t("Deze week")}</Keuze>
                   ))}
@@ -302,11 +290,17 @@ export function Vragen({
           {fout && <p role="alert" className="font-semibold">{fout}</p>}
           {stap === "budget" ? (
             <div className="grid gap-2.5 sm:grid-cols-2">
-              <button type="button" disabled={over === 0 || !aantalGerechten(v)} onClick={onKlaar} className="min-h-14 rounded-xl bg-tag px-6 text-lg font-bold text-on-tag disabled:opacity-50">{t("Vul mijn week")}</button>
+              <button type="button" disabled={over === 0 || !aantalGerechten(v)} onClick={() => onKlaar()} className="min-h-14 rounded-xl bg-tag px-6 text-lg font-bold text-on-tag disabled:opacity-50">{t("Vul mijn week")}</button>
               <button type="button" disabled={over === 0 || !aantalGerechten(v)} onClick={onVegen} className="min-h-14 rounded-xl border-2 border-on-panel/50 px-6 text-lg font-bold disabled:opacity-50">{t("Zelf kiezen met vegen")}</button>
             </div>
           ) : (
-            <button type="button" disabled={!!fout} onClick={() => ga(1)} className="min-h-14 rounded-xl bg-tag px-6 text-lg font-bold text-on-tag disabled:opacity-50">{t("Doorgaan")}</button>
+            <div className="grid gap-1 sm:grid-cols-[1fr_auto] sm:gap-2.5">
+              <button type="button" disabled={!!fout} onClick={() => ga(1)} className="min-h-14 rounded-xl bg-tag px-6 text-lg font-bold text-on-tag disabled:opacity-50">{t("Doorgaan")}</button>
+              {/* Pas na allergie: die vraag mag je niet per ongeluk missen. */}
+              {nr > stappen.indexOf("zonder") && (
+                <button type="button" disabled={!!fout} onClick={() => onKlaar(Math.min(aanbevolen(gerechten, v) ?? v.budget, MAX_BUDGET))} className="min-h-12 rounded-xl px-5 text-lg font-semibold underline underline-offset-4">{t("Sla de rest over")}</button>
+              )}
+            </div>
           )}
         </div>
       </footer>

@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { BookOpen, CalendarDays, Compass, Refrigerator, ShoppingBasket } from "lucide-react";
+import { BookOpen, CalendarDays, Compass, House, Refrigerator, Search, ShoppingBasket, type LucideIcon } from "lucide-react";
 import { useT } from "./I18nProvider";
 
-const ITEMS = [
+type Item = { href: string; label: string; short: string; icon: LucideIcon };
+
+const ITEMS: Item[] = [
   { href: "/recepten", label: "Recepten", short: "Recepten", icon: BookOpen },
   { href: "/recepten/ontdek", label: "Ontdek", short: "Ontdek", icon: Compass },
   { href: "/recepten/in-huis", label: "Wat kan ik maken?", short: "In huis", icon: Refrigerator },
@@ -14,10 +16,18 @@ const ITEMS = [
   { href: "/boodschappen", label: "Aankoop", short: "Aankoop", icon: ShoppingBasket },
 ];
 
-function activeHref(path: string) {
+/** Zonder account: alleen wat dan ook echt werkt. */
+const GAST: Item[] = [
+  { href: "/", label: "Start", short: "Start", icon: House },
+  { href: "/weekmenu/vullen", label: "Vul mijn week", short: "Mijn week", icon: CalendarDays },
+  { href: "/recepten/ontdek", label: "Recepten", short: "Recepten", icon: BookOpen },
+  { href: "/zoeken", label: "Zoeken", short: "Zoeken", icon: Search },
+];
+
+function activeHref(path: string, items: Item[]) {
   // Langste link die past wint ("/recepten/in-huis" boven "/recepten").
-  return ITEMS.map((i) => i.href)
-    .filter((h) => path === h || path.startsWith(`${h}/`))
+  return items.map((i) => i.href)
+    .filter((h) => path === h || (h !== "/" && path.startsWith(`${h}/`)))
     .sort((a, b) => b.length - a.length)[0];
 }
 
@@ -36,12 +46,13 @@ function Badge({ count }: { count: number }) {
 }
 
 /** Menu in de kop (computer). */
-export function DesktopNav({ shoppingCount }: { shoppingCount: number }) {
-  const active = activeHref(usePathname());
+export function DesktopNav({ shoppingCount = 0, gast = false }: { shoppingCount?: number; gast?: boolean }) {
+  const items = gast ? GAST.slice(1) : ITEMS;
+  const active = activeHref(usePathname(), items);
   const t = useT();
   return (
     <div className="hidden items-center gap-1 md:flex">
-      {ITEMS.map((i) => {
+      {items.map((i) => {
         const on = active === i.href;
         return (
           <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={`relative rounded-lg px-3 py-2 transition-colors ${on ? "text-primary" : "hover:bg-muted"}`}>
@@ -58,17 +69,18 @@ export function DesktopNav({ shoppingCount }: { shoppingCount: number }) {
 }
 
 /** Balk onderin (telefoon). */
-export function MobileTabBar({ shoppingCount }: { shoppingCount: number }) {
-  const active = activeHref(usePathname());
+export function MobileTabBar({ shoppingCount = 0, gast = false }: { shoppingCount?: number; gast?: boolean }) {
+  const items = gast ? GAST : ITEMS;
+  const active = activeHref(usePathname(), items);
   const t = useT();
   return (
     <nav aria-label={t("Hoofdmenu")} className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
-      <ul className="mx-auto grid max-w-md grid-cols-5">
-        {ITEMS.map((i) => {
+      <ul className="mx-auto grid max-w-md auto-cols-fr grid-flow-col">
+        {items.map((i) => {
           const on = active === i.href;
           return (
             <li key={i.href}>
-              <Link href={i.href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors ${on ? "text-primary" : "text-muted-foreground"}`}>
+              <Link href={i.href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center gap-1 py-2 text-[13px] font-semibold transition-colors ${on ? "text-primary" : "text-muted-foreground"}`}>
                 <span className="relative grid h-8 w-12 place-items-center">
                   {on && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-primary/10" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                   <i.icon className="relative h-5 w-5" />

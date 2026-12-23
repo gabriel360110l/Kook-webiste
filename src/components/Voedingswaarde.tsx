@@ -18,7 +18,7 @@ export default function Voedingswaarde({ ingredients, servings }: { ingredients:
   ];
   return (
     <section className="mt-5 rounded-3xl border border-border bg-card p-6">
-      <h2 className="font-serif text-2xl font-semibold">{t("Voedingswaarde per persoon")}</h2>
+      <h2 className="font-serif text-2xl font-semibold hyphens-auto [overflow-wrap:anywhere]">{t("Voedingswaarde per persoon")}</h2>
       <dl className="mt-3 divide-y divide-border/70">
         {rijen.map(([naam, waarde]) => (
           <div key={naam} className="flex justify-between gap-4 py-2.5">

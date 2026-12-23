@@ -21,7 +21,7 @@ description: Huisstijl en werkwijze voor de Kookboek-site. Gebruik bij elke wijz
 - Hoeken naar rangorde (`rounded-xl` knoppen, `rounded-3xl` grote vlakken).
 
 ## Beweging
-- Eén georkestreerd moment: de kop op de welkomstpagina.
+- Eén georkestreerd moment: de borden die op de gele tafel landen op de startpagina.
 - Verder alleen beweging als antwoord op een actie (afvinken, toevoegen, openen).
 - Geen fade-up per sectie, geen hover-lift op elke kaart.
 

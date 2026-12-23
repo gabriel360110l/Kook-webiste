@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PublicHeader } from "@/components/PublicHeader";
+import { OpenSchil } from "@/components/OpenSchil";
 import { RecipeView } from "@/components/RecipeView";
-import { SiteFooter } from "@/components/SiteFooter";
 import Link from "next/link";
 import { PublicBanner } from "@/components/openbaar/PublicBanner";
 import { Reviews } from "@/components/openbaar/Reviews";
@@ -68,10 +67,10 @@ export default async function PublicRecipePage({ params }: { params: Promise<{ i
   // "<" escapen zodat tekst uit een recept het script-blok niet kan afsluiten.
   const jsonLd = JSON.stringify(recipeJsonLd(recipe)).replace(/</g, "\\u003c");
   return (
-    <>
-      <PublicHeader loggedIn={!!user} />
+    <OpenSchil loggedIn={!!user}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <RecipeView
+        hasTabBar
         recipe={recipe}
         shared={{
           author: recipe.author,
@@ -81,7 +80,6 @@ export default async function PublicRecipePage({ params }: { params: Promise<{ i
           after: reviews ? <Reviews recipeId={recipe.id} author={recipe.author} data={reviews} loggedIn={!!user} isAdmin={!!profile?.is_admin} /> : undefined,
         }}
       />
-      <SiteFooter />
-    </>
+    </OpenSchil>
   );
 }

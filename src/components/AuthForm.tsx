@@ -6,6 +6,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { TERUG_COOKIE, veiligPad } from "@/lib/toegang";
 import { useT } from "./I18nProvider";
 
 const ERRORS: Record<string, string> = {
@@ -31,6 +32,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [showPw, setShowPw] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const isRegister = mode === "register";
+  const naar = veiligPad(params.get("next"));
+  const metNaar = (href: string) => (params.get("next") ? `${href}?next=${encodeURIComponent(naar)}` : href);
+  const onthoud = () => {
+    if (params.get("next")) document.cookie = `${TERUG_COOKIE}=${naar}; path=/; max-age=3600; samesite=lax`;
+  };
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,6 +50,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     if (isRegister && !agreed) return setError(t("Ga akkoord met de voorwaarden en het privacybeleid."));
 
     setLoading(true);
+    onthoud();
     const supabase = createClient();
     if (isRegister) {
       const { data, error } = await supabase.auth.signUp({
@@ -54,19 +61,20 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       setLoading(false);
       if (error) return setError(t(authError(error.message)));
       if (data.session) {
-        router.push("/recepten");
+        router.push(naar);
         router.refresh();
       } else setSent(true);
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setLoading(false);
       if (error) return setError(t(authError(error.message)));
-      router.push("/recepten");
+      router.push(naar);
       router.refresh();
     }
   }
 
   async function withGoogle() {
+    onthoud();
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -85,7 +93,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <p className="mt-3 text-muted-foreground">
           {t("We hebben je een link gestuurd. Klik daarop om je account te bevestigen. Niks gekregen? Kijk ook in je spam.")}
         </p>
-        <Link href="/inloggen" className="mt-6 inline-block font-semibold text-primary hover:underline">{t("Naar inloggen")}</Link>
+        <Link href={metNaar("/inloggen")} className="mt-6 inline-block font-semibold text-primary hover:underline">{t("Naar inloggen")}</Link>
       </motion.div>
     );
   }
@@ -184,7 +192,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
       <p className="mt-8 text-center text-sm text-muted-foreground">
         {isRegister ? t("Heb je al een account?") : t("Nog geen account?")}{" "}
-        <Link href={isRegister ? "/inloggen" : "/registreren"} className="font-semibold text-primary hover:underline">
+        <Link href={metNaar(isRegister ? "/inloggen" : "/registreren")} className="font-semibold text-primary hover:underline">
           {isRegister ? t("Inloggen") : t("Maak er gratis een")}
         </Link>
       </p>

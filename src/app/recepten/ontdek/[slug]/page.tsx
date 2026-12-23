@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { RecipeView, type ViewRecipe } from "@/components/RecipeView";
 import { getT } from "@/lib/i18n-server";
 import { getOntdek } from "@/lib/ontdek";
+import { getUserOrNull } from "@/lib/recipes";
 import { createClient } from "@/lib/supabase/server";
 import { OntdekBanner } from "./OntdekBanner";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const r = getOntdek((await params).slug);
-  return { title: r ? `${r.title} — Kookboek` : "Kookboek" };
+  return r ? { title: `${r.title} — Kookboek`, description: r.description } : { title: "Kookboek" };
 }
 
 export default async function OntdekRecipePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -18,8 +19,9 @@ export default async function OntdekRecipePage({ params }: { params: Promise<{ s
   if (!r) notFound();
 
   // Staat hij al in je eigen kookboek? Dan laten we die link zien in plaats van nog een keer bewaren.
+  const user = await getUserOrNull();
   const supabase = await createClient();
-  const { data: own } = await supabase.from("recipes").select("id").eq("title", r.title).limit(1).maybeSingle();
+  const { data: own } = user ? await supabase.from("recipes").select("id").eq("title", r.title).limit(1).maybeSingle() : { data: null };
 
   const recipe: ViewRecipe = {
     id: `ontdek-${r.slug}`,
@@ -42,7 +44,7 @@ export default async function OntdekRecipePage({ params }: { params: Promise<{ s
     <RecipeView
       recipe={recipe}
       hasTabBar
-      shared={{ author: "Kookboek", back: { href: "/recepten/ontdek", label: t("Ontdek") }, banner: <OntdekBanner slug={r.slug} country={r.country} savedId={own?.id ?? null} photo={r.photo} /> }}
+      shared={{ author: "Kookboek", back: { href: "/recepten/ontdek", label: user ? t("Ontdek") : t("Alle recepten") }, banner: <OntdekBanner slug={r.slug} country={r.country} savedId={own?.id ?? null} gast={!user} photo={r.photo} /> }}
     />
   );
 }

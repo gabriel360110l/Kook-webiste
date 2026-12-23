@@ -8,7 +8,7 @@ import { useT } from "@/components/I18nProvider";
 import type { OntdekPhoto } from "@/lib/ontdek";
 import { saveOntdekRecipe } from "../actions";
 
-export function OntdekBanner({ slug, country, savedId, photo }: { slug: string; country: string; savedId: string | null; photo: OntdekPhoto | null }) {
+export function OntdekBanner({ slug, country, savedId, photo, gast }: { slug: string; country: string; savedId: string | null; photo: OntdekPhoto | null; gast: boolean }) {
   const t = useT();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -18,12 +18,19 @@ export function OntdekBanner({ slug, country, savedId, photo }: { slug: string; 
     <div className="no-print mt-6">
       <p className="text-sm text-muted-foreground">
         {t("Een recept uit {land}, uit de verzameling van Kookboek.", { land: country })}
-        {savedId ? "" : ` ${t("Bewaar het om het aan te passen, in je weekmenu te zetten of op je lijst.")}`}
+        {savedId || gast ? "" : ` ${t("Bewaar het om het aan te passen, in je weekmenu te zetten of op je lijst.")}`}
       </p>
       {savedId ? (
         <Link href={`/recepten/${savedId}`} className="mt-3 inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 font-semibold text-primary transition hover:bg-primary/10">
           <Check className="h-5 w-5" /> {t("Staat in je recepten")} <ArrowRight className="h-4 w-4" />
         </Link>
+      ) : gast ? (
+        <>
+          <Link href={`/registreren?next=/recepten/ontdek/${slug}`} className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-xl border border-muted-foreground/60 px-4 font-semibold transition hover:bg-muted">
+            <BookmarkPlus className="h-5 w-5" aria-hidden="true" /> {t("Bewaar in mijn recepten")}
+          </Link>
+          <p className="mt-2 text-[15px] text-muted-foreground">{t("Bewaren kan met een gratis account. Koken kan zonder.")}</p>
+        </>
       ) : (
         <button
           disabled={busy}

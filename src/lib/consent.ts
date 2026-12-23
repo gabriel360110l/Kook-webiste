@@ -3,10 +3,11 @@
 import { useSyncExternalStore } from "react";
 
 // Wij gebruiken alleen noodzakelijke cookies (inloggen). Video's van TikTok plaatsen wel cookies,
-// daarom laden die pas na toestemming ("externe media").
+// daarom laden die pas na toestemming ("externe media"). Die vraag staat bij de video zelf;
+// de melding onderin zie je alleen via "Cookie-instellingen".
 const KEY = "kookboek-consent-v1";
 export type Consent = { externalMedia: boolean; decided: boolean };
-const DEFAULT: Consent = { externalMedia: false, decided: false };
+const DEFAULT: Consent = { externalMedia: false, decided: true };
 
 const listeners = new Set<() => void>();
 let cache: Consent | null = null;

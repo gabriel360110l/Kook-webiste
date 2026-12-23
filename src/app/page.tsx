@@ -1,148 +1,154 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Check, ChefHat, Link2, Refrigerator, ShoppingBasket, Sun, Timer, Users, Video } from "lucide-react";
-import { HeroCard } from "@/components/HeroCard";
-import { HeroTitle } from "@/components/HeroTitle";
-import { PublicHeader } from "@/components/PublicHeader";
-import { Reveal } from "@/components/Reveal";
-import { SiteFooter } from "@/components/SiteFooter";
-import { getT } from "@/lib/i18n-server";
-import { createClient } from "@/lib/supabase/server";
+import { ArrowRight, ChefHat, ChevronRight, Link2, Sun, TextCursorInput, Timer, Video } from "lucide-react";
+import { OpenSchil } from "@/components/OpenSchil";
+import { Prijskaartje } from "@/components/Prijskaartje";
+import { RecipeImage } from "@/components/RecipeImage";
+import { Tafel } from "@/components/Tafel";
+import { ONTDEK_GERECHTEN } from "@/lib/budget";
+import { euro } from "@/lib/budget/reken";
+import { vanafPrijzen, voorbeeldWeek } from "@/lib/budget/voorbeeld";
+import { getLocale, getT } from "@/lib/i18n-server";
+import { getOntdek, ONTDEK } from "@/lib/ontdek";
+import { getUserOrNull } from "@/lib/recipes";
+import { dayName, weekDays, mondayOf, todayNL } from "@/lib/week";
+
+const TAFEL = ["shakshuka", "butter-chicken", "pad-thai", "groene-curry", "chili-con-carne", "nasi-goreng"];
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { description: t("Kies je supermarkt. Wij vullen je week met gerechten die bij je budget passen, met de prijs erbij.") };
+}
 
 export default async function WelcomePage() {
-  const [supabase, t] = await Promise.all([createClient(), getT()]);
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [user, t, locale] = await Promise.all([getUserOrNull(), getT(), getLocale()]);
+  const winkels = vanafPrijzen();
+  const week = voorbeeldWeek();
+  const dagen = weekDays(mondayOf(todayNL()));
+  const foto = (slug: string) => getOntdek(slug)?.photo?.src ?? "";
+  const borden = TAFEL.map(foto).filter(Boolean);
+  const snel = ONTDEK_GERECHTEN.filter((g) => g.minuten && g.minuten <= 30).length;
+
+  const wegen = [
+    { href: "/recepten/ontdek?tijd=30", titel: t("Klaar in een half uur"), foto: foto("shakshuka") },
+    { href: "/recepten/ontdek?dieet=vega", titel: t("Zonder vlees of vis"), foto: foto("ratatouille") },
+    { href: "/recepten/ontdek?soort=bakken", titel: t("Zelf bakken"), foto: "/images/bananenbrood.jpg" },
+    { href: "/recepten/ontdek", titel: t("Alle {n} recepten", { n: ONTDEK.length }), foto: foto("groene-curry") },
+  ];
 
   return (
-    <>
-      <PublicHeader loggedIn={!!user} />
+    <OpenSchil loggedIn={!!user}>
       <main>
-        {/* Hero */}
-        <section className="relative overflow-hidden">
-          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-12 md:grid-cols-[1.1fr_1fr] md:pb-28 md:pt-20">
-            <Reveal>
-              <HeroTitle />
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
-                {t("Plak een link van een receptensite of TikTok. Wij halen de ingrediënten en stappen eruit, zonder pop-ups en zonder lang verhaal ervoor.")}
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href={user ? "/recepten" : "/registreren"}
-                  className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-7 py-4 text-base font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:bg-primary-hover hover:shadow-xl"
-                >
-                  {user ? t("Naar mijn recepten") : t("Maak gratis een account")}
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-                <Link
-                  href="/voorbeeld"
-                  className="inline-flex items-center justify-center rounded-2xl border border-border bg-card px-6 py-3.5 text-base font-semibold transition hover:border-primary/40 hover:bg-muted"
-                >
-                  {t("Bekijk een voorbeeld")}
-                </Link>
-              </div>
-              <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-                <Check className="h-4 w-4 text-accent" /> {t("Gratis, zonder reclame. Je gegevens blijven van jou.")}
-              </p>
-            </Reveal>
-            <HeroCard />
-          </div>
-        </section>
-
-        {/* Drie manieren */}
-        <section className="mx-auto max-w-6xl px-5 py-24">
-          <Reveal>
-            <h2 className="font-serif text-4xl font-semibold tracking-tight">{t("Drie manieren om een recept toe te voegen")}</h2>
-            <p className="mt-3 max-w-xl text-lg text-muted-foreground">{t("Druk op de plus-knop en kies wat je hebt.")}</p>
-          </Reveal>
-          <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-            {[
-              { icon: ChefHat, title: t("Zelf schrijven"), text: t("Typ je eigen recept of dat van je oma. Eén ingrediënt per regel, klaar.") },
-              { icon: Link2, title: t("Plak een link"), text: t("Van Allerhande, Leukerecepten of een andere site. Wij vullen alles voor je in.") },
-              { icon: Video, title: t("TikTok-video"), text: t("Bewaar de video bij je recept, zodat je hem terugvindt als je gaat koken.") },
-            ].map((f, i) => (
-              <Reveal key={f.title} delay={i * 0.08}>
-                <div className="h-full border-t-2 border-foreground pt-5">
-                  <f.icon className="h-6 w-6 text-primary" />
-                  <h3 className="mt-4 font-serif text-2xl font-bold">{f.title}</h3>
-                  <p className="mt-2 leading-relaxed text-muted-foreground">{f.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        {/* Fotostrook */}
-        <section className="mx-auto max-w-6xl px-5 pb-24">
-          <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="max-w-lg font-serif text-4xl font-semibold tracking-tight">{t("Van oma's appeltaart tot dat ene TikTok-recept.")}</h2>
-            <p className="max-w-sm text-muted-foreground">{t("Koken en bakken, netjes bij elkaar. Met je eigen foto's, of die van de site waar je het vond.")}</p>
-          </Reveal>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {[
-              { src: "/images/appeltaart.jpg", t: t("Oma's appeltaart"), m: t("Bakken"), d: t("1 u 40 min") },
-              { src: "/images/shakshuka.jpg", t: "Shakshuka", m: t("Koken"), d: "30 min" },
-              { src: "/images/bananenbrood.jpg", t: t("Bananenbrood"), m: t("Bakken"), d: t("1 u 10 min") },
-              { src: "/images/pasta.jpg", t: t("Romige tomatenpasta"), m: t("Koken"), d: "25 min" },
-            ].map((p, i) => (
-              <Reveal key={p.t} delay={i * 0.08} >
-                <figure className="overflow-hidden rounded-3xl border border-border bg-card">
-                  <div className="aspect-[4/5] overflow-hidden">
-                    <img src={p.src} alt={p.t} loading="lazy" className="h-full w-full object-cover" />
-                  </div>
-                  <figcaption className="p-4">
-                    <p className="font-serif text-lg font-semibold leading-tight">{p.t}</p>
-                    <p className="mt-1 flex gap-3 text-sm text-muted-foreground"><span>{p.m}</span><span>{p.d}</span></p>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        {/* Koken */}
-        <section className="bg-ink-deep text-on-ink">
-          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-2 md:items-center">
-            <Reveal>
-              <h2 className="font-serif text-4xl font-semibold tracking-tight">{t("Geen reclame. Geen levensverhaal. Alleen het recept.")}</h2>
-              <p className="mt-4 text-lg leading-relaxed text-on-ink/70">
-                {t("Ingrediënten en stappen staan meteen bovenaan. Grote letters, stappen die je afvinkt en timers met één tik. Zet je telefoon tegen de broodtrommel en ga.")}
-              </p>
-            </Reveal>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-8">
-              {[
-                { icon: Users, t: t("Porties"), d: t("Van 4 naar 6 personen, alles rekent mee") },
-                { icon: Timer, t: t("Timers"), d: t("Tik op '10 minuten' in een stap") },
-                { icon: Sun, t: t("Scherm blijft aan"), d: t("Ook met deeg aan je handen") },
-                { icon: CalendarDays, t: t("Weekmenu"), d: t("Plan je week, of laat lege dagen vullen") },
-                { icon: ShoppingBasket, t: t("Boodschappen"), d: t("Alles op één lijst, gesorteerd per schap") },
-                { icon: Refrigerator, t: t("Wat kan ik maken?"), d: t("Typ wat je in huis hebt, zie wat past") },
-              ].map((x) => (
-                <Reveal key={x.t} className="border-t border-on-ink/20 pt-4">
-                  <x.icon className="h-5 w-5 text-butter" aria-hidden="true" />
-                  <p className="mt-3 font-semibold">{x.t}</p>
-                  <p className="mt-1 text-sm text-on-ink/60">{x.d}</p>
-                </Reveal>
-              ))}
+        <section className="overflow-hidden bg-panel text-on-panel">
+          <div className="mx-auto grid max-w-6xl gap-x-12 px-5 pt-10 md:grid-cols-[1.15fr_1fr] md:items-center md:pb-16 md:pt-16">
+            <div>
+              <h1 className="font-serif text-[3.1rem] font-bold leading-[0.96] sm:text-7xl">{t("Wat eten we deze week?")}</h1>
+              <p className="mt-5 max-w-lg text-xl leading-relaxed">{t("Kies je supermarkt. Wij vullen je week met gerechten die bij je budget passen, met de prijs erbij.")}</p>
+              <ul className="mt-7 grid grid-cols-[repeat(auto-fit,minmax(max(8.25rem,calc(50%-0.75rem)),1fr))] gap-2.5 sm:gap-3">
+                {winkels.map((w) => (
+                  <li key={w.id}>
+                    <Link href={`/weekmenu/vullen?winkel=${w.id}`} className="flex h-full min-h-[104px] flex-col justify-between gap-3 rounded-2xl bg-receipt p-4 text-on-receipt transition hover:brightness-95">
+                      <span className="flex items-center justify-between gap-1 text-lg font-bold leading-tight">{w.naam} <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" /></span>
+                      <span className="flex items-center gap-2 text-[15px]">{t("vanaf")} <Prijskaartje bedrag={w.prijs} rond className="text-2xl" /></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[15px]">{t("Per week, voor 2 personen en 7 avonden. De prijzen zijn een schatting.")}</p>
+              <p className="mt-1 text-[15px] font-semibold">{t("Gratis, zonder account en zonder reclame.")}</p>
+            </div>
+            <div className="-mb-32 mt-8 md:mb-0 md:mt-0">
+              <Tafel personen={6} fotos={borden} dekken className="max-w-[340px] md:max-w-[440px]" />
             </div>
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="mx-auto max-w-6xl px-5 py-24">
-          <Reveal className="relative overflow-hidden rounded-[32px] bg-panel px-8 py-14 text-center text-on-panel sm:px-16">
-            <h2 className="relative font-serif text-4xl font-semibold tracking-tight">{t("Zet je eerste recept erin.")}</h2>
-            <p className="relative mx-auto mt-3 max-w-md text-lg text-on-panel/80">{t("Plak een link en je bent binnen een minuut klaar. Gratis, zonder reclame.")}</p>
-            <Link
-              href={user ? "/recepten" : "/registreren"}
-              className="relative mt-8 inline-flex items-center gap-2 rounded-2xl bg-card px-7 py-3.5 font-semibold text-primary shadow-lg transition hover:shadow-xl"
-            >
-              {user ? t("Naar mijn recepten") : t("Account maken")} <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Reveal>
+        {week.maaltijden.length > 0 && (
+          <section aria-labelledby="week" className="relative bg-background pt-12 md:pt-16">
+            <div className="mx-auto max-w-6xl px-5">
+              <h2 id="week" className="font-serif text-4xl font-semibold">{t("Zo kan je week eruitzien")}</h2>
+              <p className="mt-2 max-w-xl text-lg text-muted-foreground">{t("Zeven avonden bij {winkel} voor {n} personen: samen ongeveer € {prijs}.", { winkel: week.winkel, n: week.personen, prijs: euro(week.totaal) })}</p>
+            </div>
+            <ul aria-labelledby="week" className="mx-auto mt-6 flex max-w-6xl snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 lg:grid lg:grid-cols-7">
+              {week.maaltijden.map((m, i) => (
+                <li key={m.gerecht.id} className="w-[200px] shrink-0 snap-start lg:w-auto">
+                  <Link href={`/recepten/ontdek/${m.gerecht.id.slice(7)}`} className="group block">
+                    <span className="mb-1.5 block font-semibold capitalize">{dayName(dagen[i], "long", locale)}</span>
+                    <span className="relative block aspect-[4/5] overflow-hidden rounded-3xl bg-muted">
+                      <RecipeImage src={m.gerecht.foto} title={m.gerecht.titel} category="koken" />
+                      <span className="absolute bottom-3 left-3 -rotate-3"><Prijskaartje bedrag={m.prijs} className="text-3xl shadow-md lg:text-[1.7rem]" /></span>
+                    </span>
+                    <span className="mt-2 block text-lg font-semibold leading-snug underline-offset-4 [overflow-wrap:anywhere] lg:text-base group-hover:underline">{m.gerecht.titel}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mx-auto mt-5 max-w-6xl px-5">
+              <Link href="/weekmenu/vullen" className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-tag px-7 text-lg font-bold text-on-tag transition hover:brightness-95 sm:w-auto">{t("Vul mijn week")} <ArrowRight className="h-5 w-5" aria-hidden="true" /></Link>
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="recepten" className="mx-auto max-w-6xl px-5 pt-16 md:pt-24">
+          <h2 id="recepten" className="font-serif text-4xl font-semibold">{t("Of zoek één lekker recept")}</h2>
+          <p className="mt-2 max-w-xl text-lg text-muted-foreground">{t("Allemaal in het Nederlands. {n} avondgerechten staan binnen een half uur op tafel.", { n: snel })}</p>
+          <ul className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(max(8.25rem,calc(50%-0.75rem)),1fr))] gap-3 md:grid-cols-4 md:gap-4">
+            {wegen.map((w) => (
+              <li key={w.href}>
+                <Link href={w.href} className="relative flex aspect-[4/5] items-end overflow-hidden rounded-3xl bg-ink-deep text-on-ink">
+                  <span className="absolute inset-0"><RecipeImage src={w.foto} title={w.titel} category="koken" /></span>
+                  <span className="relative flex w-full items-center justify-between gap-2 bg-ink-deep/85 p-4 font-serif text-xl font-bold leading-tight">{w.titel} <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <form action="/zoeken" role="search" className="mt-5 flex gap-2 md:max-w-xl">
+            <input type="search" name="q" aria-label={t("Zoek een gerecht of ingrediënt")} placeholder={t("Bijvoorbeeld kip of courgette")} className="min-h-14 min-w-0 flex-1 rounded-xl border border-muted-foreground/60 bg-card px-4 text-lg outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
+            <button className="min-h-14 rounded-xl bg-primary px-6 text-lg font-semibold text-on-primary transition hover:bg-primary-hover">{t("Zoek")}</button>
+          </form>
+        </section>
+
+        <section aria-labelledby="koken" className="mx-auto max-w-6xl px-5 pt-16 md:pt-24">
+          <h2 id="koken" className="max-w-2xl font-serif text-4xl font-semibold">{t("Koken zonder gedoe")}</h2>
+          <ul className="mt-6 grid gap-7 md:grid-cols-3 md:gap-8">
+            {[
+              { icon: TextCursorInput, titel: t("Grote letters"), tekst: t("Eén stap tegelijk, goed te lezen vanaf het aanrecht.") },
+              { icon: Timer, titel: t("Timers in de stap"), tekst: t("Tik op ‘10 minuten’ en de tijd loopt.") },
+              { icon: Sun, titel: t("Je scherm blijft aan"), tekst: t("Ook als je deeg aan je handen hebt.") },
+            ].map((x) => (
+              <li key={x.titel} className="border-t-2 border-foreground pt-4">
+                <h3 className="flex items-center gap-2.5 font-serif text-2xl font-bold"><x.icon className="h-6 w-6 text-primary" aria-hidden="true" /> {x.titel}</h3>
+                <p className="mt-1.5 text-lg text-muted-foreground">{x.tekst}</p>
+              </li>
+            ))}
+          </ul>
+          <Link href="/voorbeeld" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl border border-muted-foreground/60 px-5 font-semibold transition hover:bg-muted">{t("Probeer een voorbeeld")} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
+          <div className="grid gap-8 rounded-3xl bg-panel p-6 text-on-panel sm:p-10 md:grid-cols-2 md:items-center">
+            <div>
+              <h2 className="font-serif text-4xl font-semibold">{t("Bewaar je eigen recepten")}</h2>
+              <p className="mt-3 max-w-md text-lg leading-relaxed">{t("Met een gratis account maak je je eigen kookboek. Je weekmenu en boodschappenlijst blijven dan ook bewaard.")}</p>
+              <Link href={user ? "/recepten" : "/registreren"} className="mt-6 inline-flex min-h-14 items-center gap-2 rounded-xl bg-receipt px-6 text-lg font-bold text-on-receipt transition hover:brightness-95">
+                {user ? t("Naar mijn recepten") : t("Maak gratis een account")} <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+            </div>
+            <ul className="grid gap-5">
+              {[
+                { icon: Link2, titel: t("Plak een link"), tekst: t("Van een receptensite. Wij vullen alles voor je in.") },
+                { icon: Video, titel: t("Bewaar een video"), tekst: t("Van TikTok, Instagram of YouTube.") },
+                { icon: ChefHat, titel: t("Zelf schrijven"), tekst: t("Zoals het recept van je oma.") },
+              ].map((x) => (
+                <li key={x.titel} className="flex items-start gap-4">
+                  <x.icon className="mt-0.5 h-7 w-7 shrink-0 text-tag" strokeWidth={1.75} aria-hidden="true" />
+                  <span><span className="block text-lg font-bold">{x.titel}</span> <span className="block">{x.tekst}</span></span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </main>
-      <SiteFooter />
-    </>
+    </OpenSchil>
   );
 }

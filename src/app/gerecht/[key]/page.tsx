@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { PublicHeader } from "@/components/PublicHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import { OpenSchil } from "@/components/OpenSchil";
 import { isDishKey } from "@/lib/gerecht";
 import { getT } from "@/lib/i18n-server";
 import { getMyProfile } from "@/lib/openbaar-data";
@@ -31,10 +30,9 @@ export default async function GerechtPage({ params }: { params: Promise<{ key: s
   if (!group) notFound();
   const n = group.items.length;
   return (
-    <div className="flex min-h-screen flex-col">
-      <PublicHeader loggedIn={!!user} />
+    <OpenSchil loggedIn={!!user}>
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-32 pt-8">
-        <Link href="/zoeken" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-primary">
+        <Link href="/zoeken" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-muted-foreground transition hover:text-primary">
           <ArrowLeft className="h-4 w-4" /> {t("Zoeken")}
         </Link>
         <h1 className="mt-4 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{group.name}</h1>
@@ -44,7 +42,6 @@ export default async function GerechtPage({ params }: { params: Promise<{ key: s
         </p>
         <VariantsClient items={group.items} isAdmin={!!profile?.is_admin} />
       </main>
-      <SiteFooter />
-    </div>
+    </OpenSchil>
   );
 }

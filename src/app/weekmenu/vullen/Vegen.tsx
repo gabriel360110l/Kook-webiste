@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } from "motion/react";
 import { Check, X } from "lucide-react";
 import { useT } from "@/components/I18nProvider";
+import { Prijskaartje } from "@/components/Prijskaartje";
 import { RecipeImage } from "@/components/RecipeImage";
 import { aantalGerechten, kandidaten, kosten } from "@/lib/budget/reken";
 import type { Gerecht, Voorkeuren } from "@/lib/budget/types";
-import { Prijskaartje } from "./delen";
 
 /** Kies zelf: naar rechts is ja, naar links is nee. Ook met de knoppen of de pijltjes. */
 export function Vegen({ v, gerechten, onKlaar, onStop }: { v: Voorkeuren; gerechten: Gerecht[]; onKlaar: (gekozen: Gerecht[]) => void; onStop: () => void }) {

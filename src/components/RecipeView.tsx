@@ -145,12 +145,12 @@ export function RecipeView({
   };
 
   return (
-    <article className={recipe.steps.length > 0 ? "pb-40 md:pb-24" : "pb-24"}>
+    <main className={recipe.steps.length > 0 ? "pb-40 md:pb-24" : "pb-24"}>
       {/* Kop */}
       <header className="mx-auto max-w-6xl px-5 pt-8">
         <div className="no-print flex items-center justify-between gap-3">
           {shared?.back ? (
-            <Link href={shared.back.href} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-primary">
+            <Link href={shared.back.href} className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-muted-foreground transition hover:text-primary">
               <ArrowLeft className="h-4 w-4" /> {shared.back.label}
             </Link>
           ) : shared?.authorHref ? (
@@ -161,7 +161,7 @@ export function RecipeView({
           ) : shared ? (
             <p className="text-sm font-semibold text-muted-foreground">{t("Gedeeld door {author}", { author: shared.author })}</p>
           ) : (
-            <Link href={demo ? "/" : "/recepten"} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-primary">
+            <Link href={demo ? "/" : "/recepten"} className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-muted-foreground transition hover:text-primary">
               <ArrowLeft className="h-4 w-4" /> {demo ? t("Terug") : t("Alle recepten")}
             </Link>
           )}
@@ -277,10 +277,10 @@ export function RecipeView({
       </header>
 
       {/* Inhoud */}
-      <div className="mx-auto mt-8 grid max-w-6xl gap-10 px-5 md:mt-12 lg:grid-cols-[360px_1fr]">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+      <div className="mx-auto mt-8 grid max-w-6xl grid-cols-1 gap-10 px-5 md:mt-12 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <section className="rounded-3xl border border-border bg-card p-6">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <h2 className="font-serif text-2xl font-semibold">{t("Ingrediënten")}</h2>
               {checkedIng.size > 0 && (
                 <button onClick={() => setCheckedIng(new Set())} className="no-print flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary">
@@ -289,8 +289,8 @@ export function RecipeView({
               )}
             </div>
             {base && (
-              <div className="no-print mt-4 flex items-center justify-between rounded-2xl bg-muted p-1.5">
-                <button onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label={t("Minder personen")} className="grid h-10 w-10 place-items-center rounded-xl bg-card shadow-sm transition hover:text-primary active:scale-90 disabled:opacity-40" disabled={servings <= 1}>
+              <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-1 rounded-2xl bg-muted p-1.5">
+                <button onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label={t("Minder personen")} className="grid h-11 w-11 place-items-center rounded-xl bg-card shadow-sm transition hover:text-primary active:scale-90 disabled:opacity-40" disabled={servings <= 1}>
                   <Minus className="h-4 w-4" />
                 </button>
                 <span className="flex items-center gap-2 font-semibold" aria-live="polite">
@@ -298,7 +298,7 @@ export function RecipeView({
                   <motion.span key={servings} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="tabular-nums">{servings}</motion.span>
                   {servings === 1 ? t("persoon") : t("personen")}
                 </span>
-                <button onClick={() => setServings((s) => Math.min(99, s + 1))} aria-label={t("Meer personen")} className="grid h-10 w-10 place-items-center rounded-xl bg-card shadow-sm transition hover:text-primary active:scale-90">
+                <button onClick={() => setServings((s) => Math.min(99, s + 1))} aria-label={t("Meer personen")} className="grid h-11 w-11 place-items-center rounded-xl bg-card shadow-sm transition hover:text-primary active:scale-90">
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
@@ -384,7 +384,7 @@ export function RecipeView({
                               <button
                                 key={j}
                                 onClick={() => start(t("Stap {n}: {label}", { n: i + 1, label: d.label }), d.seconds)}
-                                className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-sm font-semibold text-accent transition hover:bg-accent hover:text-on-accent active:scale-95"
+                                className="inline-flex items-center min-h-11 gap-1.5 rounded-xl border border-accent/30 bg-accent/10 px-4 text-[15px] font-semibold text-accent transition hover:bg-accent hover:text-on-accent active:scale-95"
                               >
                                 <Timer className="h-4 w-4" /> {t("Timer {label}", { label: d.label })}
                               </button>
@@ -485,7 +485,7 @@ export function RecipeView({
           />
         )}
       </AnimatePresence>
-    </article>
+    </main>
   );
 }
 

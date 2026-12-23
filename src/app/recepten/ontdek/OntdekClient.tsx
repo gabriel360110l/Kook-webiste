@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { Clock, Fish, Heart, Leaf, Search, X } from "lucide-react";
+import { Check, Clock, Fish, Heart, Leaf, Search, X } from "lucide-react";
 import { setFavorite } from "../actions";
 import { saveOntdekRecipe } from "./actions";
 import { useT } from "@/components/I18nProvider";
@@ -31,11 +31,12 @@ export type OntdekItem = {
 
 type DietFilter = "alles" | "zonder-vlees" | "vega" | "vegan";
 const DIET_FILTERS: { id: DietFilter; label: string }[] = [
-  { id: "alles", label: "Alles" },
   { id: "zonder-vlees", label: "Zonder vlees" },
   { id: "vega", label: "Vegetarisch" },
   { id: "vegan", label: "Veganistisch" },
 ];
+
+const HALF_UUR = 30;
 
 function dietOk(d: Diet, f: DietFilter) {
   if (f === "zonder-vlees") return d !== "vlees";
@@ -44,74 +45,89 @@ function dietOk(d: Diet, f: DietFilter) {
   return true;
 }
 
-export function OntdekClient({ items, community }: { items: OntdekItem[]; community?: React.ReactNode }) {
+export function OntdekClient({
+  items,
+  community,
+  gast,
+  begin,
+}: {
+  items: OntdekItem[];
+  community?: React.ReactNode;
+  gast: boolean;
+  /** Filters uit het adres, bijvoorbeeld vanaf de startpagina. */
+  begin: { tijd?: string; dieet?: string; soort?: string };
+}) {
   const t = useT();
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState<Region | "alles">("alles");
-  const [diet, setDiet] = useState<DietFilter>("alles");
-  const [category, setCategory] = useState<Category | "alles">("alles");
+  const [snel, setSnel] = useState(begin.tijd === String(HALF_UUR));
+  const [diet, setDiet] = useState<DietFilter>(DIET_FILTERS.find((d) => d.id === begin.dieet)?.id ?? "alles");
+  const [bakken, setBakken] = useState(begin.soort === "bakken");
 
   const shown = useMemo(
     () =>
       items.filter(
         (r) =>
           (region === "alles" || r.region === region) &&
-          (category === "alles" || r.category === category) &&
+          (!bakken || r.category === "bakken") &&
           dietOk(r.diet, diet) &&
+          (!snel || (totalMinutes(r.prep_minutes, r.cook_minutes) ?? Infinity) <= HALF_UUR) &&
           (!query.trim() || matchesSearch(r.search, query.trim().toLowerCase())),
       ),
-    [items, query, region, diet, category],
+    [items, query, region, diet, bakken, snel],
   );
+  const gefilterd = !!query.trim() || region !== "alles" || diet !== "alles" || bakken || snel;
   const groups = REGIONS.map((g) => ({ ...g, items: shown.filter((r) => r.region === g.id) })).filter((g) => g.items.length);
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-32 pt-10">
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{t("Ontdek")}</h1>
+      <h1 className="font-serif text-4xl font-bold sm:text-5xl">{gast ? t("Recepten") : t("Ontdek")}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">
-        {t("{n} recepten uit de hele wereld, allemaal in het Nederlands. Zie je iets lekkers? Bewaar het in je eigen kookboek.", { n: items.length })}
+        {t("{n} recepten uit de hele wereld, allemaal in het Nederlands.", { n: items.length })}
       </p>
-      <form action="/zoeken" role="search" className="mt-6 flex max-w-xl gap-2">
-        <input
-          type="search"
-          name="q"
-          placeholder={t("Zoek in alle recepten, ook van anderen")}
-          aria-label={t("Zoek in alle recepten, ook van anderen")}
-          className="min-w-0 flex-1 rounded-2xl border border-border bg-card px-4 py-3 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
-        />
-        <button className="rounded-2xl bg-primary px-5 py-3 font-semibold text-on-primary transition hover:bg-primary-hover">{t("Zoek")}</button>
-      </form>
-      {community}
 
-      <div className="mt-8 space-y-4">
-        <div className="relative max-w-md">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+      <div className="mt-6 space-y-4">
+        <div className="relative max-w-xl">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("Zoek op gerecht, land of ingrediënt…")}
-            aria-label={t("Ontdek doorzoeken")}
-            className="w-full rounded-2xl border border-border bg-card py-3 pl-12 pr-10 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+            placeholder={t("Bijvoorbeeld kip of courgette")}
+            aria-label={t("Zoek een gerecht of ingrediënt")}
+            className="min-h-14 w-full rounded-xl border border-muted-foreground/60 bg-card pl-12 pr-14 text-lg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
-            <button onClick={() => setQuery("")} aria-label={t("Zoekopdracht wissen")} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted">
-              <X className="h-4 w-4" />
+            <button type="button" onClick={() => setQuery("")} aria-label={t("Zoekopdracht wissen")} className="absolute right-1.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-muted">
+              <X className="h-5 w-5" />
             </button>
           )}
         </div>
-        <Chips label={t("Werelddeel")} value={region} onChange={setRegion} options={[{ id: "alles", label: t("Overal") }, ...REGIONS.map((r) => ({ id: r.id, label: t(r.label) }))]} />
-        <Chips label={t("Wat eet je?")} value={diet} onChange={setDiet} options={DIET_FILTERS.map((d) => ({ id: d.id, label: t(d.label) }))} />
-        <Chips label={t("Soort")} value={category} onChange={setCategory} options={[{ id: "alles", label: t("Alles") }, { id: "koken", label: t("Koken") }, { id: "bakken", label: t("Bakken") }]} />
-        <p aria-live="polite" className="text-sm text-muted-foreground">{shown.length === 1 ? t("1 recept") : t("{n} recepten", { n: shown.length })}</p>
+        <div role="group" aria-label={t("Kies wat je zoekt")} className="flex flex-wrap gap-2">
+          <Knop aan={snel} onClick={() => setSnel(!snel)}>{t("Binnen 30 minuten")}</Knop>
+          {DIET_FILTERS.map((d) => (
+            <Knop key={d.id} aan={diet === d.id} onClick={() => setDiet(diet === d.id ? "alles" : d.id)}>{t(d.label)}</Knop>
+          ))}
+          <Knop aan={bakken} onClick={() => setBakken(!bakken)}>{t("Bakken")}</Knop>
+          <select value={region} onChange={(e) => setRegion(e.target.value as Region | "alles")} aria-label={t("Werelddeel")} className={`min-h-11 rounded-xl border-r-[12px] border-transparent pl-4 pr-1 font-semibold ${region === "alles" ? "bg-muted" : "bg-primary text-on-primary"}`}>
+            <option value="alles">{t("Hele wereld")}</option>
+            {REGIONS.map((r) => <option key={r.id} value={r.id}>{t(r.label)}</option>)}
+          </select>
+        </div>
+        <p className="flex flex-wrap items-center gap-x-5 text-muted-foreground">
+          <span role="status">{shown.length === 1 ? t("1 recept") : t("{n} recepten", { n: shown.length })}</span>
+          <Link href={query.trim() ? `/zoeken?q=${encodeURIComponent(query.trim())}` : "/zoeken"} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{t("Zoek ook bij recepten van anderen")}</Link>
+        </p>
       </div>
+      {!gefilterd && community}
 
       {groups.length === 0 ? (
         <div className="mt-14 max-w-md">
           <p className="text-2xl font-bold">{t("Niks gevonden")}</p>
-          <p className="mt-2 text-muted-foreground">{t("Probeer een ander woord, of zet een filter terug op Alles.")}</p>
+          <p className="mt-2 text-muted-foreground">{t("Probeer een ander woord, of zet een keuze uit.")}</p>
         </div>
       ) : (
-        <div className="mt-10 space-y-12">
+        <div className="mt-7 space-y-12">
           {groups.map((g) => (
             <section key={g.id} aria-labelledby={`regio-${g.id}`}>
               <h2 id={`regio-${g.id}`} className="flex items-center gap-3 text-2xl font-bold tracking-tight">
@@ -123,7 +139,7 @@ export function OntdekClient({ items, community }: { items: OntdekItem[]; commun
                   const total = totalMinutes(r.prep_minutes, r.cook_minutes);
                   return (
                     <li key={r.slug} className="relative">
-                      <HeartButton item={r} />
+                      {!gast && <HeartButton item={r} />}
                       <Link
                         href={`/recepten/ontdek/${r.slug}`}
                         className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition duration-300 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10"
@@ -134,8 +150,8 @@ export function OntdekClient({ items, community }: { items: OntdekItem[]; commun
                           </span>
                         </span>
                         <span className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
-                          <span className="line-clamp-2 text-[15px] font-semibold leading-snug transition-colors group-hover:text-primary sm:text-base">{r.title}</span>
-                          <span className="mt-auto flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+                          <span className="line-clamp-2 text-base font-semibold leading-snug transition-colors group-hover:text-primary sm:text-lg">{r.title}</span>
+                          <span className="mt-auto flex flex-wrap items-center justify-between gap-x-2 text-[15px] text-muted-foreground">
                             <span className="flex min-w-0 items-center gap-1">
                               <span className="truncate">{r.country}</span>
                               {r.diet === "vis" && <Fish className="h-3.5 w-3.5 shrink-0" aria-label={t("Vis")} />}
@@ -161,26 +177,11 @@ export function OntdekClient({ items, community }: { items: OntdekItem[]; commun
   );
 }
 
-function Chips<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { id: T; label: string }[] }) {
+function Knop({ aan, onClick, children }: { aan: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 w-full text-sm font-semibold sm:w-24">{label}</span>
-      {options.map((o) => {
-        const on = o.id === value;
-        return (
-          <button
-            key={o.id}
-            role="radio"
-            aria-checked={on}
-            onClick={() => onChange(o.id)}
-            className={`relative rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${on ? "border-primary text-on-primary" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}
-          >
-            {on && <motion.span layoutId={`chip-${label}`} className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-            <span className="relative">{o.label}</span>
-          </button>
-        );
-      })}
-    </div>
+    <button type="button" aria-pressed={aan} onClick={onClick} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 font-semibold transition-colors ${aan ? "bg-primary text-on-primary" : "bg-muted hover:text-primary"}`}>
+      {aan && <Check className="h-4 w-4" aria-hidden="true" />} {children}
+    </button>
   );
 }
 
@@ -217,7 +218,7 @@ function HeartButton({ item }: { item: OntdekItem }) {
       onClick={toggle}
       aria-pressed={fav}
       aria-label={fav ? t("{title} uit favorieten halen", { title: item.title }) : t("{title} bewaren als favoriet", { title: item.title })}
-      className={`absolute right-2 top-2 z-10 grid h-10 w-10 place-items-center rounded-full bg-card/95 shadow transition hover:scale-105 ${fav ? "text-destructive" : "text-muted-foreground hover:text-destructive"}`}
+      className={`absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-full bg-card/95 shadow transition hover:scale-105 ${fav ? "text-destructive" : "text-muted-foreground hover:text-destructive"}`}
     >
       <motion.span key={String(fav)} initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>
         <Heart className={`h-5 w-5 ${fav ? "fill-current" : ""}`} />

@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
-import { PublicHeader } from "@/components/PublicHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import { OpenSchil } from "@/components/OpenSchil";
 import { PublicRecipeCards } from "@/components/openbaar/PublicRecipeCards";
 import { ReportButton } from "@/components/openbaar/ReportButton";
 import { getLocale, getT } from "@/lib/i18n-server";
@@ -28,8 +27,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   const since = new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric" }).format(new Date(profile.since));
   const n = profile.recipes.length;
   return (
-    <div className="flex min-h-screen flex-col">
-      <PublicHeader loggedIn={!!user} />
+    <OpenSchil loggedIn={!!user}>
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-24 pt-10">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-center gap-4">
@@ -68,7 +66,6 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
           </div>
         )}
       </main>
-      <SiteFooter />
-    </div>
+    </OpenSchil>
   );
 }

@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { moetInloggen, veiligPad } from "@/lib/toegang";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
@@ -26,7 +27,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const needsLogin = ["/recepten", "/weekmenu", "/boodschappen", "/account", "/beheer", "/api/import", "/api/tiktok", "/api/video", "/api/translate", "/api/export"].some((p) => path.startsWith(p));
+  const needsLogin = moetInloggen(path);
   const isAuthPage = path === "/inloggen" || path === "/registreren";
 
   if (!user && needsLogin) {
@@ -35,12 +36,11 @@ export async function middleware(request: NextRequest) {
     }
     const url = request.nextUrl.clone();
     url.pathname = "/inloggen";
+    url.search = new URLSearchParams({ next: path + request.nextUrl.search }).toString();
     return NextResponse.redirect(url);
   }
   if (user && isAuthPage) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/recepten";
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(new URL(veiligPad(request.nextUrl.searchParams.get("next")), request.url));
   }
   return response;
 }
