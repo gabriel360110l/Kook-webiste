@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/LegalPage";
 import { titleFor } from "@/lib/i18n-server";
 import { SITE } from "@/lib/site";
 
-export const generateMetadata = titleFor("Gebruiksvoorwaarden");
+export const generateMetadata = titleFor("Gebruiksvoorwaarden", "/voorwaarden");
 
 export default function TermsPage() {
   return (

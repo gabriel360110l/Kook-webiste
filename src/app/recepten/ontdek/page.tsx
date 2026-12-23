@@ -1,4 +1,4 @@
-import { titleFor } from "@/lib/i18n-server";
+import { getT, paginaInfo } from "@/lib/i18n-server";
 import { ONTDEK } from "@/lib/ontdek";
 import { getUserOrNull, listRecipes } from "@/lib/recipes";
 import { listPublicRecipes, listTopRecipes } from "@/lib/openbaar-data";
@@ -6,7 +6,14 @@ import { CommunityTabs } from "@/components/openbaar/CommunityTabs";
 import { PublicRecipeCards } from "@/components/openbaar/PublicRecipeCards";
 import { OntdekClient, type OntdekItem } from "./OntdekClient";
 
-export const generateMetadata = titleFor("Ontdek");
+export async function generateMetadata() {
+  const t = await getT();
+  return paginaInfo({
+    titel: t("{n} recepten uit de hele wereld — Kookboek", { n: ONTDEK.length }),
+    tekst: t("Zoek op ingrediënt, tijd of dieet. Allemaal in het Nederlands, met duidelijke stappen, zonder reclame en zonder account."),
+    pad: "/recepten/ontdek",
+  });
+}
 
 export default async function OntdekPage({ searchParams }: { searchParams: Promise<{ tijd?: string; dieet?: string; soort?: string }> }) {
   const [begin, user, community, top] = await Promise.all([searchParams, getUserOrNull(), listPublicRecipes(8), listTopRecipes(8)]);

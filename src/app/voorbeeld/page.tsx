@@ -3,11 +3,12 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { OpenSchil } from "@/components/OpenSchil";
 import { RecipeView } from "@/components/RecipeView";
 import { demoRecipe } from "@/lib/demo";
-import { getT } from "@/lib/i18n-server";
+import { getT, paginaInfo } from "@/lib/i18n-server";
 import { getUserOrNull } from "@/lib/recipes";
 
 export async function generateMetadata() {
-  return { title: `${(await getT())("Voorbeeldrecept")} — Kookboek` };
+  const t = await getT();
+  return paginaInfo({ titel: `${t("Voorbeeldrecept")} — Kookboek`, tekst: t("Probeer hoe koken met Kookboek werkt: porties aanpassen, timers in de stap en grote letters."), pad: "/voorbeeld", plaatje: { url: demoRecipe.image_url } });
 }
 
 export default async function DemoPage() {

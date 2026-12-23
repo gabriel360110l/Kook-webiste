@@ -6,14 +6,14 @@ import { formatRating } from "@/lib/reviews";
 import { OpenSchil } from "@/components/OpenSchil";
 import { RecipeImage } from "@/components/RecipeImage";
 import { formatMinutes } from "@/lib/format";
-import { getLocale, getT } from "@/lib/i18n-server";
+import { getLocale, getT, paginaInfo } from "@/lib/i18n-server";
 import { getUserOrNull } from "@/lib/recipes";
 import { bestRated, searchGroups } from "@/lib/zoeken";
 import { getDishGroups } from "@/lib/zoeken-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: `${t("Zoeken")} — Kookboek`, description: t("Zoek in alle recepten op Kookboek. Elk gerecht één keer, met alle varianten om te vergelijken.") };
+  return paginaInfo({ titel: `${t("Zoeken")} — Kookboek`, tekst: t("Zoek in alle recepten op Kookboek. Elk gerecht één keer, met alle varianten om te vergelijken."), pad: "/zoeken" });
 }
 
 export default async function ZoekenPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {

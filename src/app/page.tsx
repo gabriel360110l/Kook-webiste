@@ -8,16 +8,19 @@ import { Tafel } from "@/components/Tafel";
 import { ONTDEK_GERECHTEN } from "@/lib/budget";
 import { euro } from "@/lib/budget/reken";
 import { vanafPrijzen, voorbeeldWeek } from "@/lib/budget/voorbeeld";
-import { getLocale, getT } from "@/lib/i18n-server";
+import { getLocale, getT, paginaInfo } from "@/lib/i18n-server";
 import { getOntdek, ONTDEK } from "@/lib/ontdek";
 import { getUserOrNull } from "@/lib/recipes";
+import { TAFEL_FOTOS } from "@/lib/tafel";
 import { dayName, weekDays, mondayOf, todayNL } from "@/lib/week";
-
-const TAFEL = ["shakshuka", "butter-chicken", "pad-thai", "groene-curry", "chili-con-carne", "nasi-goreng"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { description: t("Kies je supermarkt. Wij vullen je week met gerechten die bij je budget passen, met de prijs erbij.") };
+  return paginaInfo({
+    titel: t("Kookboek: weekmenu met prijzen van je supermarkt"),
+    tekst: t("Kies je supermarkt. Wij vullen je week met gerechten die bij je budget passen, met de prijs erbij."),
+    pad: "/",
+  });
 }
 
 export default async function WelcomePage() {
@@ -26,7 +29,6 @@ export default async function WelcomePage() {
   const week = voorbeeldWeek();
   const dagen = weekDays(mondayOf(todayNL()));
   const foto = (slug: string) => getOntdek(slug)?.photo?.src ?? "";
-  const borden = TAFEL.map(foto).filter(Boolean);
   const snel = ONTDEK_GERECHTEN.filter((g) => g.minuten && g.minuten <= 30).length;
 
   const wegen = [
@@ -58,7 +60,7 @@ export default async function WelcomePage() {
               <p className="mt-1 text-[15px] font-semibold">{t("Gratis, zonder account en zonder reclame.")}</p>
             </div>
             <div className="-mb-32 mt-8 md:mb-0 md:mt-0">
-              <Tafel personen={6} fotos={borden} dekken className="max-w-[340px] md:max-w-[440px]" />
+              <Tafel personen={6} fotos={TAFEL_FOTOS} dekken className="max-w-[340px] md:max-w-[440px]" />
             </div>
           </div>
         </section>

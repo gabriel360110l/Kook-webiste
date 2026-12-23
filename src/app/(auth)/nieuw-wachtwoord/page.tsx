@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/I18nProvider";
+import { FOUT, KNOP, VELD } from "@/components/veld";
 
 export default function NewPasswordPage() {
   const router = useRouter();
@@ -25,13 +26,13 @@ export default function NewPasswordPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-4xl font-semibold tracking-tight">{t("Nieuw wachtwoord")}</h1>
-      <p className="mt-2 text-muted-foreground">{t("Kies een wachtwoord van minstens 8 tekens.")}</p>
+      <h1 className="font-serif text-4xl font-bold [overflow-wrap:anywhere] sm:text-5xl">{t("Nieuw wachtwoord")}</h1>
+      <p className="mt-3 text-lg text-muted-foreground">{t("Kies een wachtwoord van minstens 8 tekens.")}</p>
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
-        <input name="password" type="password" required minLength={8} autoComplete="new-password" aria-label={t("Nieuw wachtwoord")} className="w-full rounded-xl border border-border bg-card px-4 py-3 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10" />
-        {error && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">{error}</p>}
-        <button disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3.5 font-semibold text-on-primary transition hover:bg-primary-hover disabled:opacity-70">
-          {loading && <Loader2 className="h-4 w-4 animate-spin" />} {t("Opslaan")}
+        <input name="password" type="password" required minLength={8} autoComplete="new-password" aria-label={t("Nieuw wachtwoord")} className={VELD} />
+        {error && <p role="alert" className={FOUT}>{error}</p>}
+        <button disabled={loading} className={KNOP}>
+          {loading && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />} {t("Opslaan")}
         </button>
       </form>
     </div>

@@ -133,17 +133,17 @@ export function RecipeGrid({ recipes, folders: initialFolders, initialFolder }: 
               onChange={(e) => update({ query: e.target.value })}
               placeholder={t("Zoek op naam of ingrediënt…")}
               aria-label={t("Recepten zoeken")}
-              className="w-full rounded-2xl border border-border bg-card py-3 pl-12 pr-10 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+              className="min-h-13 w-full rounded-xl border border-muted-foreground/60 bg-card pl-12 pr-12 text-lg text-ellipsis outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15 [&::-webkit-search-cancel-button]:hidden"
             />
             {filters.query && (
-              <button onClick={() => update({ query: "" })} aria-label={t("Zoekopdracht wissen")} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-muted">
-                <X className="h-4 w-4" />
+              <button onClick={() => update({ query: "" })} aria-label={t("Zoekopdracht wissen")} className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-muted">
+                <X className="h-5 w-5" />
               </button>
             )}
           </div>
           <button
             onClick={() => setSheet("filters")}
-            className={`relative flex shrink-0 items-center gap-2 rounded-2xl border px-4 font-semibold transition lg:hidden ${active ? "border-primary bg-primary/10 text-primary" : "border-border bg-card hover:border-primary/40"}`}
+            className={`relative flex shrink-0 items-center gap-2 rounded-xl border px-4 font-semibold transition lg:hidden ${active ? "border-primary bg-primary/10 text-primary" : "border-muted-foreground/60 bg-card hover:border-primary"}`}
           >
             <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
             <span className="max-[380px]:sr-only">{t("Filters")}</span>
@@ -165,29 +165,29 @@ export function RecipeGrid({ recipes, folders: initialFolders, initialFolder }: 
             </h2>
             {current && (
               <div className="flex shrink-0 items-center">
-                <button onClick={() => setSheet("rename")} aria-label={t("Map {name} hernoemen", { name: current.name })} title={t("Naam wijzigen")} className="grid h-9 w-9 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                <button onClick={() => setSheet("rename")} aria-label={t("Map {name} hernoemen", { name: current.name })} title={t("Naam wijzigen")} className="grid h-11 w-11 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground">
                   <Pencil className="h-4 w-4" />
                 </button>
-                <button onClick={() => setConfirmDelete(true)} aria-label={t("Map {name} verwijderen", { name: current.name })} title={t("Map verwijderen")} className="grid h-9 w-9 place-items-center rounded-xl text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+                <button onClick={() => setConfirmDelete(true)} aria-label={t("Map {name} verwijderen", { name: current.name })} title={t("Map verwijderen")} className="grid h-11 w-11 place-items-center rounded-xl text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-[15px]">
             <span aria-live="polite" className="whitespace-nowrap text-muted-foreground">{t(shown.length === 1 ? "{n} recept" : "{n} recepten", { n: shown.length })}</span>
             <select
               value={sort}
               onChange={(e) => changeSort(e.target.value as Sort)}
               aria-label={t("Volgorde")}
-              className="rounded-xl border border-border bg-card px-2.5 py-1.5 font-semibold text-foreground outline-none focus:border-primary"
+              className="min-h-11 rounded-xl border-r-[10px] border-transparent bg-muted pl-3 pr-1 font-semibold text-foreground"
             >
               <option value="nieuwste">{t("Nieuwste eerst")}</option>
               <option value="az">{t("A tot Z")}</option>
               <option value="snelste">{t("Snelste eerst")}</option>
             </select>
             {shown.length > 1 && (
-              <button onClick={surprise} className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-1.5 font-semibold text-primary hover:bg-primary/10">
+              <button onClick={surprise} className="group flex shrink-0 items-center gap-2 min-h-11 whitespace-nowrap rounded-xl px-3 font-semibold text-primary hover:bg-primary/10">
                 <Dices className="h-4 w-4 transition-transform duration-300 group-hover:rotate-[20deg]" aria-hidden="true" />
                 <span className="max-[420px]:sr-only">{t("Kies voor mij")}</span>
               </button>
@@ -198,14 +198,14 @@ export function RecipeGrid({ recipes, folders: initialFolders, initialFolder }: 
         {shown.length === 0 ? (
           <EmptyResult filters={filters} folderCount={count(filters.folder)} onReset={() => update({ diet: new Set(), category: "alle", maxTime: 0, query: "" })} />
         ) : (
-          <motion.ul layout className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+          <motion.ul layout className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 xl:grid-cols-3">
             <AnimatePresence mode="popLayout">
-              {shown.map((r, i) => (
+              {shown.map((r) => (
                 <motion.li
                   key={r.id}
                   layout
-                  initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1, transition: { delay: Math.min(i * 0.05, 0.35), duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, transition: { duration: 0.25 } }}
                   exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
                 >
                   <RecipeCard recipe={r} />
@@ -349,11 +349,11 @@ function FolderChips({ folders, active, count, onOpen, onNew }: NavProps) {
         key={key}
         onClick={() => onOpen(key)}
         aria-pressed={on}
-        className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors ${on ? "border-primary bg-primary text-on-primary" : "border-border bg-card hover:border-primary/40"}`}
+        className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 font-semibold transition-colors ${on ? "bg-primary text-on-primary" : "bg-muted hover:text-primary"}`}
       >
         <Icon className="h-4 w-4" aria-hidden="true" />
         <span className="max-w-[10rem] truncate">{label}</span>
-        <span className={`text-xs tabular-nums ${on ? "text-on-primary/75" : "text-muted-foreground"}`}>{count(key)}</span>
+        <span className={`text-sm tabular-nums ${on ? "" : "text-muted-foreground"}`}>{count(key)}</span>
       </button>
     );
   };
@@ -362,7 +362,7 @@ function FolderChips({ folders, active, count, onOpen, onNew }: NavProps) {
       {BUILT_IN.map((b) => chip(b.key, b.key === "alle" ? t("Alles") : t(b.label), b.icon))}
       {folders?.map((f) => chip(f.id, f.name, Folder))}
       {folders !== null && (
-        <button onClick={onNew} className="flex shrink-0 items-center gap-2 rounded-full border border-dashed border-primary/50 px-3.5 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10">
+        <button onClick={onNew} className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-dashed border-primary/60 px-4 font-semibold text-primary transition hover:bg-primary/10">
           <FolderPlus className="h-4 w-4" aria-hidden="true" /> {t("Nieuwe map")}
         </button>
       )}
@@ -396,7 +396,7 @@ function Segmented<T extends string | number>({ label, value, options, onChange 
             key={String(o.value)}
             onClick={() => onChange(o.value)}
             aria-pressed={value === o.value}
-            className={`rounded-xl border px-2.5 py-1.5 text-sm font-semibold transition-colors ${value === o.value ? "border-primary bg-primary text-on-primary" : "border-border bg-card hover:border-primary/40"}`}
+            className={`min-h-11 rounded-xl px-3.5 text-[15px] font-semibold transition-colors ${value === o.value ? "bg-primary text-on-primary" : "bg-muted hover:text-primary"}`}
           >
             {o.label}
           </button>
@@ -423,7 +423,7 @@ function FilterPanel({ filters, onChange, hideTitle }: { filters: Filters; onCha
           <h2 className="font-serif text-lg font-bold">{t("Filters")}</h2>
           {active > 0 && (
             <button onClick={() => onChange({ diet: new Set(), category: "alle", maxTime: 0 })} className="text-sm font-semibold text-primary hover:underline">
-              Wis filters
+              {t("Wis filters")}
             </button>
           )}
         </div>
@@ -560,14 +560,13 @@ function RecipeCard({ recipe: r }: { recipe: ListedRecipe }) {
   const t = useT();
   const locale = useLocale();
   const total = totalMinutes(r.prep_minutes, r.cook_minutes);
-  const bakken = r.category === "bakken";
   const cooked = r.cooked_count ?? 0;
   return (
     <Link
       href={`/recepten/${r.id}`}
-      className="group flex h-full items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-2 pr-4 transition duration-300 ease-out-soft hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10 sm:block sm:rounded-3xl sm:p-0"
+      className="group flex h-full items-center gap-4 sm:block"
     >
-      <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl sm:aspect-[4/3] sm:w-auto sm:rounded-none">
+      <div className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-2xl sm:aspect-[4/3] sm:w-auto sm:rounded-3xl">
         <div className="h-full w-full transition-transform duration-700 ease-out-soft group-hover:scale-[1.05]">
           <RecipeImage src={r.image_url} title={r.title} category={r.category} />
         </div>
@@ -577,10 +576,10 @@ function RecipeCard({ recipe: r }: { recipe: ListedRecipe }) {
           </span>
         )}
       </div>
-      <div className="min-w-0 py-1 sm:p-4">
-        <h3 className="line-clamp-2 font-serif text-lg font-semibold leading-snug transition-colors group-hover:text-primary">{r.title}</h3>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          <span className={bakken ? "text-on-bake" : "text-primary"}>{bakken ? t("Bakken") : t("Koken")}</span>
+      <div className="min-w-0 py-1 sm:pt-3">
+        <h3 className="line-clamp-3 text-lg font-semibold leading-snug underline-offset-4 [overflow-wrap:anywhere] group-hover:underline sm:line-clamp-2 sm:text-xl">{r.title}</h3>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted-foreground">
+          {r.category === "bakken" && <span className="text-on-bake">{t("Bakken")}</span>}
           {total && (
             <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {formatMinutes(total, locale)}</span>
           )}

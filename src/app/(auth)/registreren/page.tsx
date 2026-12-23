@@ -4,7 +4,7 @@ import { getT } from "@/lib/i18n-server";
 
 export async function generateMetadata() {
   const t = await getT();
-  return { title: `${t("Account maken")} — Kookboek` };
+  return { title: `${t("Account maken")} — Kookboek`, alternates: { canonical: "/registreren" } };
 }
 
 export default function RegisterPage() {

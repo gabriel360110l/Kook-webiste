@@ -10,6 +10,7 @@ import { getLocale, getT } from "@/lib/i18n-server";
 import { getMyProfile, getPublicRecipe, getRecipeReviews } from "@/lib/openbaar-data";
 import { formatRating } from "@/lib/reviews";
 import { getUserOrNull } from "@/lib/recipes";
+import { alsScript, receptGegevens } from "@/lib/vindbaar";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const [r, t] = await Promise.all([getPublicRecipe((await params).id), getT()]);
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title: `${r.title} — Kookboek`,
     description,
+    alternates: { canonical: `/recept/${r.id}` },
     robots: r.author_noindex ? { index: false, follow: false } : undefined,
     openGraph: { title: r.title, description, type: "article", images: image ? [{ url: image }] : undefined },
     twitter: { card: image ? "summary_large_image" : "summary", title: r.title, description },
@@ -26,21 +28,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 /** Gestructureerde gegevens, zodat zoekmachines het als recept herkennen. */
-function recipeJsonLd(r: NonNullable<Awaited<ReturnType<typeof getPublicRecipe>>>) {
-  const iso = (m: number | null) => (m ? `PT${m}M` : undefined);
+function gegevens(r: NonNullable<Awaited<ReturnType<typeof getPublicRecipe>>>) {
   return {
-    "@context": "https://schema.org",
-    "@type": "Recipe",
-    name: r.title,
-    description: r.description || undefined,
+    ...receptGegevens(r),
     image: r.image_url ? [r.image_url] : undefined,
     author: { "@type": "Person", name: r.author },
     datePublished: r.published_at?.slice(0, 10),
-    recipeYield: r.servings ? String(r.servings) : undefined,
-    prepTime: iso(r.prep_minutes),
-    cookTime: iso(r.cook_minutes),
-    recipeIngredient: r.ingredients.map((i) => [i.quantity ?? "", i.unit, i.name].join(" ").replace(/\s+/g, " ").trim()),
-    recipeInstructions: r.steps.map((text) => ({ "@type": "HowToStep", text })),
     aggregateRating: r.rating && r.reviews ? { "@type": "AggregateRating", ratingValue: Number(r.rating), reviewCount: r.reviews, bestRating: 5, worstRating: 1 } : undefined,
   };
 }
@@ -64,11 +57,9 @@ export default async function PublicRecipePage({ params }: { params: Promise<{ i
       )}
     </Link>
   );
-  // "<" escapen zodat tekst uit een recept het script-blok niet kan afsluiten.
-  const jsonLd = JSON.stringify(recipeJsonLd(recipe)).replace(/</g, "\\u003c");
   return (
     <OpenSchil loggedIn={!!user}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: alsScript(gegevens(recipe)) }} />
       <RecipeView
         hasTabBar
         recipe={recipe}
