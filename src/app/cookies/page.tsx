@@ -22,7 +22,7 @@ export default function CookiesPage() {
           <tr><td>terug-naar</td><td>Onthoudt welke pagina je bekeek toen je ging inloggen, zodat je daar weer terugkomt (cookie)</td><td>1 uur</td></tr>
           <tr><td>kookboek-consent-v1</td><td>Onthoudt je keuze over video&apos;s (in je browser)</td><td>Tot je het wist</td></tr>
           <tr><td>ing-… / step-…</td><td>Onthoudt welke ingrediënten en stappen je hebt afgevinkt (in je browser)</td><td>Tot je het tabblad sluit</td></tr>
-          <tr><td>kookboek-week</td><td>Onthoudt je keuzes en menu bij Vul mijn week, zoals winkel, budget, dieet en allergie (in je browser, wij krijgen dit niet)</td><td>Tot je het wist</td></tr>
+          <tr><td>kookboek-week</td><td>Onthoudt je keuzes en menu bij Vul mijn week, zoals winkel, budget, dieet en allergie, en je winkel voor de prijzen op je boodschappenlijst (in je browser, wij krijgen dit niet)</td><td>Tot je het wist</td></tr>
           <tr><td>kookboek-timers</td><td>Houdt je lopende kooktimers bij, ook als je naar een andere pagina gaat (in je browser)</td><td>Tot de timer klaar is en je hem wegklikt</td></tr>
         </tbody>
       </table>

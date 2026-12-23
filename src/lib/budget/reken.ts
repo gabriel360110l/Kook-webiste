@@ -20,6 +20,14 @@ export interface Regel {
 /** Eén maaltijd in de week. Bij vooruit koken staat hetzelfde gerecht er twee keer in. */
 export type Menu = Gerecht[];
 
+/** Hoeveel verpakkingen je koopt om `nodig` gram of ml te hebben, en wat dat kost. */
+export function koop(product: Product, nodig: number, winkel: WinkelId): Regel {
+  const [prijs, inhoud, geschat] = product.prijs[winkel];
+  // Voor een paar gram te weinig koop je geen tweede pak.
+  const aantal = Math.max(1, Math.ceil(nodig / inhoud - 0.05));
+  return { product, nodig, inhoud, aantal, prijs: aantal * prijs, geschat: !!geschat };
+}
+
 /** Alles wat je koopt voor deze maaltijden, in hele verpakkingen. */
 export function boodschappen(menu: Menu, winkel: WinkelId, personen: number): Regel[] {
   const nodig = new Map<string, number>();
@@ -27,11 +35,7 @@ export function boodschappen(menu: Menu, winkel: WinkelId, personen: number): Re
   const uit: Regel[] = [];
   for (const [id, n] of nodig) {
     const product = PER_ID.get(id);
-    if (!product) continue;
-    const [prijs, inhoud, geschat] = product.prijs[winkel];
-    // Voor een paar gram te weinig koop je geen tweede pak.
-    const aantal = Math.max(1, Math.ceil(n / inhoud - 0.05));
-    uit.push({ product, nodig: n, inhoud, aantal, prijs: aantal * prijs, geschat: !!geschat });
+    if (product) uit.push(koop(product, n, winkel));
   }
   return uit;
 }

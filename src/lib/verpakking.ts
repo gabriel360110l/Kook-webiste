@@ -70,7 +70,7 @@ const VOLUME: Record<string, number> = { ml: 1, milliliter: 1, milliliters: 1, c
 // Lepels: ongeveer even zwaar als water, goed genoeg om een verpakking te kiezen.
 const SPOON: Record<string, number> = { el: 15, eetlepel: 15, eetlepels: 15, tbsp: 15, tl: 5, theelepel: 5, theelepels: 5, tsp: 5 };
 const COUNT = new Set(["", "stuk", "stuks", "stuk(s)"]);
-const PACK_UNITS = /^(blik|blikje|blikjes|blikken|pak|pakje|pakjes|pakken|zak|zakje|zakjes|bakje|bakjes|doos|fles|pot|potje|bol|bollen)$/;
+export const PACK_UNITS = /^(blik|blikje|blikjes|blikken|pak|pakje|pakjes|pakken|zak|zakje|zakjes|bakje|bakjes|doos|fles|pot|potje|bol|bollen)$/;
 
 export function findPack(name: string): Pack | null {
   const n = normalizeName(name);
@@ -174,7 +174,7 @@ export function leftovers(items: { name: string; quantity: number | null; unit: 
     if (hit) hit.total += plan.leftover;
     else byProduct.set(plan.product, { plan, total: plan.leftover });
   }
-  return [...byProduct.values()]
-    .map(({ plan, total }) => ({ product: plan.product, amount: total, base: plan.base, fresh: plan.fresh, tip: plan.tip }))
-    .sort((a, b) => Number(b.fresh) - Number(a.fresh) || a.product.localeCompare(b.product, "nl"));
+  return sortLeftovers([...byProduct.values()].map(({ plan, total }) => ({ product: plan.product, amount: total, base: plan.base, fresh: plan.fresh, tip: plan.tip })));
 }
+
+export const sortLeftovers = (list: Leftover[]) => list.sort((a, b) => Number(b.fresh) - Number(a.fresh) || a.product.localeCompare(b.product, "nl"));
