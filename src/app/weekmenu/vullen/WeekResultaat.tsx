@@ -3,19 +3,20 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CalendarCheck, Clock, ExternalLink, Flame, Lock, LockOpen, RefreshCw, Settings2, Shuffle, ShoppingBasket } from "lucide-react";
+import { CalendarCheck, Clock, ExternalLink, Flame, Lock, LockOpen, RefreshCw, Settings2, Share2, Shuffle, ShoppingBasket } from "lucide-react";
 import { useLocale, useT } from "@/components/I18nProvider";
+import { Prijskaartje } from "@/components/Prijskaartje";
 import { RecipeImage } from "@/components/RecipeImage";
 import { useToast } from "@/components/Toast";
 import { PRIJS_DATUM } from "@/lib/budget/producten";
-import { ahLink, boodschappen, euro, maat, naarLijst, over, overDagen, perStuk, prijsPerMaaltijd, vergelijk, vulWeek, wissel, type Regel } from "@/lib/budget/reken";
+import { ahLink, boodschappen, euro, lijstTekst, maat, naarLijst, over, overDagen, perStuk, prijsPerMaaltijd, vergelijk, vulWeek, wissel, type Regel } from "@/lib/budget/reken";
 import { winkelNaam, type Gerecht, type Voorkeuren, type WinkelId } from "@/lib/budget/types";
 import type { BewaardeWeek } from "@/lib/budget/voorkeuren";
 import { formatMinutes } from "@/lib/format";
 import { addDays, dayName, weekLabel } from "@/lib/week";
 import { addToShopping } from "../../boodschappen/actions";
 import { bewaarWeek, type HoeBewaren } from "./actions";
-import { Prijskaartje, veer } from "./delen";
+import { veer } from "./delen";
 
 export function WeekResultaat({
   v,
@@ -23,6 +24,7 @@ export function WeekResultaat({
   alle,
   today,
   nieuw,
+  gast,
   onWeek,
   onWinkel,
   onAanpassen,
@@ -33,6 +35,8 @@ export function WeekResultaat({
   today: string;
   /** Net gevuld: kaartjes komen één voor één binnen. */
   nieuw: boolean;
+  /** Zonder account: bewaren kan alleen op dit apparaat. */
+  gast: boolean;
   onWeek: (w: BewaardeWeek) => void;
   onWinkel: (w: WinkelId) => void;
   onAanpassen: () => void;
@@ -102,6 +106,18 @@ export function WeekResultaat({
     if (res.error) return toast({ text: t(res.error) });
     toast({ text: t("Alles staat op je boodschappenlijst"), href: "/boodschappen", action: t("Naar lijst") });
   };
+  const deel = async () => {
+    const extra = [...kastNodig].filter((k) => kast.includes(k));
+    const text = `${t("Boodschappen bij {winkel}", { winkel: winkelNaam(v.winkel) })}\n\n${lijstTekst(kopen, extra)}\n\n${t("Totaal ongeveer")} € ${euro(teBetalen)}`;
+    try {
+      if (navigator.share) return await navigator.share({ text });
+      await navigator.clipboard.writeText(text);
+      toast({ text: t("Je lijst is gekopieerd. Plak hem in een berichtje of notitie.") });
+    } catch (e) {
+      // Zelf weggeklikt is geen fout.
+      if ((e as Error).name !== "AbortError") toast({ text: t("Delen lukte niet.") });
+    }
+  };
   const ah = v.winkel === "ah" ? ahLink(kopen) : null;
   const knop = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition disabled:opacity-60";
 
@@ -128,9 +144,13 @@ export function WeekResultaat({
             : t("Dit is € {te} boven je budget van € {budget}. Een ander gerecht of een andere winkel kan helpen.", { te: euro(-rest), budget: v.budget })}
         </p>
         <div className="mt-5 grid gap-2.5 sm:flex sm:flex-wrap">
-          <button type="button" disabled={!!bezig} onClick={() => naarMenu("vraag")} className={`${knop} bg-tag text-on-tag`}>
-            <CalendarCheck className="h-5 w-5" aria-hidden="true" /> {bezig === "menu" ? t("Bezig…") : gepland ? t("Staat in je weekmenu") : t("Zet in mijn weekmenu")}
-          </button>
+          {gast ? (
+            <button type="button" onClick={() => setTab("bon")} className={`${knop} bg-tag text-on-tag`}><ShoppingBasket className="h-5 w-5" aria-hidden="true" /> {t("Bekijk de boodschappen")}</button>
+          ) : (
+            <button type="button" disabled={!!bezig} onClick={() => naarMenu("vraag")} className={`${knop} bg-tag text-on-tag`}>
+              <CalendarCheck className="h-5 w-5" aria-hidden="true" /> {bezig === "menu" ? t("Bezig…") : gepland ? t("Staat in je weekmenu") : t("Zet in mijn weekmenu")}
+            </button>
+          )}
           <button type="button" disabled={allesVast} onClick={wisselAlles} className={`${knop} border border-on-panel/50 hover:bg-on-panel/10`}><Shuffle className="h-5 w-5" aria-hidden="true" /> {t("Andere gerechten")}</button>
           <button type="button" onClick={onAanpassen} className={`${knop} border border-on-panel/50 hover:bg-on-panel/10`}><Settings2 className="h-5 w-5" aria-hidden="true" /> {t("Keuzes aanpassen")}</button>
         </div>
@@ -217,7 +237,10 @@ export function WeekResultaat({
           <Bon regels={regels} winkel={v.winkel} inHuis={inHuis} onHuis={(id) => setInHuis(om(inHuis, id))} teBetalen={teBetalen} />
           <div className="grid content-start gap-8">
             <div className="grid gap-2.5">
-              <button type="button" disabled={!!bezig || (!kopen.length && !kastNodig.size)} onClick={naarBoodschappen} className={`${knop} bg-primary text-on-primary hover:bg-primary-hover`}><ShoppingBasket className="h-5 w-5" aria-hidden="true" /> {bezig === "lijst" ? t("Bezig…") : t("Zet op boodschappenlijst")}</button>
+              {!gast && (
+                <button type="button" disabled={!!bezig || (!kopen.length && !kastNodig.size)} onClick={naarBoodschappen} className={`${knop} bg-primary text-on-primary hover:bg-primary-hover`}><ShoppingBasket className="h-5 w-5" aria-hidden="true" /> {bezig === "lijst" ? t("Bezig…") : t("Zet op boodschappenlijst")}</button>
+              )}
+              <button type="button" disabled={!kopen.length && !kastNodig.size} onClick={deel} className={`${knop} ${gast ? "bg-primary text-on-primary hover:bg-primary-hover" : "border border-border bg-card hover:border-primary/40"}`}><Share2 className="h-5 w-5" aria-hidden="true" /> {t("Deel mijn lijst")}</button>
               {ah && (
                 <>
                   <a href={ah.url} target="_blank" rel="noopener noreferrer" className={`${knop} border border-border bg-card hover:border-primary/40`}><ExternalLink className="h-5 w-5" aria-hidden="true" /> {t("Zet op mijn lijst bij Albert Heijn")}</a>
@@ -241,6 +264,14 @@ export function WeekResultaat({
             )}
           </div>
         </div>
+      )}
+
+      {gast && (
+        <section className="mt-10 max-w-2xl border-t-2 border-foreground pt-5">
+          <h2 className="font-serif text-3xl font-semibold">{t("Wil je deze week bewaren?")}</h2>
+          <p className="mt-2 max-w-prose text-lg text-muted-foreground">{t("Je week staat nu alleen op dit apparaat. Met een gratis account zet je hem in je weekmenu en heb je je boodschappenlijst ook op je telefoon.")}</p>
+          <Link href="/registreren?next=/weekmenu/vullen" className={`${knop} mt-4 bg-primary text-on-primary hover:bg-primary-hover`}>{t("Maak gratis een account")}</Link>
+        </section>
       )}
 
       <p className="mt-10 max-w-prose text-[15px] text-muted-foreground">

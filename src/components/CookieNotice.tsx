@@ -48,7 +48,7 @@ export function CookieNotice() {
 export function CookieSettingsButton() {
   const t = useT();
   return (
-    <button onClick={reopenConsent} className="hover:text-primary">
+    <button type="button" onClick={reopenConsent} className="min-h-11 hover:text-primary">
       {t("Cookie-instellingen")}
     </button>
   );

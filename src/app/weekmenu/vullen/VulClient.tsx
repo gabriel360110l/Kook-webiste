@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useT } from "@/components/I18nProvider";
 import { aantalGerechten, kandidaten, vulWeek } from "@/lib/budget/reken";
-import { STANDAARD, type Gerecht, type Voorkeuren } from "@/lib/budget/types";
+import { STANDAARD, type Gerecht, type Voorkeuren, type WinkelId } from "@/lib/budget/types";
 import { leesBewaard, VOORKEUREN_KEY, type Bewaard, type BewaardeWeek } from "@/lib/budget/voorkeuren";
 import { addDays, mondayOf } from "@/lib/week";
 import { Confetti } from "./delen";
@@ -14,7 +14,21 @@ import { Zoeken } from "./Zoeken";
 
 type Scherm = "laden" | "vragen" | "vegen" | "zoeken" | "week";
 
-export function VulClient({ gerechten, today, gevraagd }: { gerechten: Gerecht[]; today: string; gevraagd: string | null }) {
+export function VulClient({
+  gerechten,
+  today,
+  gevraagd,
+  winkel,
+  gast,
+}: {
+  gerechten: Gerecht[];
+  today: string;
+  /** Maandag van de week die in het adres staat. */
+  gevraagd: string | null;
+  /** Al gekozen op de startpagina. */
+  winkel: WinkelId | null;
+  gast: boolean;
+}) {
   const t = useT();
   const dezeMaandag = mondayOf(today);
   const vandaagIndex = [0, 1, 2, 3, 4, 5, 6].findIndex((d) => addDays(dezeMaandag, d) === today);
@@ -22,7 +36,8 @@ export function VulClient({ gerechten, today, gevraagd }: { gerechten: Gerecht[]
   const [voorkeuren, setVoorkeuren] = useState<Voorkeuren>(STANDAARD);
   const [maandag, setMaandag] = useState(dezeMaandag);
   const [week, setWeek] = useState<BewaardeWeek | null>(null);
-  const [terug, setTerug] = useState(false);
+  const [begin, setBegin] = useState<"winkel" | "dagen" | "budget">("winkel");
+  const [eerder, setEerder] = useState(false);
   const [feest, setFeest] = useState(false);
 
   // Wat voorbij is kun je niet meer vullen.
@@ -39,10 +54,16 @@ export function VulClient({ gerechten, today, gevraagd }: { gerechten: Gerecht[]
     } catch {
       /* geen opslag */
     }
-    const v = b?.voorkeuren ?? STANDAARD;
+    const v = { ...(b?.voorkeuren ?? STANDAARD), ...(winkel && { winkel }) };
     const w = b?.week;
-    if (b) setVoorkeuren(v);
-    setTerug(!!b);
+    setVoorkeuren(v);
+    setEerder(!!w);
+    setBegin(w ? "budget" : winkel ? "dagen" : "winkel");
+    if (winkel) {
+      bewaar(v, w ?? null);
+      // Uit het adres halen, anders wint deze winkel bij herladen van een latere keuze.
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     if (w && w.maandag >= dezeMaandag && w.gerechten.length > 0 && w.gerechten.every((id) => vind(id)) && (!gevraagd || gevraagd === w.maandag)) {
       setWeek(w);
       setMaandag(w.maandag);
@@ -75,12 +96,18 @@ export function VulClient({ gerechten, today, gevraagd }: { gerechten: Gerecht[]
 
   const vraagV: Voorkeuren = { ...voorkeuren, dagen: over(maandag, voorkeuren.dagen) };
 
-  const vul = (gekozen: Gerecht[], vast: string[]) => {
-    const n = aantalGerechten(vraagV);
+  const vul = (gekozen: Gerecht[], vast: string[], budget = voorkeuren.budget) => {
+    const nu = { ...vraagV, budget };
+    const n = aantalGerechten(nu);
     const plek = Array.from({ length: n }, (_, i) => gekozen[i] ?? null);
-    const k = vulWeek(gerechten, vraagV, plek);
+    const k = vulWeek(gerechten, nu, plek);
     if (!k) return;
-    zetWeek({ maandag, dagen: vraagV.dagen, gerechten: k.gerechten.map((g) => g.id), vast });
+    const w = { maandag, dagen: nu.dagen, gerechten: k.gerechten.map((g) => g.id), vast };
+    const alles = { ...voorkeuren, budget };
+    setVoorkeuren(alles);
+    setWeek(w);
+    setEerder(true);
+    bewaar(alles, w);
     setScherm("zoeken");
   };
 
@@ -100,14 +127,16 @@ export function VulClient({ gerechten, today, gevraagd }: { gerechten: Gerecht[]
             setMaandag(m);
             if (!over(m, voorkeuren.dagen).length) zet({ dagen: [0, 1, 2, 3, 4, 5, 6] });
           }}
-          onKlaar={() => vul([], [])}
+          onKlaar={(budget) => vul([], [], budget)}
           onVegen={() => setScherm("vegen")}
-          begin={terug ? "budget" : "winkel"}
+          begin={begin}
+          sluiten={gast ? "/" : "/weekmenu"}
+          eersteKeer={!eerder}
         />
       </main>
     );
 
-  if (scherm === "vegen") return <main><h1 className="sr-only">{t("Zelf kiezen met vegen")}</h1><Vegen v={vraagV} gerechten={gerechten} onStop={() => { setTerug(true); setScherm("vragen"); }} onKlaar={(g) => vul(g, g.map((x) => x.id))} /></main>;
+  if (scherm === "vegen") return <main><h1 className="sr-only">{t("Zelf kiezen met vegen")}</h1><Vegen v={vraagV} gerechten={gerechten} onStop={() => { setEerder(true); setBegin("budget"); setScherm("vragen"); }} onKlaar={(g) => vul(g, g.map((x) => x.id))} /></main>;
 
   if (scherm === "zoeken" || !week)
     return (
@@ -133,10 +162,11 @@ export function VulClient({ gerechten, today, gevraagd }: { gerechten: Gerecht[]
         alle={gerechten}
         today={today}
         nieuw={feest}
+        gast={gast}
         onWeek={zetWeek}
         onWinkel={(winkel) => zet({ winkel })}
         onAanpassen={() => {
-          setTerug(false);
+          setBegin("winkel");
           setFeest(false);
           setMaandag(over(week.maandag, voorkeuren.dagen).length ? week.maandag : addDays(dezeMaandag, 7));
           setScherm("vragen");

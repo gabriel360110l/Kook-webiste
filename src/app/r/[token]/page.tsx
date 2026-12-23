@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { PublicHeader } from "@/components/PublicHeader";
+import { OpenSchil } from "@/components/OpenSchil";
 import { RecipeView, type ViewRecipe } from "@/components/RecipeView";
-import { SiteFooter } from "@/components/SiteFooter";
 import { getUserOrNull } from "@/lib/recipes";
 import { getT } from "@/lib/i18n-server";
 import { createClient } from "@/lib/supabase/server";
@@ -39,10 +38,8 @@ export default async function SharedRecipePage({ params }: { params: Promise<{ t
   const [recipe, user] = await Promise.all([getShared(token), getUserOrNull()]);
   if (!recipe) notFound();
   return (
-    <>
-      <PublicHeader loggedIn={!!user} />
-      <RecipeView recipe={recipe} shared={{ author: recipe.author, banner: <SharedBanner token={token} loggedIn={!!user} author={recipe.author} /> }} />
-      <SiteFooter />
-    </>
+    <OpenSchil loggedIn={!!user}>
+      <RecipeView recipe={recipe} hasTabBar shared={{ author: recipe.author, banner: <SharedBanner token={token} loggedIn={!!user} author={recipe.author} /> }} />
+    </OpenSchil>
   );
 }

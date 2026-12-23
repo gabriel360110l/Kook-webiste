@@ -1,6 +1,6 @@
 import { titleFor } from "@/lib/i18n-server";
 import { ONTDEK } from "@/lib/ontdek";
-import { listRecipes } from "@/lib/recipes";
+import { getUserOrNull, listRecipes } from "@/lib/recipes";
 import { listPublicRecipes, listTopRecipes } from "@/lib/openbaar-data";
 import { CommunityTabs } from "@/components/openbaar/CommunityTabs";
 import { PublicRecipeCards } from "@/components/openbaar/PublicRecipeCards";
@@ -8,8 +8,9 @@ import { OntdekClient, type OntdekItem } from "./OntdekClient";
 
 export const generateMetadata = titleFor("Ontdek");
 
-export default async function OntdekPage() {
-  const [own, community, top] = await Promise.all([listRecipes().catch(() => []), listPublicRecipes(8), listTopRecipes(8)]);
+export default async function OntdekPage({ searchParams }: { searchParams: Promise<{ tijd?: string; dieet?: string; soort?: string }> }) {
+  const [begin, user, community, top] = await Promise.all([searchParams, getUserOrNull(), listPublicRecipes(8), listTopRecipes(8)]);
+  const own = user ? await listRecipes().catch(() => []) : [];
   // Alleen een "Best beoordeeld"-tab als er echt reviews zijn.
   const hasRated = top.some((r) => (r.reviews ?? 0) > 0);
   const saved = new Map(own.map((r) => [r.title.trim().toLowerCase(), r]));
@@ -30,7 +31,11 @@ export default async function OntdekPage() {
   }));
   return (
     <OntdekClient
+      // Ander adres, dan opnieuw beginnen met die filters.
+      key={`${begin.tijd}-${begin.dieet}-${begin.soort}`}
       items={items}
+      gast={!user}
+      begin={begin}
       community={
         community.length > 0 ? (
           <CommunityTabs best={hasRated ? <PublicRecipeCards recipes={top} /> : null} nieuw={<PublicRecipeCards recipes={community} />} />

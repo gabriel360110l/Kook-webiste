@@ -19,6 +19,7 @@ export default function CookiesPage() {
         <tbody>
           <tr><td>sb-…-auth-token</td><td>Houdt je ingelogd (cookie)</td><td>Tot je uitlogt</td></tr>
           <tr><td>taal, thema</td><td>Onthoudt je gekozen taal en of je de donkere modus aan of uit hebt gezet (cookie)</td><td>1 jaar</td></tr>
+          <tr><td>terug-naar</td><td>Onthoudt welke pagina je bekeek toen je ging inloggen, zodat je daar weer terugkomt (cookie)</td><td>1 uur</td></tr>
           <tr><td>kookboek-consent-v1</td><td>Onthoudt je keuze over video&apos;s (in je browser)</td><td>Tot je het wist</td></tr>
           <tr><td>ing-… / step-…</td><td>Onthoudt welke ingrediënten en stappen je hebt afgevinkt (in je browser)</td><td>Tot je het tabblad sluit</td></tr>
           <tr><td>kookboek-week</td><td>Onthoudt je keuzes en menu bij Vul mijn week, zoals winkel, budget, dieet en allergie (in je browser, wij krijgen dit niet)</td><td>Tot je het wist</td></tr>

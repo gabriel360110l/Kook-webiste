@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, HeartHandshake, Leaf, ShieldCheck } from "lucide-react";
-import { PublicHeader } from "@/components/PublicHeader";
+import { OpenSchil } from "@/components/OpenSchil";
 import { Reveal } from "@/components/Reveal";
-import { SiteFooter } from "@/components/SiteFooter";
 import { getT } from "@/lib/i18n-server";
 import { getUserOrNull } from "@/lib/recipes";
 
@@ -21,8 +20,7 @@ const faq = [
 export default async function AboutPage() {
   const [user, t] = await Promise.all([getUserOrNull(), getT()]);
   return (
-    <>
-      <PublicHeader loggedIn={!!user} />
+    <OpenSchil loggedIn={!!user}>
       <main>
         <section className="mx-auto max-w-3xl px-5 pb-16 pt-16 text-center">
           <Reveal>
@@ -67,7 +65,6 @@ export default async function AboutPage() {
           </div>
         </section>
       </main>
-      <SiteFooter />
-    </>
+    </OpenSchil>
   );
 }

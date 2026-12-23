@@ -1,13 +1,11 @@
-import { PublicHeader } from "./PublicHeader";
-import { SiteFooter } from "./SiteFooter";
+import { OpenSchil } from "./OpenSchil";
 import { getLocale, getT } from "@/lib/i18n-server";
 import { getUserOrNull } from "@/lib/recipes";
 
 export async function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   const [user, t, locale] = await Promise.all([getUserOrNull(), getT(), getLocale()]);
   return (
-    <>
-      <PublicHeader loggedIn={!!user} />
+    <OpenSchil loggedIn={!!user}>
       <main className="mx-auto max-w-2xl px-5 pb-24 pt-12">
         <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t(title)}</h1>
         <p className="mt-3 text-sm text-muted-foreground">{t("Laatst bijgewerkt: {date}", { date: updated })}</p>
@@ -18,7 +16,6 @@ export async function LegalPage({ title, updated, children }: { title: string; u
           {children}
         </div>
       </main>
-      <SiteFooter />
-    </>
+    </OpenSchil>
   );
 }

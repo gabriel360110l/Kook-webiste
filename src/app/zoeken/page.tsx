@@ -3,9 +3,8 @@ import Link from "next/link";
 import { Clock, Search } from "lucide-react";
 import { Stars } from "@/components/openbaar/Stars";
 import { formatRating } from "@/lib/reviews";
-import { PublicHeader } from "@/components/PublicHeader";
+import { OpenSchil } from "@/components/OpenSchil";
 import { RecipeImage } from "@/components/RecipeImage";
-import { SiteFooter } from "@/components/SiteFooter";
 import { formatMinutes } from "@/lib/format";
 import { getLocale, getT } from "@/lib/i18n-server";
 import { getUserOrNull } from "@/lib/recipes";
@@ -24,8 +23,7 @@ export default async function ZoekenPage({ searchParams }: { searchParams: Promi
   const shown = found.slice(0, 60);
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <PublicHeader loggedIn={!!user} />
+    <OpenSchil loggedIn={!!user}>
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-24 pt-10">
         <h1 className="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Zoeken")}</h1>
         <p className="mt-3 max-w-xl text-lg text-muted-foreground">{t("Elk gerecht staat er één keer. Tik erop en zie alle varianten naast elkaar.")}</p>
@@ -97,7 +95,6 @@ export default async function ZoekenPage({ searchParams }: { searchParams: Promi
         )}
         {found.length > shown.length && <p className="mt-6 text-muted-foreground">{t("Er zijn er meer. Maak je zoekopdracht preciezer.")}</p>}
       </main>
-      <SiteFooter />
-    </div>
+    </OpenSchil>
   );
 }

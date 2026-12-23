@@ -221,6 +221,14 @@ export function over(r: Regel): string | null {
   return maat(Math.round(rest / 10) * 10, r.product.id);
 }
 
+/** De lijst als gewone tekst, om te delen of te plakken. */
+export function lijstTekst(regels: Regel[], extra: string[] = []): string {
+  return [
+    ...regels.map((r) => `- ${r.aantal > 1 ? `${r.aantal} x ` : ""}${r.product.naam}${perStuk(r.product) ? "" : `, ${maat(r.inhoud, r.product.id)}`}`),
+    ...extra.map((x) => `- ${x}`),
+  ].join("\n");
+}
+
 /** Voor de boodschappenlijst: wat de recepten vragen. De lijst rekent zelf uit hoeveel pakken dat zijn. */
 export function naarLijst(regels: Regel[]): { name: string; quantity: number | null; unit: string }[] {
   return regels.map((r) => {
