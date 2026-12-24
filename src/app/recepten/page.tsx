@@ -49,7 +49,7 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
           <div className="mt-6">
             <RecipeGrid recipes={recipes} folders={folders} initialFolder={initialFolder} />
           </div>
-          {/* Nog weinig eigen recepten? Laat zien dat er 100 klaarstaan in Ontdek. */}
+          {/* Nog weinig eigen recepten? Laat zien wat er klaarstaat in Ontdek. */}
           {recipes.length < 20 && <OntdekTeaser t={t} count={3} />}
         </>
       )}

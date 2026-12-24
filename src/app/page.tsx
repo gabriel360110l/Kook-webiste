@@ -32,10 +32,10 @@ export default async function WelcomePage() {
   const snel = ONTDEK_GERECHTEN.filter((g) => g.minuten && g.minuten <= 30).length;
 
   const wegen = [
+    { href: "/recepten/ontdek?prijs=laag", titel: t("Tot € 2 per persoon"), foto: foto("aglio-olio") },
     { href: "/recepten/ontdek?tijd=30", titel: t("Klaar in een half uur"), foto: foto("shakshuka") },
     { href: "/recepten/ontdek?dieet=vega", titel: t("Zonder vlees of vis"), foto: foto("ratatouille") },
     { href: "/recepten/ontdek?soort=bakken", titel: t("Zelf bakken"), foto: "/images/bananenbrood.jpg" },
-    { href: "/recepten/ontdek", titel: t("Alle {n} recepten", { n: ONTDEK.length }), foto: foto("groene-curry") },
   ];
 
   return (
@@ -104,10 +104,13 @@ export default async function WelcomePage() {
               </li>
             ))}
           </ul>
-          <form action="/zoeken" role="search" className="mt-5 flex gap-2 md:max-w-xl">
-            <input type="search" name="q" aria-label={t("Zoek een gerecht of ingrediënt")} placeholder={t("Bijvoorbeeld kip of courgette")} className="min-h-14 min-w-0 flex-1 rounded-xl border border-muted-foreground/60 bg-card px-4 text-lg outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
-            <button className="min-h-14 rounded-xl bg-primary px-6 text-lg font-semibold text-on-primary transition hover:bg-primary-hover">{t("Zoek")}</button>
-          </form>
+          <div className="mt-5 flex flex-col gap-3 md:flex-row">
+            <form action="/zoeken" role="search" className="flex min-w-0 flex-1 gap-2 md:max-w-xl">
+              <input type="search" name="q" aria-label={t("Zoek een gerecht of ingrediënt")} placeholder={t("Bijvoorbeeld kip of courgette")} className="min-h-14 min-w-0 flex-1 rounded-xl border border-muted-foreground/60 bg-card px-4 text-lg outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
+              <button className="min-h-14 rounded-xl bg-primary px-6 text-lg font-semibold text-on-primary transition hover:bg-primary-hover">{t("Zoek")}</button>
+            </form>
+            <Link href="/recepten/ontdek" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-muted-foreground/60 px-6 text-lg font-semibold transition hover:bg-muted">{t("Alle {n} recepten", { n: ONTDEK.length })} <ArrowRight className="h-5 w-5" aria-hidden="true" /></Link>
+          </div>
         </section>
 
         <section aria-labelledby="koken" className="mx-auto max-w-6xl px-5 pt-16 md:pt-24">

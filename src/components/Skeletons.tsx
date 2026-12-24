@@ -1,13 +1,13 @@
 /** Laadschermen: dezelfde vorm als de echte pagina, zodat niets verspringt. */
 
 function Bar({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-lg bg-foreground/[0.06] ${className}`} />;
+  return <div className={`max-w-full animate-pulse rounded-lg bg-foreground/[0.06] ${className}`} />;
 }
 
 function Header({ wide = false }: { wide?: boolean }) {
   return (
     <div className="flex items-end justify-between gap-4">
-      <div className="space-y-3">
+      <div className="min-w-0 space-y-3">
         <Bar className={`h-11 ${wide ? "w-72" : "w-56"}`} />
         <Bar className="h-4 w-40" />
       </div>
@@ -19,7 +19,7 @@ export function RecipesSkeleton() {
   return (
     <main className="mx-auto max-w-6xl px-5 pb-32 pt-10" aria-busy="true" aria-label="Recepten laden">
       <Header wide />
-      <Bar className="mt-8 h-12 w-full max-w-sm rounded-2xl" />
+      <Bar className="mt-8 h-12 w-[min(100%,24rem)] rounded-2xl" />
       <div className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="overflow-hidden rounded-3xl border border-border bg-card">
@@ -78,8 +78,8 @@ export function RecipeSkeleton() {
       <Bar className="h-5 w-32" />
       <Bar className="mt-10 h-7 w-20 rounded-full" />
       <Bar className="mt-5 h-12 w-3/4" />
-      <Bar className="mt-4 h-5 w-full max-w-xl" />
-      <div className="mt-8 flex gap-3">
+      <Bar className="mt-4 h-5 w-[min(100%,36rem)]" />
+      <div className="mt-8 flex flex-wrap gap-3">
         {[0, 1, 2].map((i) => <Bar key={i} className="h-20 w-32 rounded-2xl" />)}
       </div>
       <div className="mt-8 aspect-[16/9] w-full animate-pulse rounded-3xl bg-foreground/[0.06]" />

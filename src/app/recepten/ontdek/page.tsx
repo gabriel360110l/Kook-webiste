@@ -1,4 +1,5 @@
 import { getT, paginaInfo } from "@/lib/i18n-server";
+import { isGoedkoop, ONTDEK_PRIJS } from "@/lib/budget/prijs";
 import { ONTDEK } from "@/lib/ontdek";
 import { getUserOrNull, listRecipes } from "@/lib/recipes";
 import { listPublicRecipes, listTopRecipes } from "@/lib/openbaar-data";
@@ -15,7 +16,7 @@ export async function generateMetadata() {
   });
 }
 
-export default async function OntdekPage({ searchParams }: { searchParams: Promise<{ tijd?: string; dieet?: string; soort?: string }> }) {
+export default async function OntdekPage({ searchParams }: { searchParams: Promise<{ tijd?: string; dieet?: string; soort?: string; prijs?: string }> }) {
   const [begin, user, community, top] = await Promise.all([searchParams, getUserOrNull(), listPublicRecipes(8), listTopRecipes(8)]);
   const own = user ? await listRecipes().catch(() => []) : [];
   // Alleen een "Best beoordeeld"-tab als er echt reviews zijn.
@@ -31,6 +32,8 @@ export default async function OntdekPage({ searchParams }: { searchParams: Promi
     prep_minutes: r.prep_minutes,
     cook_minutes: r.cook_minutes,
     image: r.photo?.src ?? "",
+    prijs: ONTDEK_PRIJS.get(r.slug) ?? null,
+    goedkoop: isGoedkoop(ONTDEK_PRIJS.get(r.slug)),
     search: [r.title, r.country, r.description, ...r.ingredients.map((i) => i.name)].join(" "),
     saved: saved.has(r.title.toLowerCase()),
     savedId: saved.get(r.title.toLowerCase())?.id ?? null,
@@ -39,7 +42,7 @@ export default async function OntdekPage({ searchParams }: { searchParams: Promi
   return (
     <OntdekClient
       // Ander adres, dan opnieuw beginnen met die filters.
-      key={`${begin.tijd}-${begin.dieet}-${begin.soort}`}
+      key={`${begin.tijd}-${begin.dieet}-${begin.soort}-${begin.prijs}`}
       items={items}
       gast={!user}
       begin={begin}

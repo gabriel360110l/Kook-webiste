@@ -4,6 +4,7 @@ import { AZIE } from "./ontdek/azie";
 import { MIDDEN_OOSTEN } from "./ontdek/midden-oosten";
 import { EUROPA } from "./ontdek/europa";
 import { AMERIKA } from "./ontdek/amerika";
+import { DOORDEWEEKS } from "./ontdek/doordeweeks";
 import { FOTOS } from "./ontdek/fotos";
 
 /**
@@ -89,10 +90,10 @@ export function parseOntdek(source: string, region: Region): OntdekRecipe[] {
 }
 
 export const ONTDEK: OntdekRecipe[] = [
-  ...parseOntdek(AZIE, "azie"),
-  ...parseOntdek(MIDDEN_OOSTEN, "midden-oosten"),
-  ...parseOntdek(EUROPA, "europa"),
-  ...parseOntdek(AMERIKA, "amerika"),
+  ...parseOntdek(AZIE + DOORDEWEEKS.azie, "azie"),
+  ...parseOntdek(MIDDEN_OOSTEN + DOORDEWEEKS["midden-oosten"], "midden-oosten"),
+  ...parseOntdek(EUROPA + DOORDEWEEKS.europa, "europa"),
+  ...parseOntdek(AMERIKA + DOORDEWEEKS.amerika, "amerika"),
 ].map((r) => {
   const f = FOTOS[r.slug];
   return f ? { ...r, photo: { src: `/ontdek-foto/${r.slug}`, artist: f.artist, license: f.license, licenseUrl: f.licenseUrl, page: f.page } } : r;

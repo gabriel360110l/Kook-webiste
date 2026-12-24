@@ -23,6 +23,7 @@ import { useTimerPlacement, useTimers } from "./useTimers";
 
 // Apart geladen: hier hangt de hele productlijst aan.
 const Voedingswaarde = dynamic(() => import("./Voedingswaarde"));
+const Kosten = dynamic(() => import("./Kosten"));
 
 export type ViewRecipe = Omit<Recipe, "user_id" | "created_at"> & { ingredients: Ingredient[]; steps: string[] };
 
@@ -198,7 +199,7 @@ export function RecipeView({
           </div>
         </div>
 
-        <div className="mt-4 grid gap-5 md:mt-6 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-8">
+        <div className="mt-4 grid grid-cols-1 gap-5 md:mt-6 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-8">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${recipe.category === "bakken" ? "bg-bake text-on-bake" : "bg-primary/10 text-primary"}`}>
               {recipe.category === "bakken" ? t("Bakken") : t("Koken")}
@@ -208,14 +209,14 @@ export function RecipeView({
                 <CookedToggle count={cooked.count} onToggle={() => markCooked(cooked.count === 0)} />
               </span>
             )}
-            <h1 className="mt-3 font-serif text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-5xl">{recipe.title}</h1>
+            <h1 className="mt-3 font-serif text-[2rem] font-semibold leading-[1.1] tracking-tight [overflow-wrap:anywhere] sm:text-5xl">{recipe.title}</h1>
             {shared?.rating}
             {recipe.description && <p className="mt-3 line-clamp-2 max-w-xl leading-relaxed text-muted-foreground md:mt-4 md:line-clamp-none md:text-lg">{recipe.description}</p>}
             {total ? (
               <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground md:hidden">
                 <span className="flex items-center gap-1.5 font-semibold text-foreground"><Clock className="h-4 w-4 text-primary" /> {formatMinutes(total, locale)}</span>
-                {recipe.prep_minutes ? <span>{formatMinutes(recipe.prep_minutes)} voorbereiden</span> : null}
-                {recipe.cook_minutes ? <span>{formatMinutes(recipe.cook_minutes)} {recipe.category === "bakken" ? "bakken" : "koken"}</span> : null}
+                {recipe.prep_minutes ? <span>{t("{tijd} voorbereiden", { tijd: formatMinutes(recipe.prep_minutes, locale) })}</span> : null}
+                {recipe.cook_minutes ? <span>{recipe.category === "bakken" ? t("{tijd} bakken", { tijd: formatMinutes(recipe.cook_minutes, locale) }) : t("{tijd} koken", { tijd: formatMinutes(recipe.cook_minutes, locale) })}</span> : null}
               </p>
             ) : null}
             <dl className="mt-6 hidden flex-wrap gap-3 md:flex">
@@ -318,7 +319,7 @@ export function RecipeView({
                     <li key={i}>
                       <button onClick={() => toggle(checkedIng, setCheckedIng, i)} aria-pressed={on} className="flex w-full items-start gap-3 py-3 text-left">
                         <Check on={on} />
-                        <span className={`text-[17px] leading-snug transition-colors duration-300 ${on ? "text-muted-foreground line-through decoration-accent/50" : ""}`}>
+                        <span className={`min-w-0 text-[17px] leading-snug [overflow-wrap:anywhere] transition-colors duration-300 ${on ? "text-muted-foreground line-through decoration-accent/50" : ""}`}>
                           {(ing.display || ing.unit) && (
                             <motion.b key={ing.display} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="font-semibold tabular-nums">
                               {[ing.display, ing.unit].filter(Boolean).join(" ")}{" "}
@@ -333,6 +334,7 @@ export function RecipeView({
               </ul>
             )}
           </section>
+          <Kosten ingredients={recipe.ingredients} servings={base} personen={servings} />
           <Voedingswaarde ingredients={recipe.ingredients} servings={base} />
         </aside>
 
@@ -377,7 +379,7 @@ export function RecipeView({
                         </AnimatePresence>
                       </button>
                       <div className="min-w-0 flex-1 pt-1.5">
-                        <StepText text={step} names={ingredientNames} className={`text-[17px] leading-relaxed transition-colors duration-300 sm:text-lg ${done ? "text-muted-foreground" : ""}`} />
+                        <StepText text={step} names={ingredientNames} className={`text-[17px] leading-relaxed [overflow-wrap:anywhere] transition-colors duration-300 sm:text-lg ${done ? "text-muted-foreground" : ""}`} />
                         {durations.length > 0 && (
                           <div className="no-print mt-3 flex flex-wrap gap-2">
                             {durations.map((d, j) => (
