@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   return {
     title: `@${p.username} — Kookboek`,
     description: p.bio || t("Recepten van @{name} op Kookboek.", { name: p.username }),
+    alternates: { canonical: `/kok/${p.username}` },
     robots: p.noindex ? { index: false, follow: false } : undefined,
   };
 }

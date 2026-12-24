@@ -312,7 +312,7 @@ function Bon({ regels, winkel, inHuis, onHuis, teBetalen }: { regels: Regel[]; w
         </ul>
         <p className="flex items-center justify-between border-t-2 border-on-receipt pt-4 text-xl font-bold"><span>{t("Totaal ongeveer")}</span> <Prijskaartje bedrag={teBetalen} tel className="text-4xl" /></p>
       </div>
-      <div aria-hidden="true" className="bon-rand h-2.5 rotate-180 bg-receipt" />
+      <div aria-hidden="true" className="bon-rand h-2.5 bg-receipt" />
     </section>
   );
 }

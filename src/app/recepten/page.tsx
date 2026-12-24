@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Link2, PenLine, Video } from "lucide-react";
+import { ArrowRight, Link2, PenLine, Video } from "lucide-react";
 import type { T } from "@/lib/i18n";
 import { AddRecipeButton } from "@/components/AddRecipeButton";
 import { OntdekTeaser } from "@/components/OntdekTeaser";
@@ -25,12 +25,15 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-32 pt-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-muted-foreground">{t(greeting())}{name ? `, ${name}` : ""}</p>
-          <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{t("Mijn recepten")}</h1>
-        </div>
+      <p className="text-lg text-muted-foreground">{t(greeting())}{name ? `, ${name}` : ""}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-serif text-4xl font-bold sm:text-5xl">{t("Mijn recepten")}</h1>
+        <AddRecipeButton />
       </div>
+      <Link href="/weekmenu/vullen" className="mt-5 flex min-h-16 items-center justify-between gap-4 rounded-2xl bg-panel px-4 py-3 text-on-panel transition hover:brightness-110 sm:px-6">
+        <span className="font-serif text-xl font-bold leading-tight sm:text-2xl">{t("Wat eten we deze week?")}</span>
+        <span className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-tag px-3 font-bold text-on-tag"><span className="max-sm:sr-only">{t("Vul mijn week")}</span> <ArrowRight className="h-5 w-5" aria-hidden="true" /></span>
+      </Link>
 
       {recipes === null ? (
         <p className="mt-10 rounded-2xl bg-destructive/10 p-5 font-medium text-destructive">
@@ -43,28 +46,27 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
         </>
       ) : (
         <>
-          {/* Nog weinig eigen recepten? Laat zien dat er 100 klaarstaan in Ontdek. */}
-          {recipes.length < 20 && <OntdekTeaser t={t} count={3} />}
-          <div className="mt-8">
+          <div className="mt-6">
             <RecipeGrid recipes={recipes} folders={folders} initialFolder={initialFolder} />
           </div>
+          {/* Nog weinig eigen recepten? Laat zien dat er 100 klaarstaan in Ontdek. */}
+          {recipes.length < 20 && <OntdekTeaser t={t} count={3} />}
         </>
       )}
-      <AddRecipeButton />
     </main>
   );
 }
 
 function EmptyState({ t }: { t: T }) {
   return (
-    <section className="mt-12 max-w-2xl border-t-2 border-foreground pt-8">
+    <section className="mt-10 max-w-2xl">
       <h2 className="font-serif text-3xl font-bold sm:text-4xl">{t("Je kookboek is nog leeg.")}</h2>
       <p className="mt-3 text-lg text-muted-foreground">
         {t("Begin met een recept dat je al kent. Plak de link van een receptensite of een TikTok-video, dan halen wij de ingrediënten en stappen op.")}
       </p>
       <form action="/recepten/nieuw" className="mt-8">
         <input type="hidden" name="bron" value="link" />
-        <label htmlFor="eerste-link" className="text-sm font-semibold">{t("Link naar een recept")}</label>
+        <label htmlFor="eerste-link" className="text-[17px] font-semibold">{t("Link naar een recept")}</label>
         <div className="mt-1.5 flex flex-col gap-3 sm:flex-row">
           <input
             id="eerste-link"
@@ -73,19 +75,19 @@ function EmptyState({ t }: { t: T }) {
             inputMode="url"
             required
             placeholder="https://www.allerhande.nl/recept/…"
-            className="flex-1 rounded-2xl border border-border bg-card px-4 py-3.5 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className="min-h-14 min-w-0 flex-1 rounded-xl border border-muted-foreground/60 bg-card px-4 text-lg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
           />
-          <button className="flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary transition hover:bg-primary-hover">
-            <Link2 className="h-4 w-4" aria-hidden="true" /> {t("Recept ophalen")}
+          <button className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-lg font-bold text-on-primary transition hover:bg-primary-hover">
+            <Link2 className="h-5 w-5" aria-hidden="true" /> {t("Recept ophalen")}
           </button>
         </div>
       </form>
-      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-        <Link href="/recepten/nieuw" className="flex items-center gap-2 font-semibold text-primary hover:underline">
-          <PenLine className="h-4 w-4" aria-hidden="true" /> {t("Of schrijf er zelf een")}
+      <div className="mt-4 flex flex-wrap gap-x-6 text-[17px]">
+        <Link href="/recepten/nieuw" className="flex min-h-12 items-center gap-2 font-semibold text-primary underline underline-offset-4">
+          <PenLine className="h-5 w-5" aria-hidden="true" /> {t("Of schrijf er zelf een")}
         </Link>
-        <Link href="/recepten/nieuw?bron=tiktok" className="flex items-center gap-2 font-semibold text-primary hover:underline">
-          <Video className="h-4 w-4" aria-hidden="true" /> {t("Bewaar een TikTok-video")}
+        <Link href="/recepten/nieuw?bron=tiktok" className="flex min-h-12 items-center gap-2 font-semibold text-primary underline underline-offset-4">
+          <Video className="h-5 w-5" aria-hidden="true" /> {t("Bewaar een TikTok-video")}
         </Link>
       </div>
     </section>

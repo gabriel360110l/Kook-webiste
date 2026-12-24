@@ -2,14 +2,21 @@ import { ONTDEK_GERECHTEN } from "@/lib/budget";
 import { maakGerecht } from "@/lib/budget/gerecht";
 import { WINKELS } from "@/lib/budget/types";
 import { totalMinutes } from "@/lib/format";
-import { titleFor } from "@/lib/i18n-server";
+import { getT, paginaInfo } from "@/lib/i18n-server";
 import { getUserOrNull } from "@/lib/recipes";
 import { createClient } from "@/lib/supabase/server";
 import type { Ingredient } from "@/lib/types";
 import { isDay, mondayOf, todayNL } from "@/lib/week";
 import { VulClient } from "./VulClient";
 
-export const generateMetadata = titleFor("Vul mijn week");
+export async function generateMetadata() {
+  const t = await getT();
+  return paginaInfo({
+    titel: t("Vul mijn week: weekmenu binnen je budget — Kookboek"),
+    tekst: t("Kies je winkel, hoeveel mensen er eten en je budget. Je krijgt een weekmenu en een boodschappenlijst met prijzen. Gratis en zonder account."),
+    pad: "/weekmenu/vullen",
+  });
+}
 
 type Rij = {
   id: string;

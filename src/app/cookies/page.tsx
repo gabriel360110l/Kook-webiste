@@ -3,7 +3,7 @@ import { titleFor } from "@/lib/i18n-server";
 import { CookieSettingsButton } from "@/components/CookieNotice";
 import { SITE } from "@/lib/site";
 
-export const generateMetadata = titleFor("Cookies");
+export const generateMetadata = titleFor("Cookies", "/cookies");
 
 export default function CookiesPage() {
   return (

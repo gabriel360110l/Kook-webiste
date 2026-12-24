@@ -4,16 +4,26 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { TERUG_COOKIE, veiligPad } from "@/lib/toegang";
 import { useT } from "./I18nProvider";
+import { FOUT, KNOP, LABEL, TEKSTLINK, VELD } from "./veld";
 
 const ERRORS: Record<string, string> = {
   "Invalid login credentials": "E-mail of wachtwoord klopt niet.",
   "Email not confirmed": "Bevestig eerst je e-mail. Kijk in je inbox (en in de spam).",
   "User already registered": "Er is al een account met dit e-mailadres. Probeer in te loggen.",
 };
+
+/** Waarom je hier bent, als je van een andere pagina komt. */
+function waarom(naar: string, nieuw: boolean) {
+  if (naar.startsWith("/weekmenu/vullen")) return nieuw ? "Met een account blijft je week bewaard." : "Log in om je week te bewaren.";
+  if (naar.startsWith("/boodschappen")) return nieuw ? "Met een account krijg je je eigen boodschappenlijst." : "Log in om je boodschappenlijst te zien.";
+  if (naar.startsWith("/weekmenu")) return nieuw ? "Met een account krijg je je eigen weekmenu." : "Log in om je weekmenu te zien.";
+  if (naar.startsWith("/recepten/ontdek/")) return nieuw ? "Met een account bewaar je dit recept." : "Log in om dit recept te bewaren.";
+  return nieuw ? "" : "Log in om je recepten te zien.";
+}
 
 function authError(message: string) {
   if (ERRORS[message]) return ERRORS[message];
@@ -33,6 +43,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [agreed, setAgreed] = useState(false);
   const isRegister = mode === "register";
   const naar = veiligPad(params.get("next"));
+  const reden = waarom(naar, isRegister);
   const metNaar = (href: string) => (params.get("next") ? `${href}?next=${encodeURIComponent(naar)}` : href);
   const onthoud = () => {
     if (params.get("next")) document.cookie = `${TERUG_COOKIE}=${naar}; path=/; max-age=3600; samesite=lax`;
@@ -85,35 +96,33 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   if (sent) {
     return (
-      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-accent/15 text-accent">
-          <MailCheck className="h-8 w-8" />
-        </span>
-        <h1 className="mt-6 font-serif text-3xl font-semibold">{t("Check je e-mail")}</h1>
-        <p className="mt-3 text-muted-foreground">
+      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+        <MailCheck className="h-12 w-12 text-primary" strokeWidth={1.75} aria-hidden="true" />
+        <h1 className="mt-5 font-serif text-4xl font-bold [overflow-wrap:anywhere] sm:text-5xl">{t("Check je e-mail")}</h1>
+        <p className="mt-3 text-lg text-muted-foreground">
           {t("We hebben je een link gestuurd. Klik daarop om je account te bevestigen. Niks gekregen? Kijk ook in je spam.")}
         </p>
-        <Link href={metNaar("/inloggen")} className="mt-6 inline-block font-semibold text-primary hover:underline">{t("Naar inloggen")}</Link>
+        <Link href={metNaar("/inloggen")} className={`mt-5 ${TEKSTLINK}`}>{t("Naar inloggen")}</Link>
       </motion.div>
     );
   }
 
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-      <h1 className="font-serif text-4xl font-semibold tracking-tight">{isRegister ? t("Maak je kookboek") : t("Welkom terug")}</h1>
-      <p className="mt-2 text-muted-foreground">
-        {isRegister ? t("Gratis en zonder reclame. Het duurt een halve minuut.") : t("Log in om je recepten te zien.")}
+    <div>
+      <h1 className="font-serif text-4xl font-bold [overflow-wrap:anywhere] sm:text-5xl">{isRegister ? t("Maak je kookboek") : t("Welkom terug")}</h1>
+      <p className="mt-3 text-lg text-muted-foreground">
+        {reden && t(reden)} {isRegister && t("Gratis en zonder reclame. Het duurt een halve minuut.")}
       </p>
 
       <button
         type="button"
         onClick={withGoogle}
-        className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-3 font-semibold transition hover:bg-muted active:scale-[0.99]"
+        className="mt-7 flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border border-muted-foreground/60 bg-card px-4 text-lg font-semibold transition hover:bg-muted active:scale-[0.99]"
       >
         <GoogleIcon /> {t("Doorgaan met Google")}
       </button>
 
-      <div className="my-6 flex items-center gap-3 text-sm text-muted-foreground">
+      <div className="my-5 flex items-center gap-3 text-muted-foreground">
         <span className="h-px flex-1 bg-border" /> {t("of met e-mail")} <span className="h-px flex-1 bg-border" />
       </div>
 
@@ -123,13 +132,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         )}
         <Field label={t("E-mailadres")} name="email" type="email" autoComplete="email" placeholder={t("jij@voorbeeld.nl")} required />
         <div>
-          <div className="flex items-baseline justify-between">
-            <label htmlFor="password" className="text-sm font-semibold">{t("Wachtwoord")}</label>
+          <div className="flex items-center justify-between">
+            <label htmlFor="password" className={LABEL}>{t("Wachtwoord")}</label>
             {!isRegister && (
-              <Link href="/wachtwoord-vergeten" className="text-sm font-medium text-primary hover:underline">{t("Vergeten?")}</Link>
+              <Link href="/wachtwoord-vergeten" className={TEKSTLINK}>{t("Vergeten?")}</Link>
             )}
           </div>
-          <div className="relative mt-1.5">
+          <div className={`relative ${isRegister ? "mt-1.5" : ""}`}>
             <input
               id="password"
               name="password"
@@ -137,27 +146,27 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               autoComplete={isRegister ? "new-password" : "current-password"}
               required
               minLength={isRegister ? 8 : undefined}
-              className="w-full rounded-xl border border-border bg-card px-4 py-3 pr-12 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+              className={`${VELD} pr-14`}
               placeholder={isRegister ? t("Minstens 8 tekens") : ""}
             />
             <button
               type="button"
               onClick={() => setShowPw((v) => !v)}
-              className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted-foreground hover:text-foreground"
+              className="absolute inset-y-0 right-0 grid w-14 place-items-center text-muted-foreground hover:text-foreground"
               aria-label={showPw ? t("Wachtwoord verbergen") : t("Wachtwoord tonen")}
             >
-              {showPw ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              {showPw ? <EyeOff className="h-6 w-6" /> : <Eye className="h-6 w-6" />}
             </button>
           </div>
         </div>
 
         {isRegister && (
-          <label className="flex items-start gap-3 text-sm text-muted-foreground">
+          <label className="flex items-start gap-3 py-2">
             <input
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
+              className="mt-0.5 h-6 w-6 shrink-0 accent-[var(--primary)]"
             />
             <span>
               {t("Ik ga akkoord met de")} <Link href="/voorwaarden" className="font-medium text-primary underline">{t("voorwaarden")}</Link> {t("en het")}{" "}
@@ -173,7 +182,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+              className={FOUT}
             >
               {error}
             </motion.p>
@@ -183,20 +192,34 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/20 transition hover:bg-primary-hover active:scale-[0.99] disabled:opacity-70"
+          className={KNOP}
         >
-          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {loading && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}
           {isRegister ? t("Account maken") : t("Inloggen")}
         </button>
       </form>
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">
+      <p className="mt-4 flex flex-wrap items-center gap-x-2 text-[17px]">
         {isRegister ? t("Heb je al een account?") : t("Nog geen account?")}{" "}
-        <Link href={metNaar(isRegister ? "/inloggen" : "/registreren")} className="font-semibold text-primary hover:underline">
+        <Link href={metNaar(isRegister ? "/inloggen" : "/registreren")} className={TEKSTLINK}>
           {isRegister ? t("Inloggen") : t("Maak er gratis een")}
         </Link>
       </p>
-    </motion.div>
+
+      <section aria-labelledby="zonder" className="mt-8 border-t-2 border-foreground pt-4">
+        <h2 id="zonder" className="font-serif text-2xl font-bold">{t("Zonder account kan ook")}</h2>
+        <ul className="mt-1">
+          {[
+            { href: "/weekmenu/vullen", tekst: t("Laat je week vullen, met prijzen") },
+            { href: "/recepten/ontdek", tekst: t("Bekijk alle recepten") },
+          ].map((x) => (
+            <li key={x.href} className="border-b border-border last:border-0">
+              <Link href={x.href} className="flex min-h-14 items-center justify-between gap-3 text-lg font-semibold hover:text-primary">{x.tekst} <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
 
@@ -204,11 +227,11 @@ function Field(props: React.InputHTMLAttributes<HTMLInputElement> & { label: str
   const { label, ...rest } = props;
   return (
     <div>
-      <label htmlFor={rest.name} className="text-sm font-semibold">{label}</label>
+      <label htmlFor={rest.name} className={LABEL}>{label}</label>
       <input
         id={rest.name}
         {...rest}
-        className="mt-1.5 w-full rounded-xl border border-border bg-card px-4 py-3 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+        className={`mt-1.5 ${VELD}`}
       />
     </div>
   );

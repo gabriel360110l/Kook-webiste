@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/LegalPage";
 import { titleFor } from "@/lib/i18n-server";
 import { SITE } from "@/lib/site";
 
-export const generateMetadata = titleFor("Privacyverklaring");
+export const generateMetadata = titleFor("Privacyverklaring", "/privacy");
 
 export default function PrivacyPage() {
   return (
