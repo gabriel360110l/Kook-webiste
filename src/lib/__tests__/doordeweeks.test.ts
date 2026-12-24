@@ -6,6 +6,7 @@ import { STANDAARD, WINKELS } from "../budget/types";
 import { ontleed, vindKast, vindProduct } from "../budget/gerecht";
 import { parseOntdek, REGIONS } from "../ontdek";
 import { DOORDEWEEKS } from "../ontdek/doordeweeks";
+import { FOTOS } from "../ontdek/fotos";
 
 const NIEUW = REGIONS.flatMap((r) => parseOntdek(DOORDEWEEKS[r.id], r.id));
 
@@ -19,6 +20,15 @@ describe("doordeweekse gerechten", () => {
     const prijzen = NIEUW.map((r) => ONTDEK_PRIJS.get(r.slug)!).sort((a, b) => a - b);
     expect(prijzen.at(-1)).toBeLessThan(3.5);
     expect(prijzen[Math.floor(prijzen.length / 2)]).toBeLessThan(2.25);
+  });
+
+  it("hebben bijna allemaal een foto met een vrije licentie", () => {
+    const met = NIEUW.filter((r) => FOTOS[r.slug]);
+    expect(met.length).toBeGreaterThanOrEqual(NIEUW.length - 1);
+    for (const r of met) {
+      expect(FOTOS[r.slug].license, r.slug).toMatch(/^(CC0|CC BY(-SA)? [\d.]+|Public domain)$/);
+      expect(FOTOS[r.slug].artist, r.slug).not.toBe("");
+    }
   });
 
   it("hebben een dieet dat klopt met wat erin zit", () => {
