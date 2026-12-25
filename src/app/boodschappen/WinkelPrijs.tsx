@@ -1,21 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useT } from "@/components/I18nProvider";
 import { Prijskaartje } from "@/components/Prijskaartje";
 import { vergelijkLijst, type LijstPrijs } from "@/lib/budget/lijst";
 import { euro } from "@/lib/budget/reken";
-import { winkelNaam, type WinkelId } from "@/lib/budget/types";
+import { WINKELS, winkelNaam, type WinkelId } from "@/lib/budget/types";
+import { APP_LINK } from "@/lib/site";
 import type { ShoppingItem } from "@/lib/shopping";
 
-/** Wat je lijst kost, en bij welke winkel hij het goedkoopst is. */
+/** Wat je lijst kost bij jouw winkel. Winkels naast elkaar zetten hoort bij de app. */
 export function WinkelPrijs({ items, prijs, winkel, onWinkel }: { items: ShoppingItem[]; prijs: LijstPrijs | null; winkel: WinkelId | null; onWinkel: (w: WinkelId) => void }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const kop = useRef<HTMLHeadingElement>(null);
-  const winkels = useMemo(() => vergelijkLijst(items), [items]);
-  if (!winkels[0].prijs) return null;
+  // Kennen we van niets op de lijst een prijs, dan heeft een winkel kiezen geen zin.
+  const bekend = useMemo(() => vergelijkLijst(items)[0].prijs > 0, [items]);
+  if (!bekend) return null;
   const zonder = prijs ? items.filter((i) => !i.checked && !prijs.rijen.has(i.id)).length : 0;
   const kiezen = open || !winkel;
 
@@ -36,37 +39,31 @@ export function WinkelPrijs({ items, prijs, winkel, onWinkel }: { items: Shoppin
       )}
       {winkel && (
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4">
-          {t("Vergelijk winkels")} <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+          {t("Andere winkel kiezen")} <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
         </button>
       )}
       {kiezen && (
-        <ul className="mt-3 space-y-2">
-          {winkels.map((w, i) => {
-            const aan = w.winkel === winkel;
-            return (
-              <li key={w.winkel}>
-                <button
-                  type="button"
-                  aria-pressed={aan}
-                  onClick={() => {
-                    onWinkel(w.winkel);
-                    setOpen(false);
-                    // De knoppen klappen dicht, dus zet de focus op de nieuwe prijs.
-                    requestAnimationFrame(() => kop.current?.focus());
-                  }}
-                  className={`flex min-h-13 w-full flex-wrap items-center justify-between gap-x-4 rounded-xl px-4 py-2.5 text-left transition-colors ${aan ? "bg-receipt text-on-receipt" : "bg-on-panel/10 hover:bg-on-panel/15"}`}
-                >
-                  <span className="text-lg font-bold leading-tight">{winkelNaam(w.winkel)}</span>
-                  <span className="tabular-nums">
-                    {i === 0 && <>{t("goedkoopst")}, </>}
-                    <span className="font-bold">€&nbsp;{euro(w.prijs)}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
+        <ul className="mt-3 grid grid-cols-2 gap-2">
+          {WINKELS.map((w) => (
+            <li key={w.id}>
+              <button
+                type="button"
+                aria-pressed={w.id === winkel}
+                onClick={() => {
+                  onWinkel(w.id);
+                  setOpen(false);
+                  // De knoppen klappen dicht, dus zet de focus op de nieuwe prijs.
+                  requestAnimationFrame(() => kop.current?.focus());
+                }}
+                className={`min-h-13 w-full rounded-xl px-4 py-2.5 text-lg font-bold leading-tight transition-colors ${w.id === winkel ? "bg-receipt text-on-receipt" : "bg-on-panel/10 hover:bg-on-panel/15"}`}
+              >
+                {winkelNaam(w.id)}
+              </button>
+            </li>
+          ))}
         </ul>
       )}
+      <Link href={APP_LINK || "/#app"} className="mt-1 flex min-h-11 w-fit items-center font-semibold underline underline-offset-4">{t("Vergelijk alle winkels in de app")}</Link>
     </section>
   );
 }

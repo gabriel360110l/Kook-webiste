@@ -8,6 +8,8 @@ import { MeldAan } from "@/components/MeldAan";
 import { OpenSchil } from "@/components/OpenSchil";
 import { RecipeImage } from "@/components/RecipeImage";
 import { Telefoon } from "@/components/Telefoon";
+import { LedenSchil } from "@/components/LedenSchil";
+import { Thuis } from "@/components/Thuis";
 import { meldenOpen } from "@/lib/app-melding-data";
 import { getT, paginaInfo } from "@/lib/i18n-server";
 import { getOntdek, ONTDEK } from "@/lib/ontdek";
@@ -25,6 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WelcomePage() {
   const [user, t, open] = await Promise.all([getUserOrNull(), getT(), meldenOpen()]);
+  // Ingelogd? Dan geen uitleg over de app, maar je eigen startpagina.
+  if (user) return <LedenSchil user={user}><Thuis user={user} /></LedenSchil>;
   const formulier = open && !APP_LINK;
   const foto = (slug: string) => getOntdek(slug)?.photo?.src ?? "";
 
@@ -70,7 +74,7 @@ export default async function WelcomePage() {
   ];
 
   return (
-    <OpenSchil loggedIn={!!user}>
+    <OpenSchil>
       <main>
         <section className="overflow-hidden bg-ink-deep text-on-ink">
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-x-10 px-5 md:grid-cols-[1.05fr_1fr] md:items-center">
@@ -164,7 +168,7 @@ export default async function WelcomePage() {
           </ul>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <Link href="/recepten/ontdek" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-lg font-bold text-on-primary transition hover:bg-primary-hover">{t("Alle {n} recepten", { n: ONTDEK.length })} <ArrowRight className="h-5 w-5" aria-hidden="true" /></Link>
-            <Link href={user ? "/recepten" : "/registreren"} className="inline-flex min-h-14 items-center justify-center rounded-xl bg-muted px-6 text-lg font-bold text-primary transition hover:brightness-95">{user ? t("Naar mijn recepten") : t("Maak gratis een account")}</Link>
+            <Link href="/registreren" className="inline-flex min-h-14 items-center justify-center rounded-xl bg-muted px-6 text-lg font-bold text-primary transition hover:brightness-95">{t("Maak gratis een account")}</Link>
           </div>
         </section>
 

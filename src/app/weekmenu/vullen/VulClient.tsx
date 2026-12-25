@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useT } from "@/components/I18nProvider";
+import { SiteGrens } from "@/components/SiteGrens";
 import { aantalGerechten, kandidaten, vulWeek } from "@/lib/budget/reken";
 import { STANDAARD, type Gerecht, type Voorkeuren, type WinkelId } from "@/lib/budget/types";
 import { leesBewaard, VOORKEUREN_KEY, type Bewaard, type BewaardeWeek } from "@/lib/budget/voorkeuren";
+import { leesGevuld, magVullen, WEEK_KEY, wekenOp, type GevuldeWeek } from "@/lib/site-grenzen";
 import { addDays, mondayOf } from "@/lib/week";
 import { Confetti } from "./delen";
 import { Vegen } from "./Vegen";
@@ -12,7 +15,15 @@ import { Vragen } from "./Vragen";
 import { WeekResultaat } from "./WeekResultaat";
 import { Zoeken } from "./Zoeken";
 
-type Scherm = "laden" | "vragen" | "vegen" | "zoeken" | "week";
+type Scherm = "laden" | "vragen" | "vegen" | "zoeken" | "week" | "op";
+
+const gevuld = (): GevuldeWeek | null => {
+  try {
+    return leesGevuld(localStorage.getItem(WEEK_KEY));
+  } catch {
+    return null;
+  }
+};
 
 export function VulClient({
   gerechten,
@@ -70,6 +81,7 @@ export function VulClient({
       setScherm("week");
       return;
     }
+    if (wekenOp(gevuld(), dezeMaandag, today)) return setScherm("op");
     const m = gevraagd && gevraagd >= dezeMaandag ? gevraagd : dezeMaandag;
     setMaandag(over(m, v.dagen).length ? m : addDays(dezeMaandag, 7));
     setScherm("vragen");
@@ -97,6 +109,7 @@ export function VulClient({
   const vraagV: Voorkeuren = { ...voorkeuren, dagen: over(maandag, voorkeuren.dagen) };
 
   const vul = (gekozen: Gerecht[], vast: string[], budget = voorkeuren.budget) => {
+    if (!magVullen(gevuld(), maandag, today)) return setScherm("op");
     const nu = { ...vraagV, budget };
     const n = aantalGerechten(nu);
     const plek = Array.from({ length: n }, (_, i) => gekozen[i] ?? null);
@@ -108,10 +121,24 @@ export function VulClient({
     setWeek(w);
     setEerder(true);
     bewaar(alles, w);
+    try {
+      localStorage.setItem(WEEK_KEY, JSON.stringify({ maand: today.slice(0, 7), maandag } satisfies GevuldeWeek));
+    } catch {
+      /* geen opslag */
+    }
     setScherm("zoeken");
   };
 
   if (scherm === "laden") return <main className="min-h-[70vh]" aria-busy="true"><h1 className="sr-only">{t("Vul mijn week")}</h1></main>;
+
+  if (scherm === "op")
+    return (
+      <main className="mx-auto max-w-3xl px-5 pb-32 pt-10">
+        <SiteGrens kop="h1" titel={t("Je week van deze maand is al gevuld")} tekst={t("Op de site vul ik één week per maand. In de app krijg je er gratis twee.")}>
+          <Link href={gast ? "/recepten/ontdek" : "/weekmenu"} className="inline-flex min-h-14 items-center justify-center rounded-xl bg-card px-5 text-lg font-bold text-primary transition hover:brightness-95">{gast ? t("Bekijk de recepten") : t("Kies zelf je gerechten")}</Link>
+        </SiteGrens>
+      </main>
+    );
 
   if (scherm === "vragen")
     return (

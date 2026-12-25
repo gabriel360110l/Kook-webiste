@@ -21,6 +21,6 @@ describe("de inlog-pop-up", () => {
 describe("terug na inloggen", () => {
   it("gaat alleen naar onze eigen site", () => {
     expect(veiligPad("/weekmenu/vullen?week=2026-12-21")).toBe("/weekmenu/vullen?week=2026-12-21");
-    for (const p of ["https://slecht.nl", "//slecht.nl", "/\\slecht.nl", "javascript:alert(1)", "/@slecht\n", "", null, undefined]) expect(veiligPad(p)).toBe("/recepten");
+    for (const p of ["https://slecht.nl", "//slecht.nl", "/\\slecht.nl", "javascript:alert(1)", "/@slecht\n", "", null, undefined]) expect(veiligPad(p)).toBe("/");
   });
 });

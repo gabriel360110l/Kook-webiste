@@ -20,7 +20,7 @@ export function vraagtAccount(pad: string): boolean {
 export const heeftSessie = (cookies: string) => /(?:^|;\s*)sb-[^=;]+-auth-token(?:\.\d+)?=[^;]/.test(cookies);
 
 /** Waar iemand na het inloggen heen gaat. Alleen paden op onze eigen site, nooit een andere website. */
-export function veiligPad(pad: string | null | undefined, anders = "/recepten"): string {
+export function veiligPad(pad: string | null | undefined, anders = "/"): string {
   return pad && /^\/(?![/\\])[\w\-/?=&%.]*$/.test(pad) ? pad : anders;
 }
 

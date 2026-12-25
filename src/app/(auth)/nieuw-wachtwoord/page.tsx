@@ -21,7 +21,7 @@ export default function NewPasswordPage() {
     const { error } = await createClient().auth.updateUser({ password });
     setLoading(false);
     if (error) return setError(t("Dat lukte niet. Vraag een nieuwe link aan."));
-    router.push("/recepten");
+    router.push("/");
   }
 
   return (
