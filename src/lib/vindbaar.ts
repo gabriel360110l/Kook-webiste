@@ -4,7 +4,7 @@ import { SITE_URL } from "./site";
 import type { Ingredient } from "./types";
 
 /** Pagina's die iedereen mag zien en die in Google mogen staan. Losse recepten komen er in sitemap.ts bij. */
-export const OPENBARE_PADEN = ["/", "/weekmenu/vullen", "/recepten/ontdek", "/zoeken", "/over", "/voorbeeld", "/privacy", "/cookies", "/voorwaarden"];
+export const OPENBARE_PADEN = ["/", "/weekmenu/vullen", "/recepten/ontdek", "/zoeken", "/over", "/voorbeeld", "/privacy", "/privacy/app", "/cookies", "/voorwaarden"];
 
 export const volledig = (pad: string) => new URL(pad, SITE_URL).toString();
 

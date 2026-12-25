@@ -12,6 +12,9 @@ export default function PrivacyPage() {
         Bietje gaat zorgvuldig om met je gegevens. We verzamelen zo weinig mogelijk, we verkopen niets en we tonen geen reclame.
         Hieronder lees je in gewone taal wat we bewaren, waarom, en wat jouw rechten zijn volgens de AVG.
       </p>
+      <p>
+        Deze tekst gaat over de website. Voor de app is er een aparte <Link href="/privacy/app">privacyverklaring van de Bietje-app</Link>.
+      </p>
 
       <h2>Wie is verantwoordelijk?</h2>
       <p>
