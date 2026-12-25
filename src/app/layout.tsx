@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { SkipLink } from "@/components/SkipLink";
 import { Atkinson_Hyperlegible_Next, Bagel_Fat_One } from "next/font/google";
 import "./globals.css";
+import { InlogPoort } from "@/components/InlogPoort";
 import { CookieNotice } from "@/components/CookieNotice";
 import { TimerProvider } from "@/components/TimerProvider";
 import { I18nProvider } from "@/components/I18nProvider";
@@ -46,6 +47,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <SkipLink />
           <TimerProvider>{children}</TimerProvider>
           <CookieNotice />
+          <InlogPoort />
         </I18nProvider>
       </body>
     </html>

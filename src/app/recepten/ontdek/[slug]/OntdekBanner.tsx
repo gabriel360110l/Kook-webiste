@@ -29,7 +29,7 @@ export function OntdekBanner({ slug, country, savedId, photo, gast }: { slug: st
           <Link href={`/registreren?next=/recepten/ontdek/${slug}`} className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-xl border border-muted-foreground/60 px-4 font-semibold transition hover:bg-muted">
             <BookmarkPlus className="h-5 w-5" aria-hidden="true" /> {t("Bewaar in mijn recepten")}
           </Link>
-          <p className="mt-2 text-[15px] text-muted-foreground">{t("Bewaren kan met een gratis account. Koken kan zonder.")}</p>
+          <p className="mt-2 text-[15px] text-muted-foreground">{t("Bewaren en koken kan met een gratis account.")}</p>
         </>
       ) : (
         <button

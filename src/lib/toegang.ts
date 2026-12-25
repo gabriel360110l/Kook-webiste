@@ -9,6 +9,16 @@ export function moetInloggen(pad: string): boolean {
   return INLOGGEN_NODIG.some((b) => pad.startsWith(b));
 }
 
+/** Mag je openen via Google of een gedeelde link, maar klik je er op de site op, dan vragen we eerst om een account. */
+const EERST_ACCOUNT = ["/recepten/ontdek/", "/gerecht/", "/recept/", "/kok/", "/weekmenu/vullen"];
+
+export function vraagtAccount(pad: string): boolean {
+  return moetInloggen(pad) || EERST_ACCOUNT.some((b) => pad.startsWith(b));
+}
+
+/** Staat er een Supabase-sessie in de cookies? Alleen om de pop-up te kiezen; de server controleert het echt. */
+export const heeftSessie = (cookies: string) => /(?:^|;\s*)sb-[^=;]+-auth-token(?:\.\d+)?=[^;]/.test(cookies);
+
 /** Waar iemand na het inloggen heen gaat. Alleen paden op onze eigen site, nooit een andere website. */
 export function veiligPad(pad: string | null | undefined, anders = "/recepten"): string {
   return pad && /^\/(?![/\\])[\w\-/?=&%.]*$/.test(pad) ? pad : anders;

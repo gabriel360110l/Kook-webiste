@@ -21,7 +21,7 @@ function waarom(naar: string, nieuw: boolean) {
   if (naar.startsWith("/weekmenu/vullen")) return nieuw ? "Met een account blijft je week bewaard." : "Log in om je week te bewaren.";
   if (naar.startsWith("/boodschappen")) return nieuw ? "Met een account krijg je je eigen boodschappenlijst." : "Log in om je boodschappenlijst te zien.";
   if (naar.startsWith("/weekmenu")) return nieuw ? "Met een account krijg je je eigen weekmenu." : "Log in om je weekmenu te zien.";
-  if (naar.startsWith("/recepten/ontdek/")) return nieuw ? "Met een account bewaar je dit recept." : "Log in om dit recept te bewaren.";
+  if (/^\/(recepten\/ontdek|gerecht|recept|r)\//.test(naar)) return nieuw ? "Met een account open en bewaar je dit recept." : "Log in om dit recept te openen.";
   return nieuw ? "" : "Log in om je recepten te zien.";
 }
 
