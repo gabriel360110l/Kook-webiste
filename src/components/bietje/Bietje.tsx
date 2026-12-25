@@ -31,9 +31,12 @@ export function Bietje({ houding = "rust", praat, kietels = 0, className = "" }:
     const maat = () => {
       const px = Math.max(1, Math.round(el.clientWidth * Math.min(2.5, window.devicePixelRatio || 1)));
       schaal = px / VAK.b;
-      if (el.width !== px) {
+      const hoog = Math.round(VAK.h * schaal);
+      // Allebei vergelijken: een leeg doek is al 300 bij 150. Is Bietje toevallig 300 pixels breed
+      // (240 op een scherm van 125%), dan bleef de hoogte anders 150 en viel de onderste helft weg.
+      if (el.width !== px || el.height !== hoog) {
         el.width = px;
-        el.height = Math.round(VAK.h * schaal);
+        el.height = hoog;
       }
       beeld();
     };
