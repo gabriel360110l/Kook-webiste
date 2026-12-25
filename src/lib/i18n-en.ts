@@ -339,6 +339,7 @@ export const EN: Record<string, string> = {
   "Privacy": "Privacy",
   "privacybeleid": "privacy policy",
   "Privacyverklaring": "Privacy statement",
+  "Privacyverklaring van de Bietje-app": "Privacy policy of the Bietje app",
   "Probeer een ander woord of zet een filter uit.": "Try another word or turn off a filter.",
   "Probeer een ander woord, of zet een keuze uit.": "Try another word, or turn off a choice.",
   "Recept": "Recipe",

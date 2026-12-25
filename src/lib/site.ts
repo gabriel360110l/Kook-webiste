@@ -4,6 +4,8 @@ export const SITE = {
   owner: "Gabriel",
   contactEmail: "info.gab36@gmail.com",
   legalUpdated: "25 december 2026",
+  /** Datum van de privacytekst van de app (/privacy/app). */
+  appPrivacyVan: "25 december 2026",
 };
 
 /** Het vaste adres van de site, voor Google en voor gedeelde links. Komt er een eigen domein, zet dat dan in NEXT_PUBLIC_SITE_URL. */
