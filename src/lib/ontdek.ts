@@ -9,7 +9,7 @@ import { FOTOS } from "./ontdek/fotos";
 
 /**
  * "Ontdek": een vaste verzameling recepten uit de hele wereld, voor iedereen.
- * Zelf geschreven voor Kookboek (geen kopie van een andere site), dus vrij te gebruiken.
+ * Zelf geschreven voor Bietje (geen kopie van een andere site), dus vrij te gebruiken.
  * Ze staan in de code en niet in de database: iedereen ziet ze, en wie er een
  * wil aanpassen bewaart hem eerst in zijn eigen recepten.
  */

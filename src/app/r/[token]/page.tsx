@@ -21,11 +21,11 @@ const getShared = cache(async (token: string): Promise<Shared | null> => {
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const [r, t] = await Promise.all([getShared((await params).token), getT()]);
-  if (!r) return { title: `${t("Recept niet gevonden")} — Kookboek`, robots: { index: false } };
-  const description = r.description || t("Een recept van {author}, gedeeld via Kookboek.", { author: r.author });
+  if (!r) return { title: `${t("Recept niet gevonden")} — Bietje`, robots: { index: false } };
+  const description = r.description || t("Een recept van {author}, gedeeld via Bietje.", { author: r.author });
   const image = r.image_url && /^https?:\/\//.test(r.image_url) ? r.image_url : r.image_url || undefined;
   return {
-    title: `${r.title} — Kookboek`,
+    title: `${r.title} — Bietje`,
     description,
     robots: { index: false, follow: false },
     openGraph: { title: r.title, description, type: "article", images: image ? [{ url: image }] : undefined },

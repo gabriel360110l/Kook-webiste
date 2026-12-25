@@ -1,4 +1,4 @@
-# Kookboek
+# Bietje (website)
 
 Een rustige, overzichtelijke website voor je kook- en bakrecepten. Zonder reclame.
 
@@ -19,7 +19,7 @@ Een rustige, overzichtelijke website voor je kook- en bakrecepten. Zonder reclam
 ## Techniek
 
 Next.js 15 (App Router) + TypeScript, Tailwind CSS 4, Motion voor animaties, Supabase voor inloggen, database en foto's.
-Kleuren en lettertypes volgen de "Recipe & Cooking App"-richtlijn van de UI/UX Pro Max skill.
+Kleuren, lettertypes en het figuurtje Bietje komen uit de Bietje-app. Zie `.claude/skills/kookboek-huisstijl`.
 
 ## Lokaal starten
 

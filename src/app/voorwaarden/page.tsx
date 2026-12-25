@@ -8,10 +8,10 @@ export const generateMetadata = titleFor("Gebruiksvoorwaarden", "/voorwaarden");
 export default function TermsPage() {
   return (
     <LegalPage title="Gebruiksvoorwaarden" updated={SITE.legalUpdated}>
-      <p>Fijn dat je Kookboek gebruikt. Door een account te maken ga je akkoord met deze voorwaarden.</p>
+      <p>Fijn dat je Bietje gebruikt. Door een account te maken ga je akkoord met deze voorwaarden.</p>
 
       <h2>1. De dienst</h2>
-      <p>Kookboek is een gratis website om je eigen recepten te bewaren. We doen ons best om de site goed te laten werken, maar kunnen niet beloven dat hij altijd beschikbaar is.</p>
+      <p>Deze website heette eerst Kookboek en heet nu Bietje, net als de app. Het is een gratis website om je eigen recepten te bewaren. We doen ons best om de site goed te laten werken, maar kunnen niet beloven dat hij altijd beschikbaar is.</p>
 
       <h2>2. Je account</h2>
       <ul>
@@ -36,7 +36,7 @@ export default function TermsPage() {
         <li>Je maakt alleen recepten openbaar die je zelf hebt geschreven, met je eigen foto&apos;s. Recepten van een link of TikTok kunnen niet openbaar.</li>
         <li>Geen scheldwoorden, haat, reclame, spam of persoonlijke gegevens van anderen.</li>
         <li>Geen gevaarlijke recepten, bijvoorbeeld met giftige planten of paddenstoelen of onveilige bewaartips.</li>
-        <li>Je geeft ons toestemming om je openbare recepten op Kookboek te tonen, zolang ze openbaar zijn. Ze blijven van jou.</li>
+        <li>Je geeft ons toestemming om je openbare recepten op Bietje te tonen, zolang ze openbaar zijn. Ze blijven van jou.</li>
         <li>Je kunt een recept altijd weer privé maken of verwijderen.</li>
         <li>Een review gaat over het recept: eerlijk, zonder scheldwoorden, links of reclame. Geen reviews op je eigen recepten of voor vrienden die je erom vragen.</li>
         <li>De maker van een recept mag één keer kort antwoorden op een review.</li>

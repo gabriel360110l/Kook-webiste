@@ -3,7 +3,7 @@ import { totalMinutes } from "./format";
 import { matchesSearch } from "./search";
 import type { Category } from "./types";
 
-/** Eén variant in Zoeken: een openbaar recept, een linkkaartje of een Kookboek-recept uit Ontdek. */
+/** Eén variant in Zoeken: een openbaar recept, een linkkaartje of een Bietje-recept uit Ontdek. */
 export interface IndexItem {
   kind: "recept" | "link" | "kookboek";
   /** Recept-id, de link zelf, of de Ontdek-slug. */
@@ -12,7 +12,7 @@ export interface IndexItem {
   href: string;
   /** Link naar een andere website (opent het origineel). */
   external: boolean;
-  /** "@sanne", "24kitchen.nl", "TikTok @kokjan" of "Kookboek". */
+  /** "@sanne", "24kitchen.nl", "TikTok @kokjan" of "Bietje". */
   source: string;
   category: Category | null;
   minutes: number | null;
@@ -83,7 +83,7 @@ export function buildIndex(raw: RawIndex, ontdek: OntdekLike[]): IndexItem[] {
     title: r.title,
     href: `/recepten/ontdek/${r.slug}`,
     external: false,
-    source: "Kookboek",
+    source: "Bietje",
     category: r.category,
     minutes: totalMinutes(r.prep_minutes, r.cook_minutes),
     servings: r.servings,
@@ -124,7 +124,7 @@ const KIND_ORDER = { recept: 0, kookboek: 1, link: 2 } as const;
 
 /**
  * Volgorde binnen een gerecht: eerst recepten van koks (best beoordeeld bovenaan),
- * dan Kookboek-recepten, dan links die vaak bewaard zijn.
+ * dan Bietje-recepten, dan links die vaak bewaard zijn.
  */
 export function sortVariants(items: IndexItem[]): IndexItem[] {
   return [...items].sort(

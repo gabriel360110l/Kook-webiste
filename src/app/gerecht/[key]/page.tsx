@@ -18,10 +18,10 @@ async function getGroup(key: string) {
 export async function generateMetadata({ params }: { params: Promise<{ key: string }> }): Promise<Metadata> {
   const { key } = await params;
   const [g, t] = await Promise.all([getGroup(key), getT()]);
-  if (!g) return { title: `${t("Gerecht niet gevonden")} — Kookboek`, robots: { index: false } };
+  if (!g) return { title: `${t("Gerecht niet gevonden")} — Bietje`, robots: { index: false } };
   return {
-    title: `${g.name} — ${t("{n} varianten", { n: g.items.length })} — Kookboek`,
-    description: t("Alle varianten van {name} op Kookboek, om te vergelijken.", { name: g.name }),
+    title: `${g.name} — ${t("{n} varianten", { n: g.items.length })} — Bietje`,
+    description: t("Alle varianten van {name} op Bietje, om te vergelijken.", { name: g.name }),
     alternates: { canonical: `/gerecht/${key}` },
   };
 }

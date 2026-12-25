@@ -10,7 +10,7 @@ import { OntdekClient, type OntdekItem } from "./OntdekClient";
 export async function generateMetadata() {
   const t = await getT();
   return paginaInfo({
-    titel: t("{n} recepten uit de hele wereld — Kookboek", { n: ONTDEK.length }),
+    titel: t("{n} recepten uit de hele wereld — Bietje", { n: ONTDEK.length }),
     tekst: t("Zoek op ingrediënt, tijd of dieet. Allemaal in het Nederlands, met duidelijke stappen, zonder reclame en zonder account."),
     pad: "/recepten/ontdek",
   });

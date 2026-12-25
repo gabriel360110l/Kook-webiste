@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { CakeSlice, CookingPot } from "lucide-react";
 
-// Rustige, warme vlakken. Per recept altijd dezelfde kleur, zodat je hem herkent.
+// Vlakken in de kleuren van Bietje. Per recept altijd dezelfde kleur, zodat je hem herkent.
 const TONES = [
-  { bg: "#f6e3d3", fg: "#b4532a" },
-  { bg: "#e4ede3", fg: "#3f7a55" },
-  { bg: "#f3e6cf", fg: "#9a6a1f" },
-  { bg: "#eee2dc", fg: "#9a4632" },
-  { bg: "#e6e6dc", fg: "#5d6b3a" },
+  { bg: "#fcebf1", fg: "#8a1246" },
+  { bg: "#ffc9dc", fg: "#8a1246" },
+  { bg: "#fff0ae", fg: "#6b4e00" },
+  { bg: "#e2f3e2", fg: "#2c7340" },
+  { bg: "#ffe3ed", fg: "#a3124f" },
 ];
 
 function hash(s: string) {

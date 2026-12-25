@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacyverklaring" updated={SITE.legalUpdated}>
       <p>
-        Kookboek gaat zorgvuldig om met je gegevens. We verzamelen zo weinig mogelijk, we verkopen niets en we tonen geen reclame.
+        Bietje gaat zorgvuldig om met je gegevens. We verzamelen zo weinig mogelijk, we verkopen niets en we tonen geen reclame.
         Hieronder lees je in gewone taal wat we bewaren, waarom, en wat jouw rechten zijn volgens de AVG.
       </p>
 
@@ -28,6 +28,7 @@ export default function PrivacyPage() {
           <tr><td>Je boodschappenlijst en weekmenu</td><td>Dat is de dienst zelf</td><td>Uitvoering overeenkomst</td></tr>
           <tr><td>Je gebruikersnaam en korte tekst (alleen als je een openbaar profiel maakt)</td><td>Zodat anderen zien van wie een openbaar recept is</td><td>Uitvoering overeenkomst</td></tr>
           <tr><td>Meldingen die je doet, en meldingen over jouw openbare recepten</td><td>Misbruik tegengaan, verplicht volgens de Europese DSA</td><td>Wettelijke plicht en gerechtvaardigd belang</td></tr>
+          <tr><td>Je e-mailadres en taal, als je bij &ldquo;Laat het me weten&rdquo; je adres achterlaat</td><td>Om je één mail te sturen als de app er is</td><td>Toestemming</td></tr>
           <tr><td>Technische gegevens (IP-adres, tijdstip) in serverlogs</td><td>Beveiliging en storingen oplossen</td><td>Gerechtvaardigd belang</td></tr>
         </tbody>
       </table>
@@ -77,6 +78,13 @@ export default function PrivacyPage() {
         en de meldingen over jou. Maak je een recept weer privé, dan is het meteen niet meer te zien. Zoekmachines kunnen een oude versie
         nog even laten zien, tot ze de pagina opnieuw bekijken.
         Back-ups worden binnen 30 dagen overschreven. Serverlogs bewaren we maximaal 90 dagen.
+      </p>
+
+      <h2 id="app-melding">Een mail als de app er is</h2>
+      <p>
+        Laat je bij &ldquo;Laat het me weten&rdquo; je e-mailadres achter, dan gebruiken we dat alleen om je één keer te mailen dat de app in
+        Google Play staat. Daarna wissen we de lijst. Komt die mail er niet, dan wissen we je adres binnen ongeveer een jaar. Wil je er eerder
+        af? Mail naar {SITE.contactEmail}, dan halen we je adres weg. Je adres is niet gekoppeld aan een account.
       </p>
 
       <h2>Jouw rechten</h2>

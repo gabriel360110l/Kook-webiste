@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { BookOpen, CalendarDays, Compass, House, Refrigerator, Search, ShoppingBasket, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, Compass, Info, Refrigerator, Search, ShoppingBasket, Smartphone, type LucideIcon } from "lucide-react";
 import { useT } from "./I18nProvider";
 
 type Item = { href: string; label: string; short: string; icon: LucideIcon };
@@ -16,12 +16,12 @@ const ITEMS: Item[] = [
   { href: "/boodschappen", label: "Aankoop", short: "Aankoop", icon: ShoppingBasket },
 ];
 
-/** Zonder account: alleen wat dan ook echt werkt. */
+/** Zonder account: de app en de recepten. Je week plannen hoort bij de app en staat daarom niet in dit menu. */
 const GAST: Item[] = [
-  { href: "/", label: "Start", short: "Start", icon: House },
-  { href: "/weekmenu/vullen", label: "Vul mijn week", short: "Mijn week", icon: CalendarDays },
+  { href: "/", label: "De app", short: "De app", icon: Smartphone },
   { href: "/recepten/ontdek", label: "Recepten", short: "Recepten", icon: BookOpen },
   { href: "/zoeken", label: "Zoeken", short: "Zoeken", icon: Search },
+  { href: "/over", label: "Over", short: "Over", icon: Info },
 ];
 
 function activeHref(path: string, items: Item[]) {
@@ -47,7 +47,7 @@ function Badge({ count }: { count: number }) {
 
 /** Menu in de kop (computer). */
 export function DesktopNav({ shoppingCount = 0, gast = false }: { shoppingCount?: number; gast?: boolean }) {
-  const items = gast ? GAST.slice(1) : ITEMS;
+  const items = gast ? GAST.slice(1, 3) : ITEMS;
   const active = activeHref(usePathname(), items);
   const t = useT();
   return (

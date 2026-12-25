@@ -14,11 +14,11 @@ import { alsScript, receptGegevens } from "@/lib/vindbaar";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const [r, t] = await Promise.all([getPublicRecipe((await params).id), getT()]);
-  if (!r) return { title: `${t("Recept niet gevonden")} — Kookboek`, robots: { index: false } };
-  const description = r.description || t("Een recept van {author} op Kookboek.", { author: `@${r.author}` });
+  if (!r) return { title: `${t("Recept niet gevonden")} — Bietje`, robots: { index: false } };
+  const description = r.description || t("Een recept van {author} op Bietje.", { author: `@${r.author}` });
   const image = r.image_url || undefined;
   return {
-    title: `${r.title} — Kookboek`,
+    title: `${r.title} — Bietje`,
     description,
     alternates: { canonical: `/recept/${r.id}` },
     robots: r.author_noindex ? { index: false, follow: false } : undefined,

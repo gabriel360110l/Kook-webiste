@@ -12,10 +12,10 @@ import { getUserOrNull } from "@/lib/recipes";
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const [p, t] = await Promise.all([getPublicProfile((await params).username), getT()]);
-  if (!p) return { title: `${t("Profiel niet gevonden")} — Kookboek`, robots: { index: false } };
+  if (!p) return { title: `${t("Profiel niet gevonden")} — Bietje`, robots: { index: false } };
   return {
-    title: `@${p.username} — Kookboek`,
-    description: p.bio || t("Recepten van @{name} op Kookboek.", { name: p.username }),
+    title: `@${p.username} — Bietje`,
+    description: p.bio || t("Recepten van @{name} op Bietje.", { name: p.username }),
     alternates: { canonical: `/kok/${p.username}` },
     robots: p.noindex ? { index: false, follow: false } : undefined,
   };
@@ -37,7 +37,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
             </span>
             <div>
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">@{profile.username}</h1>
-              <p className="mt-1 text-muted-foreground">{t("Op Kookboek sinds {date}", { date: since })}</p>
+              <p className="mt-1 text-muted-foreground">{t("Op Bietje sinds {date}", { date: since })}</p>
             </div>
           </div>
           {profile.is_me ? (

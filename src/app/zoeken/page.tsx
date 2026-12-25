@@ -13,7 +13,7 @@ import { getDishGroups } from "@/lib/zoeken-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return paginaInfo({ titel: `${t("Zoeken")} — Kookboek`, tekst: t("Zoek in alle recepten op Kookboek. Elk gerecht één keer, met alle varianten om te vergelijken."), pad: "/zoeken" });
+  return paginaInfo({ titel: `${t("Zoeken")} — Bietje`, tekst: t("Zoek in alle recepten op Bietje. Elk gerecht één keer, met alle varianten om te vergelijken."), pad: "/zoeken" });
 }
 
 export default async function ZoekenPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
