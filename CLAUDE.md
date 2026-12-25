@@ -9,6 +9,7 @@ Website bij de Bietje-app (repo `kook_app`): landingspagina die de app promoot, 
 - Voor database en auth: `.claude/skills/supabase` en `supabase-postgres-best-practices`. Schemawijzigingen alleen via een migratie in `supabase/`, en niet zonder akkoord van de eigenaar.
 - De app zelf nooit aanpassen vanuit dit werk; de site volgt de app.
 - De site blijft bewust beperkt, zodat mensen de app gebruiken. Staat de app in Google Play? Vul dan `APP_LINK` in `src/lib/site.ts`; alle knoppen gaan dan vanzelf aan.
+- Bezoekers zonder account krijgen bij een klik op een recept een inlog-pop-up (`src/components/InlogPoort.tsx`, regels in `src/lib/toegang.ts`). Rechtstreeks binnenkomen via Google of een gedeelde link blijft leesbaar: nooit een pop-up bij het laden.
 - Geen PWA/app-installatie (bewuste keuze).
 - Privacy: geen tracking, geen reclame; externe media (TikTok) pas na toestemming.
 

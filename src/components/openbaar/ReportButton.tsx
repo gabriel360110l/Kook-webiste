@@ -34,7 +34,7 @@ export function ReportButton({ targetType, targetId, loggedIn }: { targetType: "
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="no-print inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-destructive">
+      <button data-vrij="" onClick={() => setOpen(true)} className="no-print inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-destructive">
         <Flag className="h-4 w-4" /> {targetType === "review" ? t("Melden") : t(TITLE[targetType])}
       </button>
       <AnimatePresence>

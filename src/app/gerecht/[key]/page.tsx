@@ -33,7 +33,7 @@ export default async function GerechtPage({ params }: { params: Promise<{ key: s
   const n = group.items.length;
   return (
     <OpenSchil loggedIn={!!user}>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-32 pt-8">
+      <main data-inloggen="" className="mx-auto w-full max-w-5xl flex-1 px-5 pb-32 pt-8">
         <Link href="/zoeken" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-muted-foreground transition hover:text-primary">
           <ArrowLeft className="h-4 w-4" /> {t("Zoeken")}
         </Link>

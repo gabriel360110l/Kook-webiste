@@ -148,7 +148,7 @@ export function RecipeView({
   };
 
   return (
-    <main className={recipe.steps.length > 0 ? "pb-40 md:pb-24" : "pb-24"}>
+    <main data-inloggen={shared ? "" : undefined} className={recipe.steps.length > 0 ? "pb-40 md:pb-24" : "pb-24"}>
       {/* Kop */}
       <header className={`relative mx-auto max-w-6xl px-5 md:pt-8 ${foto ? "max-md:print:pt-8" : "pt-8"}`}>
         {/* Op de telefoon liggen de knoppen op de foto, net als in de app. */}

@@ -29,7 +29,7 @@ export default async function AboutPage() {
   const vragen = [
     { q: t("Heette deze site niet Kookboek?"), a: t("Ja. De site heet nu Bietje, net als de app. Je account en je recepten zijn gewoon hetzelfde gebleven.") },
     { q: t("Is Bietje gratis?"), a: t("Ja. In de app maak je gratis twee nieuwe weken per maand, vergelijk je drie keer per maand de winkels en haal je vijf recepten van social media op, daarna één per week. Wil je meer, dan is er straks Plus. De site is helemaal gratis. Er is geen reclame en we verkopen je gegevens niet.") },
-    { q: t("Heb ik een account nodig?"), a: t("Nee, de app werkt ook zonder, en alle recepten op de site kun je zo bekijken. Wil je op de site recepten bewaren, dan maak je gratis een account.") },
+    { q: t("Heb ik een account nodig?"), a: t("De app werkt zonder. Op de site zoek je zonder account, en om recepten te openen, te bewaren en te koken maak je er gratis een.") },
     { q: t("Hoe komen jullie aan de prijzen?"), a: t("Uit een open prijslijst van Nederlandse supermarkten. We rekenen met hele verpakkingen, zoals je ze in de winkel koopt. Het blijft een schatting: in de winkel kan het anders zijn.") },
     { q: t("Van welke websites kan ik recepten importeren?"), a: t("Van de meeste grote receptensites, zoals Allerhande, Leukerecepten, Jumbo, BBC Good Food en veel food-blogs. Die zetten hun recept in een vaste vorm in de pagina. Lukt het niet, dan vullen we de titel en foto in en typ je de rest zelf.") },
     { q: t("Worden TikTok-video's gedownload?"), a: t("Nee. We bewaren de link en spelen de video af via TikTok zelf. Zo blijft de video van de maker. Schrijf het recept er ook bij, dan heb je het altijd.") },
