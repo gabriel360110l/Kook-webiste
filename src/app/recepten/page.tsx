@@ -6,18 +6,11 @@ import { Bietje } from "@/components/bietje/Bietje";
 import { AddRecipeButton } from "@/components/AddRecipeButton";
 import { OntdekTeaser } from "@/components/OntdekTeaser";
 import { RecipeGrid } from "@/components/RecipeGrid";
+import { groet } from "@/lib/groet";
 import { getT, titleFor } from "@/lib/i18n-server";
 import { getUserOrNull, listFolders, listRecipes } from "@/lib/recipes";
 
 export const generateMetadata = titleFor("Mijn recepten");
-
-function greeting() {
-  const h = Number(new Intl.DateTimeFormat("nl-NL", { hour: "numeric", timeZone: "Europe/Amsterdam" }).format(new Date()));
-  if (h < 6) return "Goedenacht";
-  if (h < 12) return "Goedemorgen";
-  if (h < 18) return "Goedemiddag";
-  return "Goedenavond";
-}
 
 export default async function RecipesPage({ searchParams }: { searchParams: Promise<{ favorieten?: string; map?: string }> }) {
   const [user, recipes, folders, params, t] = await Promise.all([getUserOrNull(), listRecipes().catch(() => null), listFolders(), searchParams, getT()]);
@@ -27,7 +20,7 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-32 pt-10">
-      <p className="text-lg text-muted-foreground">{t(greeting())}{name ? `, ${name}` : ""}</p>
+      <p className="text-lg text-muted-foreground">{t(groet())}{name ? `, ${name}` : ""}</p>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-4xl font-bold sm:text-5xl">{t("Mijn recepten")}</h1>
         <AddRecipeButton />

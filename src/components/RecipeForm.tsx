@@ -10,6 +10,7 @@ import { formatQuantity, parseIngredientLine } from "@/lib/recipe-parser";
 import { createClient } from "@/lib/supabase/client";
 import type { Category, Ingredient, RecipeInput, SourceType } from "@/lib/types";
 import { RecipeImage } from "./RecipeImage";
+import { SiteGrens } from "./SiteGrens";
 import { TranslateBar } from "./TranslateBar";
 import { useT } from "./I18nProvider";
 import { fitWithin } from "@/lib/openbaar";
@@ -206,6 +207,7 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
   const [error, setError] = useState("");
   const t = useT();
   const tiktok = mode === "tiktok";
+  const [op, setOp] = useState(false);
   const started = useRef(false);
 
   // Kwam je hier met een link (bijv. vanuit je lege kookboek)? Dan meteen ophalen.
@@ -233,6 +235,10 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
         body: JSON.stringify({ url: url.trim() }),
       });
       const data = await res.json();
+      if (data.grens) {
+        setOp(true);
+        return setLoading(false);
+      }
       if (!res.ok) throw new Error(t(data.error ?? "Dat lukte niet."));
       const msg = tiktok
         ? t(data.warning ?? data.message ?? "Video gevonden! Vul de ingrediënten en stappen aan als die nog ontbreken.")
@@ -247,6 +253,15 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
     }
   }
 
+  if (op)
+    return (
+      <div className="mt-6" role="status">
+        <SiteGrens kop="h1" titel={t("Je video van deze week is al bewaard")} tekst={t("Op de site haal ik één videorecept per week op. In de app haal je er gratis vijf op, en daarna elke week één.")}>
+          <button type="button" onClick={onSkip} className="inline-flex min-h-14 items-center justify-center rounded-xl bg-card px-5 text-lg font-bold text-primary transition hover:brightness-95">{t("Zelf overtypen")}</button>
+        </SiteGrens>
+      </div>
+    );
+
   return (
     <div className="mt-6">
       <span className={`grid h-14 w-14 place-items-center rounded-2xl ${tiktok ? "bg-accent/10 text-accent" : "bg-secondary/10 text-secondary"}`}>
@@ -255,7 +270,7 @@ function ImportStep({ mode, initialUrl, onDone, onSkip }: { mode: SourceType; in
       <h1 className="mt-5 font-serif text-4xl font-semibold tracking-tight">{tiktok ? t("Video-link toevoegen") : t("Recept van een link")}</h1>
       <p className="mt-2 max-w-xl text-lg text-muted-foreground">
         {tiktok
-          ? t("Plak de link van een kookvideo van TikTok, Instagram, YouTube, Facebook of Pinterest. Wij lezen de beschrijving uit en maken er een recept van.")
+          ? t("Plak de link van een kookvideo van TikTok, Instagram, YouTube, Facebook of Pinterest. Wij lezen de beschrijving uit en maken er een recept van.") + " " + t("Op de site kan dat één keer per week.")
           : t("Plak de link van een recept op een andere website. Wij halen de ingrediënten, stappen en tijden voor je op.")}
       </p>
       <form onSubmit={go} className="mt-8">

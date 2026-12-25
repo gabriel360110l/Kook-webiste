@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { BookOpen, CalendarDays, Compass, Info, Refrigerator, Search, ShoppingBasket, Smartphone, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, Compass, House, Info, Search, ShoppingBasket, Smartphone, type LucideIcon } from "lucide-react";
 import { useT } from "./I18nProvider";
 
 type Item = { href: string; label: string; short: string; icon: LucideIcon };
 
+/** "Wat kan ik maken?" staat op de startpagina: vijf knoppen is genoeg voor een telefoon. */
 const ITEMS: Item[] = [
+  { href: "/", label: "Thuis", short: "Thuis", icon: House },
   { href: "/recepten", label: "Recepten", short: "Recepten", icon: BookOpen },
   { href: "/recepten/ontdek", label: "Ontdek", short: "Ontdek", icon: Compass },
-  { href: "/recepten/in-huis", label: "Wat kan ik maken?", short: "In huis", icon: Refrigerator },
   { href: "/weekmenu", label: "Weekmenu", short: "Weekmenu", icon: CalendarDays },
   { href: "/boodschappen", label: "Aankoop", short: "Aankoop", icon: ShoppingBasket },
 ];

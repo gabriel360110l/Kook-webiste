@@ -9,10 +9,11 @@ import { Prijskaartje } from "@/components/Prijskaartje";
 import { RecipeImage } from "@/components/RecipeImage";
 import { useToast } from "@/components/Toast";
 import { PRIJS_DATUM } from "@/lib/budget/producten";
-import { ahLink, boodschappen, euro, lijstTekst, maat, naarLijst, over, overDagen, perStuk, prijsPerMaaltijd, vergelijk, vulWeek, wissel, type Regel } from "@/lib/budget/reken";
-import { winkelNaam, type Gerecht, type Voorkeuren, type WinkelId } from "@/lib/budget/types";
+import { ahLink, boodschappen, euro, lijstTekst, maat, naarLijst, over, overDagen, perStuk, prijsPerMaaltijd, vulWeek, wissel, type Regel } from "@/lib/budget/reken";
+import { WINKELS, winkelNaam, type Gerecht, type Voorkeuren, type WinkelId } from "@/lib/budget/types";
 import type { BewaardeWeek } from "@/lib/budget/voorkeuren";
 import { formatMinutes } from "@/lib/format";
+import { APP_LINK } from "@/lib/site";
 import { addDays, dayName, weekLabel } from "@/lib/week";
 import { addToShopping } from "../../boodschappen/actions";
 import { bewaarWeek, type HoeBewaren } from "./actions";
@@ -56,7 +57,6 @@ export function WeekResultaat({
   const menu = useMemo(() => overDagen(gerechten, v), [gerechten, v]);
   const regels = useMemo(() => boodschappen(menu, v.winkel, v.personen), [menu, v.winkel, v.personen]);
   const prijzen = useMemo(() => prijsPerMaaltijd(menu, v.winkel, v.personen), [menu, v.winkel, v.personen]);
-  const winkels = useMemo(() => vergelijk(menu, v.personen), [menu, v.personen]);
   const kast = useMemo(() => [...new Set(gerechten.flatMap((g) => g.kast))], [gerechten]);
   const totaal = regels.reduce((s, r) => s + r.prijs, 0);
   const kopen = regels.filter((r) => !inHuis.has(r.product.id));
@@ -218,17 +218,14 @@ export function WeekResultaat({
           </ul>
           <section className="mt-10 max-w-2xl border-t-2 border-foreground pt-5">
             <h2 className="font-serif text-3xl font-semibold">{t("Dezelfde week bij een andere winkel")}</h2>
-            <ul className="mt-4 grid gap-2">
-              {winkels.map((w) => (
-                <li key={w.winkel}>
-                  <button type="button" aria-pressed={w.winkel === v.winkel} onClick={() => onWinkel(w.winkel)} className={`grid min-h-12 w-full grid-cols-[7.5rem_1fr_auto] items-center gap-3 rounded-xl px-4 text-left transition ${w.winkel === v.winkel ? "bg-primary/10 font-semibold" : "hover:bg-muted"}`}>
-                    <span>{winkelNaam(w.winkel)}</span>
-                    <span aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-muted"><motion.span className="block h-full rounded-full bg-primary" initial={{ width: 0 }} animate={{ width: `${(w.prijs / winkels[winkels.length - 1].prijs) * 100}%` }} transition={{ duration: 0.6 }} /></span>
-                    <span className="tabular-nums">€ {euro(w.prijs)}</span>
-                  </button>
+            <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {WINKELS.map((w) => (
+                <li key={w.id}>
+                  <button type="button" aria-pressed={w.id === v.winkel} onClick={() => onWinkel(w.id)} className={`min-h-12 w-full rounded-xl px-4 font-semibold transition ${w.id === v.winkel ? "bg-primary text-on-primary" : "bg-muted hover:brightness-95"}`}>{winkelNaam(w.id)}</button>
                 </li>
               ))}
             </ul>
+            <Link href={APP_LINK || "/#app"} className="mt-2 inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4">{t("Vergelijk alle winkels in de app")}</Link>
           </section>
         </>
       ) : (

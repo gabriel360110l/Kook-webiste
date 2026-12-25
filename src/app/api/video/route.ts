@@ -4,6 +4,7 @@ import { PLATFORM_NAMES, extractGeneric, extractInstagramEmbed, extractYouTube, 
 import { safeFetchText } from "@/lib/safe-fetch";
 import { parseCaption, cleanCaption } from "@/lib/caption-recipe";
 import { createClient } from "@/lib/supabase/server";
+import { videoGrens, videosOp } from "@/lib/site-grenzen";
 import { cleanTitle, parseIngredientLine } from "@/lib/recipe-parser";
 import { toDutch } from "@/lib/translator";
 import { translationNote } from "@/lib/translate";
@@ -25,6 +26,13 @@ export async function POST(request: Request) {
   const input = typeof body?.url === "string" ? body.url.trim().slice(0, 2000) : "";
   const platform = videoPlatform(input);
   if (!platform) return NextResponse.json({ error: tr("Dit is geen geldige link.") }, { status: 400 });
+
+  // Op de site bewaar je minder video's dan in de app. Lukt het tellen niet, dan houden we niemand tegen.
+  if (platform !== "other") {
+    const { data } = await (await createClient()).from("recipes").select("source_url").gte("created_at", videoGrens()).neq("source_url", "");
+    if (videosOp((data ?? []).map((r) => r.source_url as string)))
+      return NextResponse.json({ error: tr("Je video van deze week is al bewaard."), grens: true }, { status: 403 });
+  }
 
   const v = platform === "tiktok" ? await readTikTok(input) : await readOther(platform, input);
   const name = PLATFORM_NAMES[platform];
