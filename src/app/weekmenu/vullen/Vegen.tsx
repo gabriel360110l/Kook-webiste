@@ -118,7 +118,7 @@ function Kaart({ g, prijs, onKies }: { g: Gerecht; prijs: number; onKies: (goed:
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-ink-deep/85 p-5 text-on-ink">
         <div className="min-w-0" aria-live="polite">
           <h2 className="font-serif text-3xl font-bold leading-tight">{g.titel}</h2>
-          <p className="mt-1">{[g.minuten ? t("{n} minuten", { n: g.minuten }) : "", t("{n} kcal", { n: g.voeding.kcal })].filter(Boolean).join(", ")}</p>
+          <p className="mt-1">{g.minuten ? t("{n} minuten", { n: g.minuten }) : ""}</p>
         </div>
         <span className="shrink-0 text-right text-sm"><Prijskaartje bedrag={prijs} className="text-3xl" /></span>
       </div>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ONTDEK_GERECHTEN } from "../budget";
-import { gram, maakGerecht, ontleed, vindKast, vindProduct, voedingPerPortie } from "../budget/gerecht";
+import { gram, maakGerecht, ontleed, vindKast, vindProduct } from "../budget/gerecht";
 import { PRODUCTEN } from "../budget/producten";
 import { aanbevolen, aantalGerechten, ahLink, boodschappen, kandidaten, kosten, laagste, overDagen, prijsPerMaaltijd, vulWeek, wissel } from "../budget/reken";
 import { STANDAARD, WINKELS, type Voorkeuren } from "../budget/types";
@@ -39,13 +39,7 @@ describe("ingrediënten herkennen", () => {
   it("geeft geen prijs of voeding als er iets onbekends in zit", () => {
     const i = ing("300 g rijst", "1 blik drakenfruit");
     expect(ontleed(i, 2).onbekend).toHaveLength(1);
-    expect(voedingPerPortie(i, 2)).toBeNull();
     expect(maakGerecht({ id: "x", titel: "x", foto: "", minuten: null, porties: 2, ingredienten: i, stappen: [] })).toBeNull();
-  });
-
-  it("rekent voedingswaarde per portie uit", () => {
-    // 200 g rijst = 730 kcal, voor 2 personen
-    expect(voedingPerPortie(ing("200 g rijst"), 2)).toEqual({ kcal: 370, eiwit: 7, koolhydraten: 80, vet: 1 });
   });
 
   it("ziet vlees, vis en zuivel in eigen recepten", () => {

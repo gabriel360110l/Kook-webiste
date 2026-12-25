@@ -1,4 +1,3 @@
-import { voedingPerPortie } from "./budget/gerecht";
 import type { OntdekRecipe } from "./ontdek";
 import { SITE_URL } from "./site";
 import type { Ingredient } from "./types";
@@ -39,7 +38,6 @@ export function receptGegevens(r: Basis) {
 const DIEET: Partial<Record<OntdekRecipe["diet"], string>> = { vega: "https://schema.org/VegetarianDiet", vegan: "https://schema.org/VeganDiet" };
 
 export function ontdekGegevens(r: OntdekRecipe) {
-  const voeding = voedingPerPortie(r.ingredients, r.servings);
   return {
     ...receptGegevens(r),
     url: volledig(`/recepten/ontdek/${r.slug}`),
@@ -52,7 +50,6 @@ export function ontdekGegevens(r: OntdekRecipe) {
     recipeCategory: r.category === "bakken" ? "Bakken" : "Hoofdgerecht",
     recipeCuisine: r.country,
     suitableForDiet: DIEET[r.diet],
-    nutrition: voeding ? { "@type": "NutritionInformation", calories: `${voeding.kcal} kcal`, proteinContent: `${voeding.eiwit} g`, carbohydrateContent: `${voeding.koolhydraten} g`, fatContent: `${voeding.vet} g` } : undefined,
   };
 }
 

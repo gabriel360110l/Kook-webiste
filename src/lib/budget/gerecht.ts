@@ -87,14 +87,6 @@ export function ontleed(ingredienten: Ingredient[], porties: number): Ontleed {
   };
 }
 
-/** Voedingswaarde per portie, of null als we niet alles herkennen (liever niets dan een fout getal). */
-export function voedingPerPortie(ingredienten: Ingredient[], porties: number | null): Voeding | null {
-  if (!porties || porties < 1 || !ingredienten.length) return null;
-  const o = ontleed(ingredienten, porties);
-  if (o.onbekend.length || o.voeding.kcal <= 0) return null;
-  return perPortie(o.voeding, porties);
-}
-
 function perPortie(v: Voeding, porties: number): Voeding {
   const r = (x: number) => Math.round(x / porties);
   return { kcal: Math.round(v.kcal / porties / 10) * 10, eiwit: r(v.eiwit), koolhydraten: r(v.koolhydraten), vet: r(v.vet) };

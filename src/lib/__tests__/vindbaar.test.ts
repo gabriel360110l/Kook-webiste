@@ -24,8 +24,8 @@ describe("vindbaar in Google", () => {
     for (const r of ONTDEK) {
       const g = ontdekGegevens(r);
       expect(g.name && g.recipeIngredient.length && g.recipeInstructions.length && g.url, r.slug).toBeTruthy();
-      // Calorieën per persoon mogen van Google alleen met het aantal personen erbij.
-      if (g.nutrition) expect(g.recipeYield, r.slug).toBeTruthy();
+      // Voedingswaarde hoort in de app bij Plus en staat niet op de site, ook niet voor Google.
+      expect(g, r.slug).not.toHaveProperty("nutrition");
     }
   });
 

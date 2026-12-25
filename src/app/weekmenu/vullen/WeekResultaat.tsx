@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CalendarCheck, Clock, ExternalLink, Flame, Lock, LockOpen, RefreshCw, Settings2, Share2, Shuffle, ShoppingBasket } from "lucide-react";
+import { CalendarCheck, Clock, ExternalLink, Lock, LockOpen, RefreshCw, Settings2, Share2, Shuffle, ShoppingBasket } from "lucide-react";
 import { useLocale, useT } from "@/components/I18nProvider";
 import { Prijskaartje } from "@/components/Prijskaartje";
 import { RecipeImage } from "@/components/RecipeImage";
@@ -199,7 +199,6 @@ export function WeekResultaat({
                       <h3 className="font-serif text-2xl font-semibold leading-tight"><Link href={href} className="underline-offset-4 hover:underline">{g.titel}</Link></h3>
                       <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted-foreground">
                         {g.minuten ? <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" aria-hidden="true" /> {formatMinutes(g.minuten, locale)}</span> : null}
-                        <span className="inline-flex items-center gap-1.5"><Flame className="h-4 w-4" aria-hidden="true" /> {t("{n} kcal", { n: g.voeding.kcal })}</span>
                       </p>
                       {tweede ? (
                         <p className="mt-auto pt-4 font-semibold">{t("Opwarmen, je kookte dit gisteren al.")}</p>
@@ -275,7 +274,7 @@ export function WeekResultaat({
       )}
 
       <p className="mt-10 max-w-prose text-[15px] text-muted-foreground">
-        {t("Prijzen zijn een schatting van {datum}, uit een open prijslijst. In de winkel kan het anders zijn. Kcal is ook een schatting, per persoon.", {
+        {t("Prijzen zijn een schatting van {datum}, uit een open prijslijst. In de winkel kan het anders zijn.", {
           datum: new Date(`${PRIJS_DATUM}T12:00:00Z`).toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", { day: "numeric", month: "long", year: "numeric" }),
         })}
       </p>

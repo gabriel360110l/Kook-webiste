@@ -24,7 +24,6 @@ import { DEFAULT_TRAY } from "./TimerTray";
 import { useTimerPlacement, useTimers } from "./useTimers";
 
 // Apart geladen: hier hangt de hele productlijst aan.
-const Voedingswaarde = dynamic(() => import("./Voedingswaarde"));
 const Kosten = dynamic(() => import("./Kosten"));
 
 export type ViewRecipe = Omit<Recipe, "user_id" | "created_at"> & { ingredients: Ingredient[]; steps: string[] };
@@ -328,7 +327,6 @@ export function RecipeView({
             )}
           </section>
           <Kosten ingredients={recipe.ingredients} servings={base} personen={servings} />
-          <Voedingswaarde ingredients={recipe.ingredients} servings={base} />
         </aside>
 
         <div className="space-y-10">
@@ -419,7 +417,7 @@ export function RecipeView({
             </section>
           )}
 
-          <AppTip titel={t("In de app kook ik met je mee")} tekst={t("Dan zet ik dit soort gerechten in je week, met de prijs van jouw winkel erbij.")} />
+          <AppTip titel={t("In de app kook ik met je mee")} tekst={t("Dan zet ik dit soort gerechten in je week, met de prijs van jouw winkel erbij. Met Plus zie je ook de voedingswaarde.")} />
         </div>
       </div>
 
