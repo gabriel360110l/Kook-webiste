@@ -17,7 +17,7 @@ export default function Kosten({ ingredients, servings, personen }: { ingredient
   const winkels = useMemo(() => (gerecht ? vergelijk([gerecht], personen) : []), [gerecht, personen]);
   if (!gerecht) return null;
   return (
-    <section className="mt-5 rounded-3xl border border-border bg-card p-6">
+    <section className="mt-10 lg:mt-5 lg:rounded-3xl lg:bg-muted lg:p-6">
       <h2 className="font-serif text-2xl font-semibold [overflow-wrap:anywhere]">{personen === 1 ? t("Wat kost het voor 1 persoon?") : t("Wat kost het voor {n} personen?", { n: personen })}</h2>
       <dl className="mt-3 divide-y divide-border/70">
         {winkels.map((w, i) => (
