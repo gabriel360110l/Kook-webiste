@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n-server";
+import { APP_LINK } from "@/lib/site";
 import { DesktopNav } from "./AppNav";
 import { Logo } from "./Logo";
 import { SettingsMenu } from "./SettingsMenu";
@@ -19,9 +20,9 @@ export async function PublicHeader({ loggedIn = false }: { loggedIn?: boolean })
           ) : (
             <>
               <Link href="/inloggen" className="rounded-xl px-3 py-2 font-semibold transition hover:bg-muted">{t("Inloggen")}</Link>
-              <Link href="/registreren" className="hidden whitespace-nowrap rounded-xl bg-primary px-4 py-2 font-semibold text-on-primary transition hover:bg-primary-hover sm:block">
-                {t("Maak een account")}
-              </Link>
+              <a href={APP_LINK || "/#app"} className="hidden whitespace-nowrap rounded-xl bg-tag px-4 py-2 font-bold text-on-tag transition hover:brightness-95 sm:block">
+                {APP_LINK ? t("Haal de app") : t("De app")}
+              </a>
             </>
           )}
           <SettingsMenu />

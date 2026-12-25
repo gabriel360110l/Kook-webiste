@@ -4,9 +4,11 @@ import { ArrowRight, Check, ChevronRight, Minus, Plus, Refrigerator, Timer, User
 import { AppKnop } from "@/components/AppKnop";
 import { Bietje } from "@/components/bietje/Bietje";
 import { Duo } from "@/components/bietje/Duo";
+import { MeldAan } from "@/components/MeldAan";
 import { OpenSchil } from "@/components/OpenSchil";
 import { RecipeImage } from "@/components/RecipeImage";
 import { Telefoon } from "@/components/Telefoon";
+import { meldenOpen } from "@/lib/app-melding-data";
 import { getT, paginaInfo } from "@/lib/i18n-server";
 import { getOntdek, ONTDEK } from "@/lib/ontdek";
 import { getUserOrNull } from "@/lib/recipes";
@@ -22,7 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function WelcomePage() {
-  const [user, t] = await Promise.all([getUserOrNull(), getT()]);
+  const [user, t, open] = await Promise.all([getUserOrNull(), getT(), meldenOpen()]);
+  const formulier = open && !APP_LINK;
   const foto = (slug: string) => getOntdek(slug)?.photo?.src ?? "";
 
   const stappen = [
@@ -68,30 +71,19 @@ export default async function WelcomePage() {
   return (
     <OpenSchil loggedIn={!!user}>
       <main>
-        <section className="relative overflow-hidden bg-ink-deep text-on-ink">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-0 max-w-6xl">
-            {[
-              { slug: "shakshuka", plek: "-left-9 top-5 w-32 md:hidden" },
-              { slug: "couscous-groenten", plek: "left-1/2 -top-10 w-28 -translate-x-1/2 md:hidden" },
-              { slug: "ratatouille", plek: "-right-10 top-8 w-36 md:hidden" },
-            ].map((b) => (
-              <span key={b.slug} className={`absolute block aspect-square overflow-hidden rounded-full border-[5px] border-on-ink ${b.plek}`}>
-                <RecipeImage src={foto(b.slug)} title="" />
-              </span>
-            ))}
-          </div>
-          <div className="relative mx-auto grid max-w-6xl grid-cols-1 gap-x-10 px-5 pb-12 pt-28 md:grid-cols-[1.05fr_1fr] md:items-center md:pb-0 md:pt-0">
-            <div className="md:order-2 md:flex md:items-end md:justify-center md:self-end md:pt-14">
-              <Telefoon scherm="week" eerst alt={t("Scherm uit de app: je week met de prijs en het gerecht van vandaag")} className="-mb-24 hidden w-[270px] shrink-0 rotate-3 md:block lg:w-[300px]" />
-              <Duo kant="links" wit boven houding="zwaai" label={t("Tik op Bietje")} breedte="w-40 md:w-60" zinnen={[t("Hoi! Ik ben Bietje. Zal ik je helpen met koken?"), t("Hihi, dat kietelt!"), t("Ik ben een rode biet, geen radijs.")]} className="mx-auto max-w-sm md:relative md:z-10 md:-ml-20 md:mr-0 md:max-w-none md:pb-6 lg:-ml-12" />
-            </div>
-            <div className="pt-2 md:py-20">
-              <h1 className="font-serif text-[2.7rem] leading-[1.06] lg:text-6xl">{t("Elke week lekker eten, binnen je budget")}</h1>
-              <p className="mt-4 max-w-lg text-xl leading-relaxed">{t("Bietje is de app die je weekmenu maakt met de prijzen van jouw supermarkt. Je boodschappenlijst staat meteen klaar.")}</p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+        <section className="overflow-hidden bg-ink-deep text-on-ink">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-x-10 px-5 md:grid-cols-[1.05fr_1fr] md:items-center">
+            <div className="pt-8 md:py-20">
+              <h1 className="font-serif text-[2.5rem] leading-[1.06] lg:text-6xl">{t("Elke week lekker eten, binnen je budget")}</h1>
+              <p className="mt-3 max-w-lg text-lg leading-relaxed md:mt-4 md:text-xl">{t("Bietje is de app die je weekmenu maakt met de prijzen van jouw supermarkt. Je boodschappenlijst staat meteen klaar.")}</p>
+              <div className="mt-5 flex flex-col items-stretch gap-x-3 gap-y-1 sm:flex-row md:mt-7 md:flex-col md:items-start xl:flex-row">
                 <AppKnop />
-                <Link href="/recepten/ontdek" className="inline-flex min-h-14 items-center justify-center rounded-xl border-2 border-on-ink/50 px-6 text-lg font-bold transition hover:bg-on-ink/10">{t("Bekijk de recepten")}</Link>
+                <Link href="/recepten/ontdek" className="inline-flex min-h-12 items-center justify-center rounded-xl px-6 text-lg font-bold underline underline-offset-4 transition hover:bg-on-ink/10 sm:min-h-14">{t("Bekijk de recepten")}</Link>
               </div>
+            </div>
+            <div className="mt-3 flex h-[21rem] items-start justify-center md:mt-0 md:h-auto md:items-end md:self-end md:pt-14">
+              <Telefoon scherm="week" eerst alt={t("Scherm uit de app: je week met de prijs en het gerecht van vandaag")} className="w-[200px] shrink-0 rotate-3 md:-mb-24 md:w-[220px] lg:w-[300px]" />
+              <Duo wit boven houding="zwaai" label={t("Tik op Bietje")} breedte="w-36 md:w-40 lg:w-60" zinnen={[t("Hoi! Ik ben Bietje. Zal ik je helpen met koken?"), t("Hihi, dat kietelt!"), t("Ik ben een rode biet, geen radijs.")]} className="relative z-10 -ml-9 mt-12 w-40 shrink-0 md:-ml-14 md:mt-0 md:w-44 md:pb-6 lg:-ml-12 lg:w-auto lg:shrink" />
             </div>
           </div>
         </section>
@@ -107,6 +99,7 @@ export default async function WelcomePage() {
               </li>
             ))}
           </ol>
+          <div className="mt-4 flex px-5 md:mt-8 md:px-0"><AppKnop className="w-full sm:w-auto" /></div>
         </section>
 
         <section aria-labelledby="meer" className="mt-14 bg-muted md:mt-20">
@@ -131,6 +124,7 @@ export default async function WelcomePage() {
           <div>
             <h2 id="prijs" className="font-serif text-4xl">{t("Gratis te gebruiken")}</h2>
             <p className="mt-3 text-lg text-muted-foreground">{t("Zonder reclame. Wil je meer plannen, dan is er Plus: € 24,99 per jaar of € 3,99 per maand.")}</p>
+            <AppKnop className="mt-6 w-full sm:w-auto" />
           </div>
           <div className="overflow-hidden rounded-3xl bg-ink-deep px-4 py-3 text-on-ink sm:px-7 sm:py-5">
             <table className="w-full text-[17px]">
@@ -188,14 +182,14 @@ export default async function WelcomePage() {
           </div>
         </section>
 
-        <section className="bg-tag text-on-tag">
-          <div className="mx-auto flex max-w-4xl flex-col items-center gap-x-12 px-5 pt-10 text-center sm:flex-row sm:text-left">
-            <div className="sm:py-12">
+        <section id="app" className="scroll-mt-16 bg-tag text-on-tag">
+          <div className="mx-auto flex max-w-5xl flex-col items-center gap-x-12 px-5 pt-10 text-center md:flex-row md:text-left">
+            <div className="w-full max-w-xl md:py-12">
               <h2 className="font-serif text-4xl leading-tight md:text-5xl">{t("Wat eten we deze week?")}</h2>
-              <p className="mt-3 max-w-md text-xl">{t("Laat Bietje het bedenken. Jij hoeft alleen nog te koken.")}</p>
-              <div className="mt-6"><AppKnop className="!bg-ink-deep !text-on-ink" /></div>
+              <p className="mt-3 text-xl">{t("Laat Bietje het bedenken. Jij hoeft alleen nog te koken.")}</p>
+              <div className="mt-6">{formulier ? <MeldAan /> : <AppKnop className="!bg-ink-deep !text-on-ink" />}</div>
             </div>
-            <div className="w-60 shrink-0 sm:ml-auto"><Bietje houding="juich" /></div>
+            <div className="w-60 shrink-0 md:ml-auto"><Bietje houding="juich" /></div>
           </div>
         </section>
       </main>
