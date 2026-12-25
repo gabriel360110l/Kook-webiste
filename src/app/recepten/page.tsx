@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Link2, PenLine, Video } from "lucide-react";
 import type { T } from "@/lib/i18n";
+import { AppTip } from "@/components/AppTip";
+import { Bietje } from "@/components/bietje/Bietje";
 import { AddRecipeButton } from "@/components/AddRecipeButton";
 import { OntdekTeaser } from "@/components/OntdekTeaser";
 import { RecipeGrid } from "@/components/RecipeGrid";
@@ -53,6 +55,7 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
           {recipes.length < 20 && <OntdekTeaser t={t} count={3} />}
         </>
       )}
+      <AppTip className="mt-14 max-w-3xl" titel={t("Je recepten staan ook in de app")} tekst={t("Log daar in met hetzelfde account, dan vind je ze allemaal terug.")} />
     </main>
   );
 }
@@ -60,6 +63,7 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
 function EmptyState({ t }: { t: T }) {
   return (
     <section className="mt-10 max-w-2xl">
+      <div className="mb-3 w-36"><Bietje houding="slaap" /></div>
       <h2 className="font-serif text-3xl font-bold sm:text-4xl">{t("Je kookboek is nog leeg.")}</h2>
       <p className="mt-3 text-lg text-muted-foreground">
         {t("Begin met een recept dat je al kent. Plak de link van een receptensite of een TikTok-video, dan halen wij de ingrediënten en stappen op.")}

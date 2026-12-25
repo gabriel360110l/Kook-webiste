@@ -10,6 +10,8 @@ import { formatQuantity } from "@/lib/recipe-parser";
 import { formatMinutes, totalMinutes } from "@/lib/format";
 import { findDurations } from "@/lib/timers";
 import type { Ingredient, Recipe } from "@/lib/types";
+import { AppTip } from "./AppTip";
+import { Bietje } from "./bietje/Bietje";
 import { CookMode } from "./CookMode";
 import { RecipeActions, Sheet, type RecipeActionHandlers } from "./RecipeActions";
 import { CookedQuestion, CookedToggle, FolderPicker, cookedText, type LibraryHandlers } from "./RecipeLibrary";
@@ -109,6 +111,7 @@ export function RecipeView({
       : DEFAULT_TRAY,
   );
   const total = totalMinutes(recipe.prep_minutes, recipe.cook_minutes);
+  const foto = !!recipe.image_url;
 
   const toggle = (set: Set<number>, update: (s: Set<number>) => void, i: number) => {
     if (set === doneSteps) touchedSteps.current = true;
@@ -148,8 +151,9 @@ export function RecipeView({
   return (
     <main className={recipe.steps.length > 0 ? "pb-40 md:pb-24" : "pb-24"}>
       {/* Kop */}
-      <header className="mx-auto max-w-6xl px-5 pt-8">
-        <div className="no-print flex items-center justify-between gap-3">
+      <header className={`relative mx-auto max-w-6xl px-5 md:pt-8 ${foto ? "max-md:print:pt-8" : "pt-8"}`}>
+        {/* Op de telefoon liggen de knoppen op de foto, net als in de app. */}
+        <div className={`no-print flex items-center justify-between gap-3 ${foto ? "max-md:absolute max-md:inset-x-4 max-md:top-4 max-md:z-10 max-md:*:rounded-full max-md:*:bg-background max-md:*:shadow-md max-md:[&>a]:px-4 max-md:[&>p]:px-4 max-md:[&>p]:py-3" : ""}`}>
           {shared?.back ? (
             <Link href={shared.back.href} className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-muted-foreground transition hover:text-primary">
               <ArrowLeft className="h-4 w-4" /> {shared.back.label}
@@ -176,22 +180,22 @@ export function RecipeView({
                 }}
                 aria-pressed={favorite}
                 aria-label={favorite ? t("Uit favorieten halen") : t("Aan favorieten toevoegen")}
-                className={`grid h-10 w-10 place-items-center rounded-xl transition hover:bg-muted ${favorite ? "text-destructive" : "text-muted-foreground"}`}
+                className={`grid h-11 w-11 place-items-center rounded-full transition hover:bg-muted ${favorite ? "text-destructive" : "text-muted-foreground"}`}
               >
                 <motion.span key={String(favorite)} initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>
                   <Heart className={`h-5 w-5 ${favorite ? "fill-current" : ""}`} />
                 </motion.span>
               </motion.button>
             )}
-            <button onClick={() => window.print()} aria-label={t("Printen")} className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground">
+            <button onClick={() => window.print()} aria-label={t("Printen")} className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground">
               <Printer className="h-5 w-5" />
             </button>
             {!readOnly && (
               <>
-                <Link href={`/recepten/${recipe.id}/bewerken`} aria-label={t("Bewerken")} className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                <Link href={`/recepten/${recipe.id}/bewerken`} aria-label={t("Bewerken")} className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground">
                   <Pencil className="h-5 w-5" />
                 </Link>
-                <button onClick={() => setConfirmDelete(true)} aria-label={t("Verwijderen")} className="grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+                <button onClick={() => setConfirmDelete(true)} aria-label={t("Verwijderen")} className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
                   <Trash2 className="h-5 w-5" />
                 </button>
               </>
@@ -199,19 +203,12 @@ export function RecipeView({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-5 md:mt-6 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-8">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${recipe.category === "bakken" ? "bg-bake text-on-bake" : "bg-primary/10 text-primary"}`}>
-              {recipe.category === "bakken" ? t("Bakken") : t("Koken")}
-            </span>
-            {library && (
-              <span className="ml-2 inline-block align-top">
-                <CookedToggle count={cooked.count} onToggle={() => markCooked(cooked.count === 0)} />
-              </span>
-            )}
-            <h1 className="mt-3 font-serif text-[2rem] font-semibold leading-[1.1] tracking-tight [overflow-wrap:anywhere] sm:text-5xl">{recipe.title}</h1>
+        <div className={`grid grid-cols-1 gap-5 md:mt-6 ${foto ? "" : "mt-4"} md:grid-cols-[1.1fr_1fr] md:items-end md:gap-8`}>
+          <div className={foto ? "max-md:relative max-md:-mx-5 max-md:-mt-12 max-md:rounded-t-[28px] max-md:bg-background max-md:px-5 max-md:pt-6" : ""}>
+            <h1 className="font-serif text-[2.2rem] leading-[1.1] [overflow-wrap:anywhere] sm:text-5xl">{recipe.title}</h1>
+            {library && <div className="mt-3"><CookedToggle count={cooked.count} onToggle={() => markCooked(cooked.count === 0)} /></div>}
             {shared?.rating}
-            {recipe.description && <p className="mt-3 line-clamp-2 max-w-xl leading-relaxed text-muted-foreground md:mt-4 md:line-clamp-none md:text-lg">{recipe.description}</p>}
+            {recipe.description && <p className="mt-3 max-w-xl text-lg leading-relaxed md:mt-4">{recipe.description}</p>}
             {total ? (
               <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground md:hidden">
                 <span className="flex items-center gap-1.5 font-semibold text-foreground"><Clock className="h-4 w-4 text-primary" /> {formatMinutes(total, locale)}</span>
@@ -252,10 +249,10 @@ export function RecipeView({
             )}
             {library && cooked.count > 0 && <p className="no-print mt-3 text-sm text-muted-foreground">{cookedText(cooked.count, cooked.last, t, locale)}</p>}
             {shared?.banner}
-          </motion.div>
-          <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className={`order-first aspect-[5/2] overflow-hidden rounded-3xl border border-border shadow-xl shadow-primary/10 print:hidden md:order-none md:block md:aspect-[4/3] md:rounded-[28px] ${recipe.image_url ? "" : "hidden"}`}>
+          </div>
+          <div className={`order-first overflow-hidden print:hidden max-md:-mx-5 max-md:h-[min(20rem,45vh)] md:order-none md:block md:aspect-[4/3] md:rounded-[28px] ${foto ? "" : "hidden"}`}>
             <RecipeImage src={recipe.image_url} title={recipe.title} category={recipe.category} />
-          </motion.div>
+          </div>
         </div>
 
         {recipe.steps.length > 0 && (
@@ -264,11 +261,11 @@ export function RecipeView({
               onClick={() => setCooking(true)}
               className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/25 transition hover:bg-primary-hover"
             >
-              <ChefHat className="h-5 w-5 transition-transform group-hover:-rotate-12" /> {t("Start kookmodus")}
+              <ChefHat className="h-5 w-5 transition-transform group-hover:-rotate-12" /> {t("Begin met koken")}
             </button>
             {recipe.source_type === "tiktok" && recipe.source_url ? (
               <a href="#video" className="inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-card px-6 py-3.5 font-semibold transition hover:border-primary/40 hover:bg-muted">
-                <PlayCircle className="h-5 w-5 text-accent" /> Bekijk de video
+                <PlayCircle className="h-5 w-5 text-accent" /> {t("Bekijk de video")}
               </a>
             ) : (
               <p className="text-sm text-muted-foreground">{t("Eén stap tegelijk, grote letters, en je scherm blijft aan.")}</p>
@@ -280,18 +277,18 @@ export function RecipeView({
       {/* Inhoud */}
       <div className="mx-auto mt-8 grid max-w-6xl grid-cols-1 gap-10 px-5 md:mt-12 lg:grid-cols-[360px_minmax(0,1fr)]">
         <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <section className="rounded-3xl border border-border bg-card p-6">
+          <section className="lg:rounded-3xl lg:bg-muted lg:p-6">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <h2 className="font-serif text-2xl font-semibold">{t("Ingrediënten")}</h2>
+              <h2 className="font-serif text-3xl">{t("Dit heb je nodig")}</h2>
               {checkedIng.size > 0 && (
                 <button onClick={() => setCheckedIng(new Set())} className="no-print flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary">
-                  <RotateCcw className="h-3.5 w-3.5" /> Wis vinkjes
+                  <RotateCcw className="h-3.5 w-3.5" /> {t("Wis vinkjes")}
                 </button>
               )}
             </div>
             {base && (
-              <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-1 rounded-2xl bg-muted p-1.5">
-                <button onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label={t("Minder personen")} className="grid h-11 w-11 place-items-center rounded-xl bg-card shadow-sm transition hover:text-primary active:scale-90 disabled:opacity-40" disabled={servings <= 1}>
+              <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-1 rounded-2xl bg-muted p-1.5 lg:bg-card">
+                <button onClick={() => setServings((s) => Math.max(1, s - 1))} aria-label={t("Minder personen")} className="grid h-11 w-11 place-items-center rounded-xl bg-card text-primary transition active:scale-90 lg:bg-muted disabled:opacity-40" disabled={servings <= 1}>
                   <Minus className="h-4 w-4" />
                 </button>
                 <span className="flex items-center gap-2 font-semibold" aria-live="polite">
@@ -299,7 +296,7 @@ export function RecipeView({
                   <motion.span key={servings} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="tabular-nums">{servings}</motion.span>
                   {servings === 1 ? t("persoon") : t("personen")}
                 </span>
-                <button onClick={() => setServings((s) => Math.min(99, s + 1))} aria-label={t("Meer personen")} className="grid h-11 w-11 place-items-center rounded-xl bg-card shadow-sm transition hover:text-primary active:scale-90">
+                <button onClick={() => setServings((s) => Math.min(99, s + 1))} aria-label={t("Meer personen")} className="grid h-11 w-11 place-items-center rounded-xl bg-card text-primary transition active:scale-90 lg:bg-muted">
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
@@ -318,15 +315,11 @@ export function RecipeView({
                   return (
                     <li key={i}>
                       <button onClick={() => toggle(checkedIng, setCheckedIng, i)} aria-pressed={on} className="flex w-full items-start gap-3 py-3 text-left">
-                        <Check on={on} />
-                        <span className={`min-w-0 text-[17px] leading-snug [overflow-wrap:anywhere] transition-colors duration-300 ${on ? "text-muted-foreground line-through decoration-accent/50" : ""}`}>
-                          {(ing.display || ing.unit) && (
-                            <motion.b key={ing.display} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="font-semibold tabular-nums">
-                              {[ing.display, ing.unit].filter(Boolean).join(" ")}{" "}
-                            </motion.b>
-                          )}
+                        <b className={`w-24 shrink-0 text-lg leading-snug [overflow-wrap:anywhere] ${on ? "text-muted-foreground" : "text-primary"}`}>{[ing.display, ing.unit].filter(Boolean).join(" ")}</b>
+                        <span className={`min-w-0 flex-1 text-lg leading-snug [overflow-wrap:anywhere] transition-colors duration-300 ${on ? "text-muted-foreground line-through decoration-accent/50" : ""}`}>
                           {ing.name}
                         </span>
+                        <Check on={on} />
                       </button>
                     </li>
                   );
@@ -341,10 +334,10 @@ export function RecipeView({
         <div className="space-y-10">
           <section>
             <div className="flex items-end justify-between gap-4">
-              <h2 className="font-serif text-3xl font-semibold">{t("Bereiding")}</h2>
+              <h2 className="font-serif text-3xl">{t("Zo maak je het")}</h2>
               {recipe.steps.length > 0 && (
                 <span className="no-print text-sm font-semibold text-muted-foreground">
-                  {doneSteps.size} van {recipe.steps.length} klaar
+                  {t("{n} van {totaal} klaar", { n: doneSteps.size, totaal: recipe.steps.length })}
                 </span>
               )}
             </div>
@@ -356,17 +349,17 @@ export function RecipeView({
             {recipe.steps.length === 0 ? (
               <p className="mt-4 text-muted-foreground">{t("Nog geen stappen.")} {!readOnly && <Link className="font-semibold text-primary hover:underline" href={`/recepten/${recipe.id}/bewerken`}>{t("Voeg ze toe")}</Link>}</p>
             ) : (
-              <ol className="mt-6 space-y-4">
+              <ol className="mt-3 divide-y divide-border">
                 {recipe.steps.map((step, i) => {
                   const done = doneSteps.has(i);
                   const durations = findDurations(step);
                   return (
-                    <li key={i} className={`group relative flex gap-4 rounded-3xl border p-5 transition-all duration-300 sm:p-6 ${done ? "border-accent/30 bg-accent/5" : "border-border bg-card hover:border-primary/20"}`}>
+                    <li key={i} className="flex gap-3 py-5 sm:gap-5">
                       <button
                         onClick={() => toggle(doneSteps, setDoneSteps, i)}
                         aria-pressed={done}
                         aria-label={done ? t("Stap {n} niet klaar", { n: i + 1 }) : t("Stap {n} klaar", { n: i + 1 })}
-                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-bold tabular-nums transition-all duration-300 ${done ? "bg-accent text-on-accent" : "bg-primary/10 text-primary group-hover:bg-primary/15"}`}
+                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full font-serif text-3xl leading-none transition-colors duration-300 ${done ? "bg-accent text-on-accent" : "text-primary hover:bg-muted"}`}
                       >
                         <AnimatePresence mode="wait" initial={false}>
                           {done ? (
@@ -379,16 +372,16 @@ export function RecipeView({
                         </AnimatePresence>
                       </button>
                       <div className="min-w-0 flex-1 pt-1.5">
-                        <StepText text={step} names={ingredientNames} className={`text-[17px] leading-relaxed [overflow-wrap:anywhere] transition-colors duration-300 sm:text-lg ${done ? "text-muted-foreground" : ""}`} />
+                        <StepText text={step} names={ingredientNames} className={`text-lg leading-relaxed [overflow-wrap:anywhere] transition-colors duration-300 ${done ? "text-muted-foreground" : ""}`} />
                         {durations.length > 0 && (
                           <div className="no-print mt-3 flex flex-wrap gap-2">
                             {durations.map((d, j) => (
                               <button
                                 key={j}
                                 onClick={() => start(t("Stap {n}: {label}", { n: i + 1, label: d.label }), d.seconds)}
-                                className="inline-flex items-center min-h-11 gap-1.5 rounded-xl border border-accent/30 bg-accent/10 px-4 text-[15px] font-semibold text-accent transition hover:bg-accent hover:text-on-accent active:scale-95"
+                                className="inline-flex items-center min-h-11 gap-1.5 rounded-xl bg-tag px-4 text-[17px] font-bold text-on-tag transition hover:brightness-95 active:scale-95"
                               >
-                                <Timer className="h-4 w-4" /> {t("Timer {label}", { label: d.label })}
+                                <Timer className="h-4 w-4" /> {t("Zet timer op {label}", { label: d.label })}
                               </button>
                             ))}
                           </div>
@@ -400,9 +393,12 @@ export function RecipeView({
               </ol>
             )}
             {recipe.steps.length > 0 && doneSteps.size === recipe.steps.length && (
-              <motion.div initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="no-print mt-6 rounded-3xl bg-accent px-6 py-5 text-center text-on-accent">
-                <p className="font-serif text-2xl font-semibold">{t("Eet smakelijk!")}</p>
-                <p className="mt-1 text-on-accent/80">{t("Alle stappen zijn klaar.")}</p>
+              <motion.div initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="no-print mt-6 flex items-center gap-5 rounded-3xl bg-tag px-6 pt-5 text-on-tag">
+                <div className="w-28 shrink-0"><Bietje houding="juich" /></div>
+                <div className="pb-5">
+                  <p className="font-serif text-3xl">{t("Eet smakelijk!")}</p>
+                  <p className="mt-1 text-lg">{t("Alle stappen zijn klaar.")}</p>
+                </div>
               </motion.div>
             )}
           </section>
@@ -422,6 +418,8 @@ export function RecipeView({
               <p className="mt-2 whitespace-pre-line leading-relaxed">{recipe.notes}</p>
             </section>
           )}
+
+          <AppTip titel={t("In de app kook ik met je mee")} tekst={t("Dan zet ik dit soort gerechten in je week, met de prijs van jouw winkel erbij.")} />
         </div>
       </div>
 
@@ -433,7 +431,7 @@ export function RecipeView({
             onClick={() => setCooking(true)}
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 font-semibold text-on-primary shadow-lg shadow-primary/30"
           >
-            <ChefHat className="h-5 w-5" /> {t("Start met koken")}
+            <ChefHat className="h-5 w-5" /> {t("Begin met koken")}
           </button>
         </div>
       )}

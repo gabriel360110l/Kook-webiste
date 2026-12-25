@@ -17,7 +17,7 @@ export default function Voedingswaarde({ ingredients, servings }: { ingredients:
     [t("Vet"), `${v.vet} g`],
   ];
   return (
-    <section className="mt-5 rounded-3xl border border-border bg-card p-6">
+    <section className="mt-10 lg:mt-5 lg:rounded-3xl lg:bg-muted lg:p-6">
       <h2 className="font-serif text-2xl font-semibold hyphens-auto [overflow-wrap:anywhere]">{t("Voedingswaarde per persoon")}</h2>
       <dl className="mt-3 divide-y divide-border/70">
         {rijen.map(([naam, waarde]) => (
