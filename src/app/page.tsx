@@ -31,22 +31,23 @@ export default async function WelcomePage() {
   const stappen = [
     { scherm: "budget", titel: t("Kies je winkel en budget"), tekst: t("Dirk, Lidl, Jumbo of Albert Heijn. Bietje vraagt ook wat je lust en waar je niet tegen kunt."), alt: t("Scherm uit de app: kies je budget, hier 50 euro") },
     { scherm: "week", titel: t("Krijg je hele week"), tekst: t("Met de prijs erbij. Geen zin in een gerecht? Wissel het met één tik."), alt: t("Scherm uit de app: je week met de prijs en het gerecht van vandaag") },
-    { scherm: "lijst", titel: t("Doe boodschappen"), tekst: t("Je lijst staat klaar. Je ziet meteen welke winkel het goedkoopst is."), alt: t("Scherm uit de app: de boodschappenlijst met vier winkels naast elkaar") },
+    { scherm: "lijst", titel: t("Doe boodschappen"), tekst: t("Je lijst staat klaar. Kijk met één tik welke winkel het goedkoopst is."), alt: t("Scherm uit de app: de boodschappenlijst met vier winkels naast elkaar") },
     { scherm: "stap", titel: t("Ga koken"), tekst: t("Stap voor stap, met grote letters en een timer die op tijd afgaat."), alt: t("Scherm uit de app: een kookstap met een knop voor de timer") },
   ] as const;
 
   const meer = [
     { icon: Refrigerator, titel: t("Een koelkast die meerekent"), tekst: t("Wat je al in huis hebt, komt niet op je lijst. Bietje zoekt ook recepten bij je restjes.") },
     { icon: Video, titel: t("Recepten van TikTok en Instagram"), tekst: t("Deel een video met Bietje en het recept wordt voor je uitgeschreven, in het Nederlands.") },
-    { icon: Timer, titel: t("Timers die doorlopen"), tekst: t("Ook met je scherm uit. Je krijgt een melding als het klaar is.") },
+    { icon: Timer, titel: t("Timers die doorlopen"), tekst: t("Ook met je scherm uit. En Bietje zegt op tijd dat de oven aan moet.") },
     { icon: Users, titel: t("Samen met je vrienden"), tekst: t("Deel je eigen gerechten en kijk wat zij koken. Jij kiest wat ze zien.") },
   ];
 
   const plus: [string, string | boolean, string | boolean][] = [
     [t("Koken met timers"), true, true],
-    [t("Boodschappenlijst en winkels vergelijken"), true, true],
-    [t("Nieuwe week maken"), t("1 per week"), t("Altijd")],
-    [t("Recepten van social media"), t("10, daarna 1 per week"), t("Altijd")],
+    [t("Boodschappenlijst"), true, true],
+    [t("Winkels en producten vergelijken"), t("3 keer per maand"), t("Altijd")],
+    [t("Nieuwe week maken"), t("2 per maand"), t("Altijd")],
+    [t("Recepten van social media"), t("5, daarna 1 per week"), t("Altijd")],
     [t("Zien wat je bespaart"), false, true],
     [t("Voedingswaarde"), false, true],
   ];
@@ -123,7 +124,7 @@ export default async function WelcomePage() {
         <section aria-labelledby="prijs" className="mx-auto grid max-w-6xl gap-8 px-5 pt-16 md:grid-cols-[1fr_1.5fr] md:gap-16 md:pt-24">
           <div>
             <h2 id="prijs" className="font-serif text-4xl">{t("Gratis te gebruiken")}</h2>
-            <p className="mt-3 text-lg text-muted-foreground">{t("Zonder reclame. Wil je meer plannen, dan is er Plus: € 24,99 per jaar of € 3,99 per maand.")}</p>
+            <p className="mt-3 text-lg text-muted-foreground">{t("Zonder reclame. Je maakt gratis twee nieuwe weken per maand. Wil je meer, dan is er straks Plus: € 24,99 per jaar of € 3,99 per maand.")}</p>
             <AppKnop className="mt-6 w-full sm:w-auto" />
           </div>
           <div className="overflow-hidden rounded-3xl bg-ink-deep px-4 py-3 text-on-ink sm:px-7 sm:py-5">

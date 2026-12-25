@@ -20,15 +20,15 @@ export default async function AboutPage() {
   const [user, t] = await Promise.all([getUserOrNull(), getT()]);
   const bon = [
     [t("De app"), "€\u00a00,00"],
-    [t("Weekmenu met prijzen"), "€\u00a00,00"],
+    [t("2 weekmenu’s per maand"), "€\u00a00,00"],
     [t("{n} recepten", { n: ONTDEK.length }), "€\u00a00,00"],
     [t("Reclame"), t("geen")],
-    [t("Pop-ups"), t("geen")],
+    [t("Tracking"), t("geen")],
     [t("Gegevens verkocht"), t("geen")],
   ];
   const vragen = [
     { q: t("Heette deze site niet Kookboek?"), a: t("Ja. De site heet nu Bietje, net als de app. Je account en je recepten zijn gewoon hetzelfde gebleven.") },
-    { q: t("Is Bietje gratis?"), a: t("Ja. De app en de site kun je gratis gebruiken. Wil je in de app vaker een nieuwe week maken, dan is er Plus. Er is geen reclame en we verkopen je gegevens niet.") },
+    { q: t("Is Bietje gratis?"), a: t("Ja. In de app maak je gratis twee nieuwe weken per maand, vergelijk je drie keer per maand de winkels en haal je vijf recepten van social media op, daarna één per week. Wil je meer, dan is er straks Plus. De site is helemaal gratis. Er is geen reclame en we verkopen je gegevens niet.") },
     { q: t("Heb ik een account nodig?"), a: t("Nee, de app werkt ook zonder, en alle recepten op de site kun je zo bekijken. Wil je op de site recepten bewaren, dan maak je gratis een account.") },
     { q: t("Hoe komen jullie aan de prijzen?"), a: t("Uit een open prijslijst van Nederlandse supermarkten. We rekenen met hele verpakkingen, zoals je ze in de winkel koopt. Het blijft een schatting: in de winkel kan het anders zijn.") },
     { q: t("Van welke websites kan ik recepten importeren?"), a: t("Van de meeste grote receptensites, zoals Allerhande, Leukerecepten, Jumbo, BBC Good Food en veel food-blogs. Die zetten hun recept in een vaste vorm in de pagina. Lukt het niet, dan vullen we de titel en foto in en typ je de rest zelf.") },
@@ -45,7 +45,7 @@ export default async function AboutPage() {
             <div>
               <h1 className="font-serif text-5xl font-bold leading-[1.02] [overflow-wrap:anywhere] sm:text-6xl">{t("Bietje denkt na, jij kookt")}</h1>
               <p className="mt-5 max-w-xl text-xl leading-relaxed">
-                {t("Bietje is een app voor iedereen die niet elke dag wil bedenken wat er op tafel komt. Je kiest je winkel en je budget, en je week staat klaar. Zonder advertenties, pop-ups en lange verhalen.")}
+                {t("Bietje is een app voor iedereen die niet elke dag wil bedenken wat er op tafel komt. Je kiest je winkel en je budget, en je week staat klaar. Zonder advertenties en lange verhalen.")}
               </p>
             </div>
             <div className="mx-auto w-full max-w-sm md:rotate-2">
@@ -64,7 +64,7 @@ export default async function AboutPage() {
                     <dd><Prijskaartje rond bedrag={0} className="text-4xl" /></dd>
                   </div>
                 </dl>
-                <p className="mt-3">{t("Plus is extra en hoeft niet: € 3,99 per maand of € 24,99 per jaar.")}</p>
+                <p className="mt-3">{t("Plus is extra en hoeft niet: € 3,99 per maand of € 24,99 per jaar.")}</p>
               </section>
               <div aria-hidden="true" className="bon-rand h-2.5 bg-receipt" />
             </div>
