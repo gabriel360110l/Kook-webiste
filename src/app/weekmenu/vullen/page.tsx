@@ -12,7 +12,7 @@ import { VulClient } from "./VulClient";
 export async function generateMetadata() {
   const t = await getT();
   return paginaInfo({
-    titel: t("Vul mijn week: weekmenu binnen je budget — Kookboek"),
+    titel: t("Vul mijn week: weekmenu binnen je budget — Bietje"),
     tekst: t("Kies je winkel, hoeveel mensen er eten en je budget. Je krijgt een weekmenu en een boodschappenlijst met prijzen. Gratis en zonder account."),
     pad: "/weekmenu/vullen",
   });

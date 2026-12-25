@@ -5,7 +5,7 @@ import { RecipeClient } from "./RecipeClient";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const recipe = await getRecipe((await params).id);
-  return { title: recipe ? `${recipe.title} — Kookboek` : "Recept — Kookboek" };
+  return { title: recipe ? `${recipe.title} — Bietje` : "Recept — Bietje" };
 }
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {

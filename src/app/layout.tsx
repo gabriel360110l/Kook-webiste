@@ -1,22 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import { SkipLink } from "@/components/SkipLink";
-import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Bagel_Fat_One } from "next/font/google";
 import "./globals.css";
 import { CookieNotice } from "@/components/CookieNotice";
 import { TimerProvider } from "@/components/TimerProvider";
 import { I18nProvider } from "@/components/I18nProvider";
 import { getLocale, getTheme } from "@/lib/i18n-server";
+import { THEME_COLORS } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
 
-// Bricolage Grotesque: eigenwijze, smalle koppen. Atkinson Hyperlegible Next: tekst die je op armlengte in de keuken nog leest.
+// Dezelfde letters als in de app. Bagel Fat One: ronde, dikke koppen. Atkinson Hyperlegible Next: tekst die je op armlengte in de keuken nog leest.
 const body = Atkinson_Hyperlegible_Next({ variable: "--font-body", subsets: ["latin"], display: "swap", adjustFontFallback: false });
-const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], axes: ["opsz", "wdth"], display: "swap" });
+const display = Bagel_Fat_One({ variable: "--font-display", weight: "400", subsets: ["latin"], display: "swap" });
 
 
 export async function generateViewport(): Promise<Viewport> {
   const theme = await getTheme();
-  const light = "#f4f5f0";
-  const dark = "#121714";
+  const { light, dark } = THEME_COLORS;
   if (theme !== "system") return { themeColor: theme === "dark" ? dark : light };
   return {
     themeColor: [
@@ -30,10 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const en = (await getLocale()) === "en";
   return {
     metadataBase: new URL(SITE_URL),
-    title: en ? "Kookboek — all your recipes in one place" : "Kookboek — jouw recepten op één plek",
+    title: en ? "Bietje — eat well every week, within your budget" : "Bietje — elke week lekker eten, binnen je budget",
     description: en
-      ? "Keep your cooking and baking recipes tidy. Import recipes from a link or save TikTok videos."
-      : "Bewaar je kook- en bakrecepten overzichtelijk. Importeer recepten via een link of bewaar TikTok-video's.",
+      ? "The app that plans your week with prices from your supermarket. On this site you find and save recipes."
+      : "De app die je week plant met de prijzen van je supermarkt. Op deze site vind en bewaar je recepten.",
   };
 }
 

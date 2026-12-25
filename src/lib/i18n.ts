@@ -44,3 +44,6 @@ export function parseTheme(value: string | null | undefined): Theme {
 export function preferenceCookie(name: string, value: string) {
   return `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
 }
+
+/** Kleur van de adresbalk op telefoons, gelijk aan --background in globals.css. */
+export const THEME_COLORS = { light: "#ffffff", dark: "#1d0a14" };

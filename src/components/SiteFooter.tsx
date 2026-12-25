@@ -7,8 +7,8 @@ export async function SiteFooter() {
   return (
     <footer className="no-print border-t border-border bg-card/60">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-[15px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>© {new Date().getFullYear()} Kookboek. {t("Zonder reclame, zonder tracking.")}</p>
-        <nav aria-label={t("Meer over Kookboek")} className="flex flex-wrap gap-x-5 [&>*]:inline-flex [&>*]:min-h-11 [&>*]:items-center">
+        <p>© {new Date().getFullYear()} Bietje. {t("Zonder reclame, zonder tracking.")}</p>
+        <nav aria-label={t("Meer over Bietje")} className="flex flex-wrap gap-x-5 [&>*]:inline-flex [&>*]:min-h-11 [&>*]:items-center">
           <Link className="hover:text-primary" href="/over">{t("Over")}</Link>
           <Link className="hover:text-primary" href="/voorbeeld">{t("Voorbeeld")}</Link>
           <Link className="hover:text-primary" href="/privacy">{t("Privacy")}</Link>

@@ -1,88 +1,88 @@
 @import "tailwindcss";
 
-/* Palet "keukenkruiden": papier, inkt, basilicum en tomaat. Zie project-notities over het ontwerp. */
+/* De kleuren van de Bietje-app (kook_app/src/ui/thema.ts): biet, roze en geel. */
 :root {
-  --background: #f4f5f0;
-  --foreground: #1b211e;
+  --background: #ffffff;
+  --foreground: #2a0a1a;
   --card: #ffffff;
-  --primary: #2e5b3c;
-  --primary-hover: #234a30;
+  --primary: #8a1246;
+  --primary-hover: #6e0d37;
   --on-primary: #ffffff;
-  --secondary: #c8432b;
-  --accent: #3f7a4f;
-  --muted: #eaece5;
-  --muted-foreground: #58615b;
-  --border: #dce0d6;
+  --secondary: #c2255c;
+  --accent: #2c7340;
+  --muted: #fcebf1;
+  --muted-foreground: #6f4a5b;
+  --border: #f0d3de;
   --destructive: #c62828;
-  --bake: #f6e3a8;
-  --on-bake: #6f5210;
-  --ink-deep: #17201b;
-  --on-ink: #eef1ea;
+  --bake: #ffe98a;
+  --on-bake: #5a4300;
+  --ink-deep: #4d0a2b;
+  --on-ink: #ffffff;
   --on-accent: #ffffff;
   --on-destructive: #ffffff;
-  --panel: #2e5b3c;
+  --panel: #8a1246;
   --on-panel: #ffffff;
   /* Vaste kleur voor de kookmodus, die altijd donker is. */
-  --butter: #f6e3a8;
-  --on-butter: #5c440c;
+  --butter: #ffd83d;
+  --on-butter: #2a0a1a;
   /* Het gele prijskaartje uit het schap: in licht en donker hetzelfde. */
   --tag: #ffd83d;
-  --on-tag: #1b211e;
-  --receipt: #fffdf4;
-  --on-receipt: #1b211e;
+  --on-tag: #2a0a1a;
+  --receipt: #ffffff;
+  --on-receipt: #2a0a1a;
   color-scheme: light;
 }
 
 /* Donkere modus volgt de instelling van je telefoon of computer,
    tenzij je in het instellingenmenu zelf licht of donker kiest (data-theme op <html>).
-   Groen en geel worden lichter zodat tekst goed leesbaar blijft. */
+   Biet wordt roze zodat tekst goed leesbaar blijft. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #121714;
-    --foreground: #e8ece6;
-    --card: #1a201c;
-    --primary: #8cc79c;
-    --primary-hover: #a6d6b2;
-    --on-primary: #0e1c13;
-    --secondary: #ec7a62;
-    --accent: #7dbb8d;
-    --on-accent: #0e1c13;
-    --panel: #1f3a29;
-    --on-panel: #e8ece6;
-    --muted: #242b26;
-    --muted-foreground: #a3ada6;
-    --border: #303932;
-    --destructive: #ef7266;
-    --on-destructive: #1f0a07;
-    --bake: #3d3416;
-    --on-bake: #f0d68a;
-    --ink-deep: #0a0e0c;
-    --on-ink: #eef1ea;
+    --background: #1d0a14;
+    --foreground: #fdeef4;
+    --card: #2a1020;
+    --primary: #ff9dc0;
+    --primary-hover: #ffc9dc;
+    --on-primary: #2a0a1a;
+    --secondary: #ff7fae;
+    --accent: #7fd193;
+    --on-accent: #0e2415;
+    --panel: #5c0d35;
+    --on-panel: #fdeef4;
+    --muted: #34152a;
+    --muted-foreground: #d3a9bb;
+    --border: #4c2338;
+    --destructive: #ff8a80;
+    --on-destructive: #2a0a1a;
+    --bake: #4a3a0a;
+    --on-bake: #ffe98a;
+    --ink-deep: #4d0a2b;
+    --on-ink: #ffffff;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --background: #121714;
-  --foreground: #e8ece6;
-  --card: #1a201c;
-  --primary: #8cc79c;
-  --primary-hover: #a6d6b2;
-  --on-primary: #0e1c13;
-  --secondary: #ec7a62;
-  --accent: #7dbb8d;
-  --on-accent: #0e1c13;
-  --panel: #1f3a29;
-  --on-panel: #e8ece6;
-  --muted: #242b26;
-  --muted-foreground: #a3ada6;
-  --border: #303932;
-  --destructive: #ef7266;
-  --on-destructive: #1f0a07;
-  --bake: #3d3416;
-  --on-bake: #f0d68a;
-  --ink-deep: #0a0e0c;
-  --on-ink: #eef1ea;
+  --background: #1d0a14;
+  --foreground: #fdeef4;
+  --card: #2a1020;
+  --primary: #ff9dc0;
+  --primary-hover: #ffc9dc;
+  --on-primary: #2a0a1a;
+  --secondary: #ff7fae;
+  --accent: #7fd193;
+  --on-accent: #0e2415;
+  --panel: #5c0d35;
+  --on-panel: #fdeef4;
+  --muted: #34152a;
+  --muted-foreground: #d3a9bb;
+  --border: #4c2338;
+  --destructive: #ff8a80;
+  --on-destructive: #2a0a1a;
+  --bake: #4a3a0a;
+  --on-bake: #ffe98a;
+  --ink-deep: #4d0a2b;
+  --on-ink: #ffffff;
   color-scheme: dark;
 }
 
@@ -132,19 +132,21 @@ body {
 }
 
 @theme {
-  /* Hoeken naar rangorde: grote vlakken iets ronder dan knoppen, nergens "pillen-soep". */
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.875rem;
-  --radius-3xl: 1.25rem;
+  /* Rond, zoals in de app: knoppen 18px, grote vlakken 28px. */
+  --radius-lg: 0.75rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 @layer base {
-  /* Koppen: zachte Fraunces, nette regelverdeling */
+  /* Koppen: Bagel Fat One heeft maar één dikte. Zonder deze regels maakt de browser hem nep-vet. */
   .font-serif {
-    font-variation-settings: "wdth" 84;
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: 0;
   }
   h1, h2, h3 {
     text-wrap: balance;

@@ -11,11 +11,11 @@ import { OntdekBanner } from "./OntdekBanner";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const r = getOntdek((await params).slug);
-  if (!r) return { title: "Kookboek" };
+  if (!r) return { title: "Bietje" };
   const [t, locale] = await Promise.all([getT(), getLocale()]);
   const tijd = totalMinutes(r.prep_minutes, r.cook_minutes);
   return paginaInfo({
-    titel: t("{title}: recept — Kookboek", { title: r.title }),
+    titel: t("{title}: recept — Bietje", { title: r.title }),
     tekst: [r.description, tijd ? t("Klaar in {tijd}, voor {n} personen.", { tijd: formatMinutes(tijd, locale), n: r.servings }) : ""].join(" ").trim(),
     pad: `/recepten/ontdek/${r.slug}`,
     plaatje: r.photo ? { url: r.photo.src } : undefined,
@@ -56,7 +56,7 @@ export default async function OntdekRecipePage({ params }: { params: Promise<{ s
       <RecipeView
         recipe={recipe}
         hasTabBar
-        shared={{ author: "Kookboek", back: { href: "/recepten/ontdek", label: user ? t("Ontdek") : t("Alle recepten") }, banner: <OntdekBanner slug={r.slug} country={r.country} savedId={own?.id ?? null} gast={!user} photo={r.photo} /> }}
+        shared={{ author: "Bietje", back: { href: "/recepten/ontdek", label: user ? t("Ontdek") : t("Alle recepten") }, banner: <OntdekBanner slug={r.slug} country={r.country} savedId={own?.id ?? null} gast={!user} photo={r.photo} /> }}
       />
     </>
   );

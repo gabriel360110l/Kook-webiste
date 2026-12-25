@@ -84,7 +84,7 @@ export function VariantsClient({ items, isAdmin }: { items: IndexItem[]; isAdmin
 
 function kindLabel(item: IndexItem, t: ReturnType<typeof useT>) {
   if (item.kind === "recept") return t("Recept van {who}", { who: item.source });
-  if (item.kind === "kookboek") return t("Recept van Kookboek");
+  if (item.kind === "kookboek") return t("Recept van Bietje");
   return t("Link naar {site}", { site: item.source });
 }
 

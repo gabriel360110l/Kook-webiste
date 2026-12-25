@@ -8,7 +8,7 @@ import { getUserOrNull } from "@/lib/recipes";
 
 export async function generateMetadata() {
   const t = await getT();
-  return paginaInfo({ titel: `${t("Voorbeeldrecept")} — Kookboek`, tekst: t("Probeer hoe koken met Kookboek werkt: porties aanpassen, timers in de stap en grote letters."), pad: "/voorbeeld", plaatje: { url: demoRecipe.image_url } });
+  return paginaInfo({ titel: `${t("Voorbeeldrecept")} — Bietje`, tekst: t("Probeer hoe koken met Bietje werkt: porties aanpassen, timers in de stap en grote letters."), pad: "/voorbeeld", plaatje: { url: demoRecipe.image_url } });
 }
 
 export default async function DemoPage() {

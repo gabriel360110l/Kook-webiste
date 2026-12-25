@@ -17,7 +17,7 @@ export function OntdekBanner({ slug, country, savedId, photo, gast }: { slug: st
   return (
     <div className="no-print mt-6">
       <p className="text-sm text-muted-foreground">
-        {t("Een recept uit {land}, uit de verzameling van Kookboek.", { land: country })}
+        {t("Een recept uit {land}, uit de verzameling van Bietje.", { land: country })}
         {savedId || gast ? "" : ` ${t("Bewaar het om het aan te passen, in je weekmenu te zetten of op je lijst.")}`}
       </p>
       {savedId ? (

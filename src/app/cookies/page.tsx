@@ -9,7 +9,7 @@ export default function CookiesPage() {
   return (
     <LegalPage title="Cookies" updated={SITE.legalUpdated}>
       <p>
-        Kookboek gebruikt geen tracking-, analyse- of advertentiecookies. We gebruiken alleen wat nodig is om de site te laten werken.
+        Bietje gebruikt geen tracking-, analyse- of advertentiecookies. We gebruiken alleen wat nodig is om de site te laten werken.
         Daarvoor is volgens de wet geen toestemming nodig.
       </p>
 

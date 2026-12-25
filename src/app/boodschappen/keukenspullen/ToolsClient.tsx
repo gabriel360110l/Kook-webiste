@@ -96,7 +96,7 @@ export function ToolsClient({ needs, hasRecipes }: { needs: Need[]; hasRecipes: 
       ))}
 
       {SHOP.some((c) => c.items.some((i) => shopLink(i))) && (
-        <p className="mt-10 max-w-xl text-sm text-muted-foreground">{t("Staat er een winkellink bij, dan kan Kookboek een kleine vergoeding krijgen als je via die link iets koopt. Jij betaalt niks extra.")}</p>
+        <p className="mt-10 max-w-xl text-sm text-muted-foreground">{t("Staat er een winkellink bij, dan kan Bietje een kleine vergoeding krijgen als je via die link iets koopt. Jij betaalt niks extra.")}</p>
       )}
     </main>
   );

@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacyverklaring" updated={SITE.legalUpdated}>
       <p>
-        Kookboek gaat zorgvuldig om met je gegevens. We verzamelen zo weinig mogelijk, we verkopen niets en we tonen geen reclame.
+        Bietje gaat zorgvuldig om met je gegevens. We verzamelen zo weinig mogelijk, we verkopen niets en we tonen geen reclame.
         Hieronder lees je in gewone taal wat we bewaren, waarom, en wat jouw rechten zijn volgens de AVG.
       </p>
 

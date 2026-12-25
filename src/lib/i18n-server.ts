@@ -16,7 +16,7 @@ export async function getT() {
 
 /** Paginatitel in de gekozen taal: `export const generateMetadata = titleFor("Boodschappen");` */
 export function titleFor(nl: string, pad?: string) {
-  return async (): Promise<Metadata> => ({ title: `${(await getT())(nl)} — Kookboek`, alternates: pad ? { canonical: pad } : undefined });
+  return async (): Promise<Metadata> => ({ title: `${(await getT())(nl)} — Bietje`, alternates: pad ? { canonical: pad } : undefined });
 }
 
 export const DEELPLAATJE = { url: "/images/delen.jpg", width: 1200, height: 630 };
@@ -27,7 +27,7 @@ export function paginaInfo({ titel, tekst, pad, plaatje = DEELPLAATJE }: { titel
     title: titel,
     description: tekst,
     alternates: { canonical: pad },
-    openGraph: { title: titel, description: tekst, url: pad, siteName: "Kookboek", type: "website", images: [plaatje] },
+    openGraph: { title: titel, description: tekst, url: pad, siteName: "Bietje", type: "website", images: [plaatje] },
     twitter: { card: "summary_large_image", title: titel, description: tekst },
   };
 }

@@ -9,7 +9,7 @@ import { ReportsClient, type ReportGroup } from "./ReportsClient";
 
 export async function generateMetadata() {
   const t = await getT();
-  return { title: `${t("Beheer")} — Kookboek`, robots: { index: false, follow: false } };
+  return { title: `${t("Beheer")} — Bietje`, robots: { index: false, follow: false } };
 }
 
 export default async function BeheerPage() {

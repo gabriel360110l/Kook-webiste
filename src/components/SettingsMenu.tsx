@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Languages, Moon, Settings } from "lucide-react";
-import { LOCALE_COOKIE, THEME_COOKIE, preferenceCookie, type Locale, type Theme } from "@/lib/i18n";
+import { LOCALE_COOKIE, THEME_COOKIE, preferenceCookie, THEME_COLORS, type Locale, type Theme } from "@/lib/i18n";
 import { useLocale, useSavedTheme, useT } from "./I18nProvider";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
@@ -49,7 +49,7 @@ export function SettingsMenu() {
     document.cookie = preferenceCookie(THEME_COOKIE, next);
     // Kleur van de adresbalk op telefoons meteen mee laten veranderen.
     const isDark = next === "dark" || (next === "system" && window.matchMedia(DARK_QUERY).matches);
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", isDark ? "#121714" : "#f4f5f0"));
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", isDark ? THEME_COLORS.dark : THEME_COLORS.light));
   }
 
   function applyLocale(next: Locale) {

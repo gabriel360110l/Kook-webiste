@@ -44,7 +44,7 @@ export function ontdekGegevens(r: OntdekRecipe) {
     ...receptGegevens(r),
     url: volledig(`/recepten/ontdek/${r.slug}`),
     inLanguage: "nl",
-    author: { "@type": "Organization", name: "Kookboek", url: SITE_URL },
+    author: { "@type": "Organization", name: "Bietje", url: SITE_URL },
     // De maker van de foto hoort erbij, ook als Google hem laat zien.
     image: r.photo
       ? [{ "@type": "ImageObject", contentUrl: volledig(r.photo.src), url: volledig(r.photo.src), creditText: r.photo.artist, creator: { "@type": "Person", name: r.photo.artist }, license: r.photo.licenseUrl || undefined, acquireLicensePage: r.photo.page }]

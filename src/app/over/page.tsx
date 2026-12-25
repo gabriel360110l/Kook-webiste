@@ -9,8 +9,8 @@ import { getUserOrNull } from "@/lib/recipes";
 export async function generateMetadata() {
   const t = await getT();
   return paginaInfo({
-    titel: t("Over Kookboek"),
-    tekst: t("Kookboek is een gratis receptensite zonder reclame. Lees hoe we aan de prijzen komen en wat we met je gegevens doen."),
+    titel: t("Over Bietje"),
+    tekst: t("Bietje is een app en een receptensite zonder reclame. Lees hoe we aan de prijzen komen en wat we met je gegevens doen."),
     pad: "/over",
   });
 }
@@ -26,7 +26,8 @@ export default async function AboutPage() {
     [t("Gegevens verkocht"), t("geen")],
   ];
   const vragen = [
-    { q: t("Is Kookboek gratis?"), a: t("Ja. Er is geen reclame en we verkopen je gegevens niet.") },
+    { q: t("Heette deze site niet Kookboek?"), a: t("Ja. De site heet nu Bietje, net als de app. Je account en je recepten zijn gewoon hetzelfde gebleven.") },
+    { q: t("Is deze site gratis?"), a: t("Ja, alles op de site is gratis. Er is geen reclame en we verkopen je gegevens niet.") },
     { q: t("Heb ik een account nodig?"), a: t("Nee. Je week laten vullen en alle recepten bekijken kan zonder account. Wil je iets bewaren, dan maak je gratis een account.") },
     { q: t("Hoe komen jullie aan de prijzen?"), a: t("Uit een open prijslijst van Nederlandse supermarkten. We rekenen met hele verpakkingen, zoals je ze in de winkel koopt. Het blijft een schatting: in de winkel kan het anders zijn.") },
     { q: t("Van welke websites kan ik recepten importeren?"), a: t("Van de meeste grote receptensites, zoals Allerhande, Leukerecepten, Jumbo, BBC Good Food en veel food-blogs. Die zetten hun recept in een vaste vorm in de pagina. Lukt het niet, dan vullen we de titel en foto in en typ je de rest zelf.") },
@@ -43,13 +44,13 @@ export default async function AboutPage() {
             <div>
               <h1 className="font-serif text-5xl font-bold leading-[1.02] [overflow-wrap:anywhere] sm:text-6xl">{t("Koken moet rustig zijn. Je receptensite ook.")}</h1>
               <p className="mt-5 max-w-xl text-xl leading-relaxed">
-                {t("Kookboek is gemaakt omdat recepten online vaak verstopt zitten tussen advertenties, pop-ups en lange verhalen. Hier staat alleen wat je nodig hebt om te koken.")}
+                {t("Bietje is gemaakt omdat recepten online vaak verstopt zitten tussen advertenties, pop-ups en lange verhalen. Hier staat alleen wat je nodig hebt om te koken.")}
               </p>
             </div>
             <div className="mx-auto w-full max-w-sm md:rotate-2">
               <div aria-hidden="true" className="bon-rand h-2.5 rotate-180 bg-receipt" />
               <section aria-labelledby="bon" className="bg-receipt px-6 pb-5 pt-4 text-on-receipt">
-                <h2 id="bon" className="font-serif text-2xl font-bold">{t("Wat Kookboek je kost")}</h2>
+                <h2 id="bon" className="font-serif text-2xl font-bold">{t("Wat deze site je kost")}</h2>
                 <dl className="mt-3 text-lg">
                   {bon.map(([wat, prijs]) => (
                     <div key={wat} className="flex flex-wrap justify-between gap-x-4 border-b border-dashed border-on-receipt/30 py-2">
@@ -59,7 +60,7 @@ export default async function AboutPage() {
                   ))}
                   <div className="flex items-center justify-between gap-4 pt-4">
                     <dt className="text-xl font-bold">{t("Samen")}</dt>
-                    <dd><Prijskaartje bedrag={0} className="text-4xl" /></dd>
+                    <dd><Prijskaartje rond bedrag={0} className="text-4xl" /></dd>
                   </div>
                 </dl>
               </section>
