@@ -4,14 +4,14 @@ import { detectLanguage, recipeText } from "../translate";
 import { matchesPantry, normalizeName, STAPLES } from "../shopping";
 
 describe("Ontdek-recepten", () => {
-  it("zijn er 100, 25 per werelddeel", () => {
-    expect(ONTDEK).toHaveLength(100);
-    for (const region of ["azie", "midden-oosten", "europa", "amerika"]) expect(ONTDEK.filter((r) => r.region === region)).toHaveLength(25);
+  it("zijn er ruim genoeg, minstens 25 per werelddeel", () => {
+    expect(ONTDEK.length).toBeGreaterThanOrEqual(140);
+    for (const region of ["azie", "midden-oosten", "europa", "amerika"]) expect(ONTDEK.filter((r) => r.region === region).length).toBeGreaterThanOrEqual(25);
   });
 
   it("hebben elk een unieke naam en link", () => {
-    expect(new Set(ONTDEK.map((r) => r.slug)).size).toBe(100);
-    expect(new Set(ONTDEK.map((r) => r.title.toLowerCase())).size).toBe(100);
+    expect(new Set(ONTDEK.map((r) => r.slug)).size).toBe(ONTDEK.length);
+    expect(new Set(ONTDEK.map((r) => r.title.toLowerCase())).size).toBe(ONTDEK.length);
   });
 
   it("zijn compleet", () => {

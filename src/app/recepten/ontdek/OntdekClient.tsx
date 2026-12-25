@@ -7,6 +7,7 @@ import { Check, Clock, Fish, Heart, Leaf, Search, X } from "lucide-react";
 import { setFavorite } from "../actions";
 import { saveOntdekRecipe } from "./actions";
 import { useT } from "@/components/I18nProvider";
+import { Prijskaartje } from "@/components/Prijskaartje";
 import { RecipeImage } from "@/components/RecipeImage";
 import { formatMinutes, totalMinutes } from "@/lib/format";
 import { REGIONS, type Diet, type Region } from "@/lib/ontdek";
@@ -27,6 +28,9 @@ export type OntdekItem = {
   savedId: string | null;
   favorite: boolean;
   image: string;
+  /** Ongeveer, per persoon. null = we kennen niet elk ingrediënt. */
+  prijs: number | null;
+  goedkoop: boolean;
 };
 
 type DietFilter = "alles" | "zonder-vlees" | "vega" | "vegan";
@@ -55,7 +59,7 @@ export function OntdekClient({
   community?: React.ReactNode;
   gast: boolean;
   /** Filters uit het adres, bijvoorbeeld vanaf de startpagina. */
-  begin: { tijd?: string; dieet?: string; soort?: string };
+  begin: { tijd?: string; dieet?: string; soort?: string; prijs?: string };
 }) {
   const t = useT();
   const [query, setQuery] = useState("");
@@ -63,6 +67,7 @@ export function OntdekClient({
   const [snel, setSnel] = useState(begin.tijd === String(HALF_UUR));
   const [diet, setDiet] = useState<DietFilter>(DIET_FILTERS.find((d) => d.id === begin.dieet)?.id ?? "alles");
   const [bakken, setBakken] = useState(begin.soort === "bakken");
+  const [goedkoop, setGoedkoop] = useState(begin.prijs === "laag");
 
   const shown = useMemo(
     () =>
@@ -70,20 +75,26 @@ export function OntdekClient({
         (r) =>
           (region === "alles" || r.region === region) &&
           (!bakken || r.category === "bakken") &&
+          (!goedkoop || r.goedkoop) &&
           dietOk(r.diet, diet) &&
           (!snel || (totalMinutes(r.prep_minutes, r.cook_minutes) ?? Infinity) <= HALF_UUR) &&
           (!query.trim() || matchesSearch(r.search, query.trim().toLowerCase())),
       ),
-    [items, query, region, diet, bakken, snel],
+    [items, query, region, diet, bakken, snel, goedkoop],
   );
-  const gefilterd = !!query.trim() || region !== "alles" || diet !== "alles" || bakken || snel;
-  const groups = REGIONS.map((g) => ({ ...g, items: shown.filter((r) => r.region === g.id) })).filter((g) => g.items.length);
+  const gefilterd = !!query.trim() || region !== "alles" || diet !== "alles" || bakken || snel || goedkoop;
+  // Wie op prijs zoekt, wil de goedkoopste bovenaan en niet eerst per werelddeel kijken.
+  const groups = (
+    goedkoop
+      ? [{ id: "prijs", kop: t("Goedkoopste eerst"), items: [...shown].sort((a, b) => (a.prijs ?? 0) - (b.prijs ?? 0)) }]
+      : REGIONS.map((g) => ({ id: g.id, kop: t(g.label), items: shown.filter((r) => r.region === g.id) }))
+  ).filter((g) => g.items.length);
 
   return (
     <main className="mx-auto max-w-6xl px-5 pb-32 pt-10">
       <h1 className="font-serif text-4xl font-bold sm:text-5xl">{gast ? t("Recepten") : t("Ontdek")}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">
-        {t("{n} recepten uit de hele wereld, allemaal in het Nederlands.", { n: items.length })}
+        {t("{n} recepten uit de hele wereld, allemaal in het Nederlands.", { n: items.length })} {t("Op het gele kaartje staat ongeveer wat het per persoon kost.")}
       </p>
 
       <div className="mt-6 space-y-4">
@@ -104,6 +115,7 @@ export function OntdekClient({
           )}
         </div>
         <div role="group" aria-label={t("Kies wat je zoekt")} className="flex flex-wrap gap-2">
+          <Knop aan={goedkoop} onClick={() => setGoedkoop(!goedkoop)}>{t("Tot € 2 per persoon")}</Knop>
           <Knop aan={snel} onClick={() => setSnel(!snel)}>{t("Binnen 30 minuten")}</Knop>
           {DIET_FILTERS.map((d) => (
             <Knop key={d.id} aan={diet === d.id} onClick={() => setDiet(diet === d.id ? "alles" : d.id)}>{t(d.label)}</Knop>
@@ -130,11 +142,11 @@ export function OntdekClient({
         <div className="mt-7 space-y-12">
           {groups.map((g) => (
             <section key={g.id} aria-labelledby={`regio-${g.id}`}>
-              <h2 id={`regio-${g.id}`} className="flex items-center gap-3 text-2xl font-bold tracking-tight">
-                {t(g.label)}
+              <h2 id={`regio-${g.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-bold tracking-tight [overflow-wrap:anywhere]">
+                {g.kop}
                 <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm font-semibold text-muted-foreground tabular-nums">{g.items.length}</span>
               </h2>
-              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+              <ul className="mt-4 grid grid-cols-1 gap-3 min-[260px]:grid-cols-2 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
                 {g.items.map((r) => {
                   const total = totalMinutes(r.prep_minutes, r.cook_minutes);
                   return (
@@ -148,6 +160,9 @@ export function OntdekClient({
                           <span className="block h-full w-full transition-transform duration-700 group-hover:scale-[1.05]">
                             <RecipeImage src={r.image} title={r.title} category={r.category} />
                           </span>
+                          {r.prijs !== null && (
+                            <span className="absolute bottom-2.5 left-2.5"><Prijskaartje bedrag={r.prijs} className="text-2xl shadow-md" /> <span className="sr-only">{t("per persoon")}</span></span>
+                          )}
                         </span>
                         <span className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
                           <span className="line-clamp-2 text-base font-semibold leading-snug transition-colors group-hover:text-primary sm:text-lg">{r.title}</span>

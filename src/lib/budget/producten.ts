@@ -7,6 +7,7 @@ import type { Allergeen, Soort, WinkelId } from "./types";
  * Elk product is met de hand gekozen, want zoeken op naam geeft fouten ("citroen" werd een fles frisdrank).
  * Voedingswaarde: USDA National Nutrient Database SR28 (publiek domein), per 100 gram eetbaar rauw product,
  * al vermenigvuldigd met het deel dat je echt eet (zonder schil, bot of vocht uit het blik).
+ * Voor bami- en soepgroente staat het gemiddelde van kool, wortel, prei en taugé.
  */
 export const PRIJS_DATUM = "2026-12-22";
 
@@ -40,6 +41,22 @@ export interface Kast {
 
 // prettier-ignore
 export const PRODUCTEN: Product[] = [
+  { id: "andijvie", naam: "Gesneden andijvie", match: /andijvie/, maten: {}, voeding: [17, 1.3, 3.4, 0.2], allergenen: [], soort: [], toon: "", ah: 4074, prijs: { ah: [1.79, 400], jumbo: [1.89, 400], lidl: [1.65, 400], dirk: [1.69, 400] } },
+  { id: "zuurkool", naam: "Zuurkool", match: /zuurkool/, maten: {}, voeding: [19, 0.9, 4.3, 0.1], allergenen: [], soort: [], toon: "", ah: null, prijs: { ah: [0.98, 500, 1], jumbo: [1.79, 500], lidl: [0.51, 520], dirk: [0.65, 500] } },
+  { id: "spruit", naam: "Spruitjes", match: /spruit(jes|en)/, maten: {}, voeding: [39, 3, 8.1, 0.3], allergenen: [], soort: [], toon: "", ah: 4095, prijs: { ah: [1.39, 500], jumbo: [1.25, 450], lidl: [0.99, 500], dirk: [1.29, 750] } },
+  { id: "witlof", naam: "Witlof", match: /witlof/, maten: { "": 125 }, voeding: [15, 0.8, 3.6, 0.1], allergenen: [], soort: [], toon: "", ah: 217120, prijs: { ah: [1.3, 500], jumbo: [1.49, 500], lidl: [1.15, 500], dirk: [2.38, 1000] } },
+  { id: "bamigroente", naam: "Nasi- of bamigroente", match: /(nasi|bami)-? ?(of bami)?groente/, maten: {}, voeding: [30, 1.4, 6.8, 0.2], allergenen: [], soort: [], toon: "", ah: 582311, prijs: { ah: [1.49, 450], jumbo: [1.54, 450, 1], lidl: [1.65, 450], dirk: [1.49, 450] } },
+  { id: "soepgroente", naam: "Soepgroente", match: /soepgroente/, maten: {}, voeding: [30, 1.4, 6.8, 0.2], allergenen: [], soort: [], toon: "", ah: 469776, prijs: { ah: [1.25, 400], jumbo: [0.99, 450], lidl: [1.12, 250], dirk: [1.15, 400] } },
+  { id: "ham", naam: "Achterham", match: /^(achter)?ham$/, maten: { "plak": 20, "plakken": 20 }, voeding: [100, 16.9, 0.6, 3.4], allergenen: [], soort: ["varken"], toon: "", ah: 543345, prijs: { ah: [1.99, 150], jumbo: [1.89, 175], lidl: [1.79, 150], dirk: [1.79, 150] } },
+  { id: "vissticks", naam: "Vissticks", match: /vissticks/, maten: { "": 30 }, voeding: [277, 11, 21.7, 16.2], allergenen: ["vis", "gluten"], soort: ["vis"], toon: "", ah: 467462, prijs: { ah: [1.45, 450], jumbo: [1.75, 450], lidl: [1.65, 450], dirk: [3.34, 420] } },
+  { id: "tonijn", naam: "Tonijn in blik", match: /tonijn(?!steak|filet)/, maten: { "blik": 145, "blikje": 145, "blikjes": 145, "blikken": 145 }, voeding: [60, 13.6, 0, 0.7], allergenen: ["vis"], soort: ["vis"], toon: "blik", ah: 496941, prijs: { ah: [1.94, 145], jumbo: [2.09, 160], lidl: [1.79, 150], dirk: [1.34, 160] } },
+  { id: "roomkaas", naam: "Roomkaas met kruiden", match: /roomkaas/, maten: {}, voeding: [295, 7.1, 3.5, 28.6], allergenen: ["melk"], soort: [], toon: "", ah: 239019, prijs: { ah: [1.19, 150], jumbo: [1.07, 125], lidl: [0.99, 200], dirk: [1.18, 150] } },
+  { id: "wittebonen", naam: "Witte bonen", match: /witte bonen/, maten: { "blik": 400, "blikken": 400 }, voeding: [114, 7.3, 21.2, 0.3], allergenen: [], soort: [], toon: "blik", ah: 585656, prijs: { ah: [0.89, 400], jumbo: [1.19, 340], lidl: [1.49, 540], dirk: [1.19, 340] } },
+  { id: "bruinebonen", naam: "Bruine bonen", match: /bruine bonen/, maten: { "blik": 400, "blikken": 400 }, voeding: [82, 4.6, 15.2, 0.6], allergenen: [], soort: [], toon: "blik", ah: 195566, prijs: { ah: [0.99, 400], jumbo: [0.86, 340], lidl: [0.91, 465], dirk: [0.69, 340] } },
+  { id: "penne", naam: "Penne", match: /penne/, maten: {}, voeding: [371, 13, 74.7, 1.5], allergenen: ["gluten"], soort: [], toon: "", ah: 62027, prijs: { ah: [0.85, 500], jumbo: [1.29, 500], lidl: [0.59, 500], dirk: [0.83, 500] } },
+  { id: "pesto", naam: "Groene pesto", match: /pesto/, maten: { "pot": 190, "potje": 190 }, voeding: [426, 5, 6.1, 42.4], allergenen: ["melk", "noten"], soort: [], toon: "", ah: 170655, prijs: { ah: [1.15, 190], jumbo: [1.13, 190], lidl: [1.12, 190], dirk: [1.13, 190] } },
+  { id: "appelmoes", naam: "Appelmoes", match: /appelmoes/, maten: { "pot": 710 }, voeding: [68, 0.2, 17.5, 0.2], allergenen: [], soort: [], toon: "", ah: 492393, prijs: { ah: [0.65, 710], jumbo: [0.35, 710], lidl: [0.23, 720], dirk: [0.55, 360] } },
+  { id: "appel", naam: "Appels", match: /^appels?$/, maten: { "": 170 }, voeding: [48, 0.3, 12.7, 0.1], allergenen: [], soort: [], toon: "", ah: null, prijs: { ah: [1.79, 1000, 1], jumbo: [1.99, 1500], lidl: [1.79, 1000, 1], dirk: [1.79, 1000] } },
   { id: "zoeteaardappel", naam: "Zoete aardappel", match: /zoete aardappel/, maten: { "": 300 }, voeding: [77, 1.4, 18.1, 0.1], allergenen: [], soort: [], toon: "st", ah: 164358, prijs: { ah: [3.29, 1000], jumbo: [2.83, 1000, 1], lidl: [2.83, 1000, 1], dirk: [2.38, 1000] } },
   { id: "krieltjes", naam: "Krieltjes", match: /krielt/, maten: { "": 25 }, voeding: [77, 2, 17.5, 0.1], allergenen: [], soort: [], toon: "", ah: 198690, prijs: { ah: [1.25, 600], jumbo: [1.25, 600], lidl: [1.29, 700], dirk: [1.29, 700] } },
   { id: "friet", naam: "Ovenfriet", match: /friet/, maten: {}, voeding: [147, 2.2, 24.8, 4.7], allergenen: [], soort: [], toon: "", ah: 195093, prijs: { ah: [1.59, 750], jumbo: [1.49, 1000], lidl: [1.47, 1000], dirk: [1.99, 750] } },
@@ -117,7 +134,7 @@ export const PRODUCTEN: Product[] = [
   { id: "vermicelli", naam: "Vermicelli", match: /^vermicelli$/, maten: {}, voeding: [371, 13, 74.7, 1.5], allergenen: ["gluten"], soort: [], toon: "", ah: null, prijs: { ah: [0.79, 500, 1], jumbo: [0.79, 500], lidl: [0.79, 500], dirk: [0.79, 500, 1] } },
   { id: "lasagne", naam: "Lasagnebladen", match: /lasagnebladen/, maten: { "": 18 }, voeding: [371, 13, 74.7, 1.5], allergenen: ["gluten"], soort: [], toon: "", ah: null, prijs: { ah: [2.74, 500, 1], jumbo: [2.49, 250], lidl: [1.59, 500], dirk: [1.65, 500] } },
   { id: "mie", naam: "Mie", match: /^mie$|^noedels|eiernoedels/, maten: {}, voeding: [384, 14.2, 71.3, 4.4], allergenen: ["gluten", "ei"], soort: [], toon: "", ah: 944, prijs: { ah: [1.19, 500], jumbo: [1.19, 500], lidl: [1.99, 500], dirk: [1.18, 500] } },
-  { id: "rijstnoedel", naam: "Rijstnoedels of mihoen", match: /rijstnoedels|rijstvermicelli/, maten: {}, voeding: [364, 6, 80.2, 0.6], allergenen: [], soort: [], toon: "", ah: 553413, prijs: { ah: [1.49, 250], jumbo: [1.69, 250], lidl: [1.19, 200], dirk: [1.56, 250, 1] } },
+  { id: "rijstnoedel", naam: "Rijstnoedels of mihoen", match: /rijstnoedels|rijstvermicelli|mihoen/, maten: {}, voeding: [364, 6, 80.2, 0.6], allergenen: [], soort: [], toon: "", ah: 553413, prijs: { ah: [1.49, 250], jumbo: [1.69, 250], lidl: [1.19, 200], dirk: [1.56, 250, 1] } },
   { id: "couscous", naam: "Couscous", match: /couscous/, maten: {}, voeding: [376, 12.8, 77.4, 0.6], allergenen: ["gluten"], soort: [], toon: "", ah: 525361, prijs: { ah: [1.29, 400], jumbo: [1.49, 400], lidl: [1.29, 500], dirk: [1.48, 500] } },
   { id: "bulgur", naam: "Bulgur", match: /bulgur/, maten: {}, voeding: [342, 12.3, 75.9, 1.3], allergenen: ["gluten"], soort: [], toon: "", ah: 202222, prijs: { ah: [2.89, 1000], jumbo: [1.35, 300], lidl: [2.1, 500, 1], dirk: [2.59, 500] } },
   { id: "linzenrood", naam: "Rode linzen", match: /rode linzen/, maten: {}, voeding: [358, 23.9, 63.1, 2.2], allergenen: [], soort: [], toon: "", ah: 469879, prijs: { ah: [1.99, 500], jumbo: [1.59, 500], lidl: [1.49, 500], dirk: [1.49, 500] } },
@@ -159,6 +176,7 @@ export const KAST: Kast[] = [
   { naam: "Bloem", match: /^bloem$/, voeding: [364, 10.3, 76.3, 1], allergenen: ["gluten"] },
   { naam: "Maizena", match: /maizena/, voeding: [381, 0.3, 91.3, 0.1], allergenen: [] },
   { naam: "Suiker", match: /suiker/, voeding: [387, 0, 100, 0], allergenen: [] },
+  { naam: "Stroop", match: /stroop$/, voeding: [290, 0, 74.7, 0.1], allergenen: [] },
   { naam: "Honing", match: /honing/, voeding: [304, 0.3, 82.4, 0], allergenen: [] },
   { naam: "Azijn", match: /azijn/, voeding: [0, 0, 0, 0], allergenen: [] },
   { naam: "Sojasaus", match: /sojasaus/, voeding: [53, 8.1, 4.9, 0.6], allergenen: ["soja", "gluten"] },
@@ -178,6 +196,9 @@ export const KAST: Kast[] = [
   { naam: "Garam masala", match: /garam masala/, voeding: [0, 0, 0, 0], allergenen: [] },
   { naam: "Paprikapoeder", match: /paprikapoeder/, voeding: [0, 0, 0, 0], allergenen: [] },
   { naam: "Chilipoeder of chilivlokken", match: /chili(poeder|vlok)|pul biber|gedroogde rode peper/, voeding: [0, 0, 0, 0], allergenen: [] },
+  { naam: "Kerriepoeder", match: /kerrie(poeder)?$/, voeding: [0, 0, 0, 0], allergenen: ["mosterd"] },
+  { naam: "Nootmuskaat", match: /nootmuskaat/, voeding: [0, 0, 0, 0], allergenen: [] },
+  { naam: "Italiaanse kruiden", match: /italiaanse kruiden/, voeding: [0, 0, 0, 0], allergenen: [] },
   { naam: "Oregano", match: /oregano/, voeding: [0, 0, 0, 0], allergenen: [] },
   { naam: "Tijm", match: /^tijm$/, voeding: [0, 0, 0, 0], allergenen: [] },
   { naam: "Kaneel", match: /kaneel/, voeding: [0, 0, 0, 0], allergenen: [] },

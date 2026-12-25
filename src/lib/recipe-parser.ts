@@ -18,7 +18,7 @@ const UNITS = [
   "g", "gr", "gram", "kg", "kilo", "mg", "ml", "cl", "dl", "l", "liter",
   "el", "eetlepel", "eetlepels", "tl", "theelepel", "theelepels", "kl", "koffielepel",
   "kop", "kopje", "kopjes", "cup", "cups", "tbsp", "tsp", "oz", "lb",
-  "snuf", "snufje", "mespunt", "teen", "teentje", "teentjes", "blik", "blikje", "pak", "pakje",
+  "snuf", "snufje", "mespunt", "teen", "teentje", "teentjes", "blik", "blikje", "blikjes", "pot", "potje", "pak", "pakje",
   "zakje", "stuk", "stuks", "plak", "plakken", "bos", "bosje", "takje", "takjes", "scheutje",
   "milliliter", "milliliters", "ounce", "ounces", "tablespoon", "tablespoons", "teaspoon", "teaspoons", "pound", "pounds",
   "handje", "handvol", "tenen", "eetlepel", "pinch",
