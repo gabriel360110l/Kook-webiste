@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { extractBasicMeta, extractRecipeFromHtml } from "@/lib/recipe-parser";
 import { safeFetchText } from "@/lib/safe-fetch";
+import { alleenLeden } from "@/lib/rem-server";
 import { toDutch } from "@/lib/translator";
 import { translationNote } from "@/lib/translate";
 import { getLocale } from "@/lib/i18n-server";
@@ -11,6 +12,8 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   const locale = await getLocale();
   const tr = makeT(locale);
+  const stop = await alleenLeden("ophalen");
+  if (stop) return stop;
   const body = await request.json().catch(() => null);
   const url = typeof body?.url === "string" ? body.url.trim() : "";
   if (!url) return NextResponse.json({ error: tr("Plak eerst een link.") }, { status: 400 });

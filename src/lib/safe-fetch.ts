@@ -1,19 +1,59 @@
 import { lookup } from "node:dns/promises";
+import { lookup as lookupCb } from "node:dns";
 import net from "node:net";
+import { Agent, buildConnector, fetch as undiciFetch } from "undici";
 
 const MAX_BYTES = 3_000_000;
 
-function isPrivateIp(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const [a, b] = ip.split(".").map(Number);
-    return (
-      a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224
-    );
-  }
-  const v = ip.toLowerCase();
-  if (v.startsWith("::ffff:")) return isPrivateIp(v.slice(7));
-  return v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80");
+const INTERN = new net.BlockList();
+for (const [ip, bits] of [
+  ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
+  ["192.0.0.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["224.0.0.0", 3],
+] as const) INTERN.addSubnet(ip, bits, "ipv4");
+// Op IPv6 laten we alleen gewone internetadressen door (2000::/3), zonder de varianten waar een IPv4-adres in verstopt zit.
+const IPV6_OPENBAAR = new net.BlockList();
+IPV6_OPENBAAR.addSubnet("2000::", 3, "ipv6");
+const IPV6_VERSTOPT = new net.BlockList();
+IPV6_VERSTOPT.addSubnet("2002::", 16, "ipv6");
+IPV6_VERSTOPT.addSubnet("2001::", 32, "ipv6");
+
+export function isPrivateIp(ip: string): boolean {
+  if (net.isIPv4(ip)) return INTERN.check(ip, "ipv4");
+  if (!net.isIPv6(ip)) return true;
+  return !IPV6_OPENBAAR.check(ip, "ipv6") || IPV6_VERSTOPT.check(ip, "ipv6");
+}
+
+const GEWEIGERD = "Deze link wordt niet ondersteund.";
+
+/**
+ * Controleert het adres op het moment van verbinden, ook na een doorverwijzing. Alleen vooraf
+ * kijken is niet genoeg: een website kan tussendoor naar een intern adres gaan wijzen.
+ */
+export function veiligeAgent(intern: (ip: string) => boolean = isPrivateIp): Agent {
+  const verbind = buildConnector({
+    timeout: 10_000,
+    lookup: (host, opties, klaar) =>
+      lookupCb(host, { ...opties, all: true }, (fout, adressen) => {
+        if (fout) return klaar(fout, "", 0);
+        if (!adressen.length || adressen.some((a) => intern(a.address))) return klaar(new Error(GEWEIGERD), "", 0);
+        if (opties.all) return klaar(null, adressen);
+        klaar(null, adressen[0].address, adressen[0].family);
+      }),
+  });
+  return new Agent({
+    connect(opties, klaar) {
+      const host = opties.hostname.replace(/^\[|\]$/g, "");
+      if (net.isIP(host) && intern(host)) return klaar(new Error(GEWEIGERD), null);
+      verbind(opties, klaar);
+    },
+  });
+}
+
+const agent = veiligeAgent();
+
+/** Zoals fetch, maar komt nooit bij interne adressen. Gebruik dit voor elke link die van een bezoeker komt. */
+export function veiligOphalen(url: string | URL, init: { headers?: Record<string, string>; redirect?: "follow" | "manual"; signal?: AbortSignal } = {}, dispatcher: Agent = agent) {
+  return undiciFetch(url, { ...init, dispatcher });
 }
 
 /** Controleert of een link veilig is om op te halen (geen interne adressen). */
@@ -25,14 +65,14 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
     throw new Error("Dit is geen geldige link.");
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Alleen http- en https-links werken.");
-  if (url.username || url.password) throw new Error("Deze link wordt niet ondersteund.");
+  if (url.username || url.password) throw new Error(GEWEIGERD);
   const host = url.hostname.replace(/^\[|\]$/g, "");
   if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) {
-    throw new Error("Deze link wordt niet ondersteund.");
+    throw new Error(GEWEIGERD);
   }
   const addresses = net.isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => []);
   if (addresses.length === 0) throw new Error("Deze website kon niet gevonden worden.");
-  if (addresses.some((a) => isPrivateIp(a.address))) throw new Error("Deze link wordt niet ondersteund.");
+  if (addresses.some((a) => isPrivateIp(a.address))) throw new Error(GEWEIGERD);
   return url;
 }
 
@@ -41,7 +81,7 @@ export async function safeFetchText(raw: string, accept = "text/html"): Promise<
   let current = raw;
   for (let hop = 0; hop < 5; hop++) {
     const url = await assertPublicUrl(current);
-    const res = await fetch(url, {
+    const res = await veiligOphalen(url, {
       redirect: "manual",
       signal: AbortSignal.timeout(10_000),
       headers: {

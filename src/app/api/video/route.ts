@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { extractTikTokItem, normalizeTikTokUrl, pickSubtitle, resolveTikTokUrl, tiktokVideoId, vttToText, type TikTokItem } from "@/lib/tiktok";
 import { PLATFORM_NAMES, extractGeneric, extractInstagramEmbed, extractYouTube, instagramCaption, instagramCode, isVideoCdn, videoPlatform, youtubeId, type VideoInfo, type VideoPlatform } from "@/lib/video";
-import { safeFetchText } from "@/lib/safe-fetch";
+import { safeFetchText, veiligOphalen } from "@/lib/safe-fetch";
+import { alleenLeden } from "@/lib/rem-server";
 import { parseCaption, cleanCaption } from "@/lib/caption-recipe";
 import { createClient } from "@/lib/supabase/server";
 import { videoGrens, videosOp } from "@/lib/site-grenzen";
@@ -22,6 +23,8 @@ const BROWSER_HEADERS = {
 export async function POST(request: Request) {
   const locale = await getLocale();
   const tr = makeT(locale);
+  const stop = await alleenLeden("ophalen");
+  if (stop) return stop;
   const body = await request.json().catch(() => null);
   const input = typeof body?.url === "string" ? body.url.trim().slice(0, 2000) : "";
   const platform = videoPlatform(input);
@@ -150,7 +153,7 @@ async function readOther(platform: VideoPlatform, url: string): Promise<ReadVide
 async function page(url: string, headers?: Record<string, string>): Promise<string> {
   try {
     if (!headers) return (await safeFetchText(url)).text;
-    const res = await fetch(url, { headers, redirect: "follow", signal: AbortSignal.timeout(10_000) });
+    const res = await veiligOphalen(url, { headers, redirect: "follow", signal: AbortSignal.timeout(10_000) });
     if (!res.ok) return "";
     return (await res.text()).slice(0, 3_000_000);
   } catch {
@@ -160,7 +163,7 @@ async function page(url: string, headers?: Record<string, string>): Promise<stri
 
 async function fetchItem(url: string): Promise<TikTokItem | null> {
   try {
-    const res = await fetch(url, { headers: BROWSER_HEADERS, redirect: "follow", signal: AbortSignal.timeout(10_000) });
+    const res = await veiligOphalen(url, { headers: BROWSER_HEADERS, redirect: "follow", signal: AbortSignal.timeout(10_000) });
     if (!res.ok || !normalizeTikTokUrl(res.url || url)) return null;
     const html = (await res.text()).slice(0, 3_000_000);
     return extractTikTokItem(html);
@@ -171,7 +174,7 @@ async function fetchItem(url: string): Promise<TikTokItem | null> {
 
 async function fetchOembed(url: string) {
   try {
-    const res = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(8_000) });
+    const res = await veiligOphalen(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(8_000) });
     if (!res.ok) return null;
     const d = (await res.json()) as { title?: string; author_unique_id?: string; author_name?: string; thumbnail_url?: string; embed_product_id?: string };
     return { title: d.title ?? "", author: d.author_unique_id ?? "", thumbnail: d.thumbnail_url ?? "", id: d.embed_product_id ?? null };
@@ -184,7 +187,7 @@ async function fetchTranscript(item: TikTokItem): Promise<string> {
   const sub = pickSubtitle(item.subtitles);
   if (!sub || !isVideoCdn(sub.url)) return "";
   try {
-    const res = await fetch(sub.url, { headers: { "User-Agent": BROWSER_HEADERS["User-Agent"], Referer: "https://www.tiktok.com/" }, signal: AbortSignal.timeout(8_000) });
+    const res = await veiligOphalen(sub.url, { headers: { "User-Agent": BROWSER_HEADERS["User-Agent"], Referer: "https://www.tiktok.com/" }, signal: AbortSignal.timeout(8_000) });
     if (!res.ok) return "";
     const text = vttToText((await res.text()).slice(0, 300_000));
     return text.length > 6000 ? `${text.slice(0, 6000)}…` : text;
@@ -196,7 +199,7 @@ async function fetchTranscript(item: TikTokItem): Promise<string> {
 async function keepThumbnail(src: string, name: string): Promise<string> {
   try {
     if (!isVideoCdn(src)) return "";
-    const res = await fetch(src, { signal: AbortSignal.timeout(10_000) });
+    const res = await veiligOphalen(src, { signal: AbortSignal.timeout(10_000) });
     const type = res.headers.get("content-type") ?? "";
     if (!res.ok || !/^image\/(jpeg|png|webp)/.test(type)) return "";
     const bytes = await res.arrayBuffer();
