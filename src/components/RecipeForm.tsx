@@ -1,6 +1,5 @@
 "use client";
 
-import { fotoSoort } from "@/lib/vertrouwd";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -338,11 +337,10 @@ function VideoExplainer() {
 
 /**
  * Tekent de foto opnieuw: kleiner (max 1600 px) en zonder verborgen gegevens zoals
- * de GPS-plek waar hij gemaakt is. Geeft null als het bestand geen foto is, of als het niet lukt.
+ * de GPS-plek waar hij gemaakt is. Null als het bestand niet als foto te openen is.
  */
 async function shrinkPhoto(file: File): Promise<Blob | null> {
   try {
-    if (!fotoSoort(new Uint8Array(await file.slice(0, 16).arrayBuffer()))) return null;
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const { width, height } = fitWithin(bitmap.width, bitmap.height, 1600);
     const canvas = document.createElement("canvas");
@@ -353,8 +351,9 @@ async function shrinkPhoto(file: File): Promise<Blob | null> {
     ctx.drawImage(bitmap, 0, 0, width, height);
     bitmap.close();
     const type = file.type === "image/jpeg" ? "image/jpeg" : "image/webp";
-    // Een browser die geen webp kan maken, geeft vanzelf een png. Die is ook goed.
-    return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.85));
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.85));
+    // Kan de browser geen webp maken, dan geeft hij png. Dat is ook goed.
+    return blob && /^image\/(jpeg|png|webp)$/.test(blob.type) ? blob : null;
   } catch {
     return null;
   }
@@ -377,7 +376,11 @@ function PhotoPicker({ value, title, onChange }: { value: string; title: string;
     const clean = await shrinkPhoto(file);
     if (!clean) {
       setUploading(false);
-      return setErr(t("Dit bestand is geen foto, of hij is kapot. Kies een andere."));
+      return setErr(t("Dit bestand is geen echte foto."));
+    }
+    if (clean.size > 5 * 1024 * 1024) {
+      setUploading(false);
+      return setErr(t("De foto is groter dan 5 MB."));
     }
     const ext = clean.type.split("/")[1].replace("jpeg", "jpg");
     const path = `${user.id}/${crypto.randomUUID()}.${ext}`;

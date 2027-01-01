@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
-import { beurtOp } from "@/lib/beurt";
 import { toDutch } from "@/lib/translator";
 import { translationNote, type TranslatableRecipe } from "@/lib/translate";
 import { getT } from "@/lib/i18n-server";
+import { alleenLeden } from "@/lib/rem-server";
 
 export const runtime = "nodejs";
 
 /** Vertaalt een recept uit het formulier naar het Nederlands. */
 export async function POST(request: Request) {
   const tr = await getT();
+  const stop = await alleenLeden("vertalen");
+  if (stop) return stop;
   const body = (await request.json().catch(() => null)) as { recipe?: TranslatableRecipe } | null;
   const r = body?.recipe;
   if (!r || typeof r !== "object") return NextResponse.json({ error: tr("Geen recept meegestuurd.") }, { status: 400 });
-  const nee = await beurtOp("translate");
-  if (nee) return nee;
   const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
   const recipe = {
     title: str(r.title, 200),
