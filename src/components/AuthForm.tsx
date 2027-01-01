@@ -128,7 +128,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {isRegister && (
-          <Field label={t("Je naam")} name="name" autoComplete="given-name" placeholder={t("Bijv. Sam")} />
+          <Field label={t("Je naam")} name="name" maxLength={60} autoComplete="given-name" placeholder={t("Bijv. Sam")} />
         )}
         <Field label={t("E-mailadres")} name="email" type="email" autoComplete="email" placeholder={t("jij@voorbeeld.nl")} required />
         <div>

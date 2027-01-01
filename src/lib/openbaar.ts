@@ -1,7 +1,7 @@
 // Regels voor openbare profielen en recepten. Pure functies, zodat ze te testen zijn.
 // De database controleert de belangrijkste regels nog een keer (zie supabase/migrations/*_openbaar.sql).
 
-export const RESERVED_USERNAMES = ["admin", "beheer", "beheerder", "kookboek", "moderator", "support", "help", "info", "recept", "recepten"];
+export const RESERVED_USERNAMES = ["admin", "beheer", "beheerder", "kookboek", "moderator", "support", "help", "info", "recept", "recepten", "bietje", "bietje_app", "bietjeapp", "bietje_team", "team_bietje", "klantenservice", "helpdesk", "officieel"];
 
 /** Maakt van wat iemand typt een geldige gebruikersnaam: kleine letters, cijfers en _. */
 export function normalizeUsername(input: string): string {

@@ -200,6 +200,7 @@ export const EN: Record<string, string> = {
   "jij@voorbeeld.nl": "you@example.com",
   "Kan iemand anders mijn recepten zien?": "Can anyone else see my recipes?",
   "Kan ik mijn gegevens meenemen of wissen?": "Can I take my data with me or delete it?",
+  "Je hebt dit vandaag al heel vaak gedaan. Morgen kan het weer.": "You have done this very often today. You can do it again tomorrow.",
   "Kies een JPG-, PNG- of WebP-foto.": "Choose a JPG, PNG or WebP photo.",
   "Kies een sterker wachtwoord van minstens 8 tekens.": "Choose a stronger password of at least 8 characters.",
   "Kies een wachtwoord van minstens 8 tekens.": "Choose a password of at least 8 characters.",

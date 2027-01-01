@@ -14,7 +14,7 @@ Website bij de Bietje-app (repo `kook_app`): landingspagina die de app promoot, 
 - Voor ingelogde bezoekers duikt Bietje af en toe op met een tip over de app (`src/components/BietjeTip.tsx`, regels in `src/lib/app-tips.ts`). Nooit tijdens koken, typen of een open venster.
 - De site kan bewust minder dan de gratis app: grenzen in `src/lib/site-grenzen.ts`, en winkels vergelijken zit alleen in de app. Verandert de app zijn grenzen, kijk deze dan na.
 - Geen PWA/app-installatie (bewuste keuze).
-- Beveiliging: links van bezoekers alleen ophalen via `src/lib/safe-fetch.ts`; nieuwe API-routes beginnen met `alleenLeden()` (`src/lib/rem-server.ts`); laadt een pagina iets van een nieuwe website, zet die dan in de CSP in `next.config.ts`.
+- Beveiliging: links van bezoekers alleen ophalen via `src/lib/safe-fetch.ts`; nieuwe API-routes beginnen met `alleenLeden()` (`src/lib/rem-server.ts`); laadt een pagina iets van een nieuwe website, zet die dan in de CSP in `next.config.ts`. Wijzig je de database, breid dan `supabase/tests/beveiliging.sql` uit. Foto's van openbare recepten altijd via `openbareFoto()` (`src/lib/vertrouwd.ts`).
 - Privacy: geen tracking, geen reclame; externe media (TikTok) pas na toestemming.
 
 ## Checks

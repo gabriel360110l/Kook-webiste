@@ -6,6 +6,7 @@ import { RecipeView, type ViewRecipe } from "@/components/RecipeView";
 import { getUserOrNull } from "@/lib/recipes";
 import { getT } from "@/lib/i18n-server";
 import { createClient } from "@/lib/supabase/server";
+import { webLink } from "@/lib/vertrouwd";
 import { SharedBanner } from "./SharedBanner";
 
 type Shared = ViewRecipe & { author: string };
@@ -16,14 +17,14 @@ const getShared = cache(async (token: string): Promise<Shared | null> => {
   const { data, error } = await supabase.rpc("get_shared_recipe", { token });
   if (error || !data) return null;
   const r = data as Shared;
-  return { ...r, ingredients: (r.ingredients ?? []).map((i) => ({ ...i, quantity: i.quantity === null ? null : Number(i.quantity) })), steps: r.steps ?? [] };
+  return { ...r, source_url: webLink(r.source_url), image_url: webLink(r.image_url), ingredients: (r.ingredients ?? []).map((i) => ({ ...i, quantity: i.quantity === null ? null : Number(i.quantity) })), steps: r.steps ?? [] };
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const [r, t] = await Promise.all([getShared((await params).token), getT()]);
   if (!r) return { title: `${t("Recept niet gevonden")} — Bietje`, robots: { index: false } };
   const description = r.description || t("Een recept van {author}, gedeeld via Bietje.", { author: r.author });
-  const image = r.image_url && /^https?:\/\//.test(r.image_url) ? r.image_url : r.image_url || undefined;
+  const image = r.image_url || undefined;
   return {
     title: `${r.title} — Bietje`,
     description,

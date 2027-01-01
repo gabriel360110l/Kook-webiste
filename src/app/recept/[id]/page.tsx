@@ -10,7 +10,7 @@ import { getLocale, getT } from "@/lib/i18n-server";
 import { getMyProfile, getPublicRecipe, getRecipeReviews } from "@/lib/openbaar-data";
 import { formatRating } from "@/lib/reviews";
 import { getUserOrNull } from "@/lib/recipes";
-import { alsScript, receptGegevens } from "@/lib/vindbaar";
+import { alsScript, receptGegevens, volledig } from "@/lib/vindbaar";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const [r, t] = await Promise.all([getPublicRecipe((await params).id), getT()]);
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 function gegevens(r: NonNullable<Awaited<ReturnType<typeof getPublicRecipe>>>) {
   return {
     ...receptGegevens(r),
-    image: r.image_url ? [r.image_url] : undefined,
+    image: r.image_url ? [volledig(r.image_url)] : undefined,
     author: { "@type": "Person", name: r.author },
     datePublished: r.published_at?.slice(0, 10),
     aggregateRating: r.rating && r.reviews ? { "@type": "AggregateRating", ratingValue: Number(r.rating), reviewCount: r.reviews, bestRating: 5, worstRating: 1 } : undefined,

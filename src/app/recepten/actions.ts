@@ -30,7 +30,7 @@ function clean(input: RecipeInput) {
       .slice(0, 200)
       .map((i, position) => ({
         position,
-        quantity: typeof i.quantity === "number" && Number.isFinite(i.quantity) ? i.quantity : null,
+        quantity: typeof i.quantity === "number" && i.quantity >= 0 && i.quantity <= 1_000_000 ? i.quantity : null,
         unit: String(i.unit ?? "").slice(0, 40),
         name: String(i.name ?? "").trim().slice(0, 300),
       })),

@@ -77,10 +77,14 @@ export function myMemory(email: string | undefined, f: typeof fetch = fetch): Tr
 
 export type TranslateResult<T> = { recipe: T; from: Lang | null; failed?: boolean };
 
+/** Langer is geen recept meer. Zo kan één tekst niet het tegoed van een hele maand opmaken. */
+export const MAX_TEKENS = 30_000;
+
 /** Vertaalt het recept als het niet in het Nederlands is. Lukt het niet, dan krijg je het origineel terug. */
 export async function toDutch<T extends TranslatableRecipe>(recipe: T, translate: Translator = pickTranslator()): Promise<TranslateResult<T>> {
   const from = detectLanguage(recipeText(recipe));
   if (from === "nl" || from === "other") return { recipe, from: null };
+  if (recipeText(recipe).length > MAX_TEKENS) return { recipe, from, failed: true };
   try {
     return { recipe: await translateRecipe(recipe, from, translate), from };
   } catch {

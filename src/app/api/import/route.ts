@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const stop = await alleenLeden("ophalen");
   if (stop) return stop;
   const body = await request.json().catch(() => null);
-  const url = typeof body?.url === "string" ? body.url.trim() : "";
+  const url = typeof body?.url === "string" ? body.url.trim().slice(0, 2000) : "";
   if (!url) return NextResponse.json({ error: tr("Plak eerst een link.") }, { status: 400 });
 
   try {
