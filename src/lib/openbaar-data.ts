@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { openbareFoto } from "./vertrouwd";
 import type { Category, Ingredient } from "./types";
 
 /** Een openbaar recept in een lijst (zonder ingrediënten en stappen). */
@@ -56,6 +57,8 @@ export interface MyProfile {
   share_links?: boolean;
 }
 
+const metFoto = <R extends PublicRecipeCard>(r: R): R => ({ ...r, image_url: openbareFoto(r.image_url) });
+
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export const getPublicRecipe = cache(async (id: string): Promise<PublicRecipe | null> => {
@@ -65,7 +68,7 @@ export const getPublicRecipe = cache(async (id: string): Promise<PublicRecipe | 
   if (error || !data) return null;
   const r = data as PublicRecipe;
   return {
-    ...r,
+    ...metFoto(r),
     ingredients: (r.ingredients ?? []).map((i) => ({ ...i, quantity: i.quantity === null ? null : Number(i.quantity) })),
     steps: r.steps ?? [],
   };
@@ -76,21 +79,22 @@ export const getPublicProfile = cache(async (username: string): Promise<PublicPr
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_public_profile", { uname: username.toLowerCase() });
   if (error || !data) return null;
-  return data as PublicProfile;
+  const p = data as PublicProfile;
+  return { ...p, recipes: (p.recipes ?? []).map(metFoto) };
 });
 
 export async function listPublicRecipes(limit = 24): Promise<PublicRecipeCard[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_public_recipes", { lim: limit });
   if (error || !data) return [];
-  return data as PublicRecipeCard[];
+  return (data as PublicRecipeCard[]).map(metFoto);
 }
 
 export async function listTopRecipes(limit = 24): Promise<PublicRecipeCard[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_top_recipes", { lim: limit });
   if (error || !data) return [];
-  return data as PublicRecipeCard[];
+  return (data as PublicRecipeCard[]).map(metFoto);
 }
 
 export interface Review {

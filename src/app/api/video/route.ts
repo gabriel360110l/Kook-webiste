@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { beurtOp } from "@/lib/beurt";
+import { fotoSoort } from "@/lib/vertrouwd";
 import { extractTikTokItem, normalizeTikTokUrl, pickSubtitle, resolveTikTokUrl, tiktokVideoId, vttToText, type TikTokItem } from "@/lib/tiktok";
 import { PLATFORM_NAMES, extractGeneric, extractInstagramEmbed, extractYouTube, instagramCaption, instagramCode, isVideoCdn, videoPlatform, youtubeId, type VideoInfo, type VideoPlatform } from "@/lib/video";
 import { safeFetchText } from "@/lib/safe-fetch";
@@ -26,6 +28,8 @@ export async function POST(request: Request) {
   const input = typeof body?.url === "string" ? body.url.trim().slice(0, 2000) : "";
   const platform = videoPlatform(input);
   if (!platform) return NextResponse.json({ error: tr("Dit is geen geldige link.") }, { status: 400 });
+  const nee = await beurtOp("video");
+  if (nee) return nee;
 
   // Op de site bewaar je minder video's dan in de app. Lukt het tellen niet, dan houden we niemand tegen.
   if (platform !== "other") {
@@ -51,7 +55,7 @@ export async function POST(request: Request) {
   if (parsed.ingredients.length === 0 && parsed.steps.length === 0 && v.caption) notes.push(cleanCaption(v.caption));
   if (v.transcript) notes.push(`${tr("Wat er in de video gezegd wordt:")}\n${v.transcript}`);
 
-  const image = v.thumbnail ? await keepThumbnail(v.thumbnail, `${platform}-${v.id ?? Date.now()}`) : "";
+  const image = v.thumbnail ? await keepThumbnail(v.thumbnail, `${platform}-${/^[\w-]{1,60}$/.test(v.id ?? "") ? v.id : Date.now()}`) : "";
   const raw = {
     title: parsed.title || cleanTitle(v.title) || (v.authorName ? tr("Recept van {name}", { name: v.authorName }) : fallbackTitle),
     description: parsed.description,
@@ -197,16 +201,17 @@ async function keepThumbnail(src: string, name: string): Promise<string> {
   try {
     if (!isVideoCdn(src)) return "";
     const res = await fetch(src, { signal: AbortSignal.timeout(10_000) });
-    const type = res.headers.get("content-type") ?? "";
-    if (!res.ok || !/^image\/(jpeg|png|webp)/.test(type)) return "";
+    if (!res.ok) return "";
     const bytes = await res.arrayBuffer();
     if (bytes.byteLength > 5 * 1024 * 1024) return "";
+    const type = fotoSoort(new Uint8Array(bytes));
+    if (!type) return "";
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return "";
-    const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
+    const ext = type.split("/")[1].replace("jpeg", "jpg");
     const path = `${user.id}/${name}.${ext}`;
-    const { error } = await supabase.storage.from("recipe-images").upload(path, bytes, { contentType: type.split(";")[0], upsert: true });
+    const { error } = await supabase.storage.from("recipe-images").upload(path, bytes, { contentType: type, upsert: true });
     if (error) return "";
     return supabase.storage.from("recipe-images").getPublicUrl(path).data.publicUrl;
   } catch {

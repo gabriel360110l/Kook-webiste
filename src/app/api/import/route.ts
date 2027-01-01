@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { beurtOp } from "@/lib/beurt";
 import { extractBasicMeta, extractRecipeFromHtml } from "@/lib/recipe-parser";
 import { safeFetchText } from "@/lib/safe-fetch";
 import { toDutch } from "@/lib/translator";
@@ -12,8 +13,10 @@ export async function POST(request: Request) {
   const locale = await getLocale();
   const tr = makeT(locale);
   const body = await request.json().catch(() => null);
-  const url = typeof body?.url === "string" ? body.url.trim() : "";
+  const url = typeof body?.url === "string" ? body.url.trim().slice(0, 2000) : "";
   if (!url) return NextResponse.json({ error: tr("Plak eerst een link.") }, { status: 400 });
+  const nee = await beurtOp("import");
+  if (nee) return nee;
 
   try {
     const { text, finalUrl } = await safeFetchText(url);

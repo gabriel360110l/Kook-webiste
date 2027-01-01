@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { bioProblem, isReportReason, normalizeUsername, publishProblems, usernameProblem } from "@/lib/openbaar";
+import { openbareFoto } from "@/lib/vertrouwd";
 import { REVIEW_BLOCKED, replyProblem, reviewProblem } from "@/lib/reviews";
 import { saveRecipe } from "@/app/recepten/actions";
 import type { RecipeInput } from "@/lib/types";
@@ -111,6 +112,7 @@ export async function copyPublicRecipe(id: string, pageUrl: string): Promise<{ i
   if (r.is_owner) return { error: "Dit is je eigen recept." };
   return saveRecipe({
     ...r,
+    image_url: openbareFoto(r.image_url) ? r.image_url : "",
     notes: "",
     // Een kopie is niet van jou: die kun je niet opnieuw openbaar maken.
     source_type: "link",

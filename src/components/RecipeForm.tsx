@@ -1,5 +1,6 @@
 "use client";
 
+import { fotoSoort } from "@/lib/vertrouwd";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -337,24 +338,25 @@ function VideoExplainer() {
 
 /**
  * Tekent de foto opnieuw: kleiner (max 1600 px) en zonder verborgen gegevens zoals
- * de GPS-plek waar hij gemaakt is. Lukt dat niet (heel oude browser), dan de originele foto.
+ * de GPS-plek waar hij gemaakt is. Geeft null als het bestand geen foto is, of als het niet lukt.
  */
-async function shrinkPhoto(file: File): Promise<Blob> {
+async function shrinkPhoto(file: File): Promise<Blob | null> {
   try {
+    if (!fotoSoort(new Uint8Array(await file.slice(0, 16).arrayBuffer()))) return null;
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const { width, height } = fitWithin(bitmap.width, bitmap.height, 1600);
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return file;
+    if (!ctx) return null;
     ctx.drawImage(bitmap, 0, 0, width, height);
     bitmap.close();
     const type = file.type === "image/jpeg" ? "image/jpeg" : "image/webp";
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.85));
-    return blob && blob.type === type ? blob : file;
+    // Een browser die geen webp kan maken, geeft vanzelf een png. Die is ook goed.
+    return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.85));
   } catch {
-    return file;
+    return null;
   }
 }
 
@@ -373,6 +375,10 @@ function PhotoPicker({ value, title, onChange }: { value: string; title: string;
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return setUploading(false);
     const clean = await shrinkPhoto(file);
+    if (!clean) {
+      setUploading(false);
+      return setErr(t("Dit bestand is geen foto, of hij is kapot. Kies een andere."));
+    }
     const ext = clean.type.split("/")[1].replace("jpeg", "jpg");
     const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("recipe-images").upload(path, clean, { contentType: clean.type });

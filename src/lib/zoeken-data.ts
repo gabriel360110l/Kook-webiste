@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { createClient as createPlainClient } from "@supabase/supabase-js";
+import { openbareFoto } from "./vertrouwd";
 import { ONTDEK } from "./ontdek";
 import { buildIndex, dishGroups, type RawIndex, type SearchGroup } from "./zoeken";
 
@@ -16,7 +17,10 @@ export const getDishGroups = unstable_cache(
       });
       const { data, error } = await supabase.rpc("list_public_index");
       // Database-update nog niet gedaan? Dan alleen de Ontdek-recepten.
-      if (!error && data) raw = data as RawIndex;
+      if (!error && data) {
+        raw = data as RawIndex;
+        raw.recipes = raw.recipes.map((r) => ({ ...r, image_url: openbareFoto(r.image_url) }));
+      }
     } catch {
       /* geen database: alleen Ontdek */
     }
